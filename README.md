@@ -1,6 +1,6 @@
 # Žirko: put do Velikog hrasta
 
-Retro 2D platformska igra u jednom HTML fajlu. Mali žir trči, skače i skuplja ćilibar kroz pet svjetova.
+Retro 2D platformska igra u jednom HTML fajlu. Mali žir trči, skače i skuplja ćilibar kroz pet svjetova i deset nivoa.
 
 Veliki hrast je svijetlio cijeloj šumi, dok kraljica žižaka nije razbila njegovo svjetlo. Vjetar je odnio žireve, a ostao je samo najmanji. Žirko kreće da vrati svjetlo i braću.
 
@@ -12,8 +12,8 @@ Veliki hrast je svijetlio cijeloj šumi, dok kraljica žižaka nije razbila njeg
 
 - **Pet svjetova:** livada, podzemlje, krošnje, zimska šuma i tvrđava
 - **Dva bossa:** ledena sova i kraljica žižaka, svako u tri faze
-- **Priča:** uvod, rečenica pred svaki svijet i dva kraja
-- **Razlog za povratak:** petnaestoro braće (zlatni žirevi), 15 medalja i tri težine
+- **Priča:** uvod, rečenica pred svaki nivo, pet skrivenih crteža i dva kraja
+- **Razlog za povratak:** petnaestoro braće (zlatni žirevi), 30 medalja i tri težine
 - **Editor nivoa** na računaru, sa automatskim igračem koji provjerava može li se nivo preći
 - **Tastatura, gamepad i dodir**, instalacija na telefon i igra bez interneta
 
@@ -69,7 +69,8 @@ npm test        # nekoliko minuta
 Automatski igrač (beam search nad pravom fizikom) provjerava:
 
 - da se svaki nivo može preći na sve tri težine i da se oba bossa mogu pobijediti
-- da je svih 15 zlatnih žireva dostupno
+- da je svih 15 zlatnih žireva i svih pet crteža dostupno
+- da se novi nivoi mogu preći na TEŠKO bez ijednog udarca
 - da u 500 nasumičnih partija junak nikad ne završi u zidu
 - da editor razlikuje prohodan i zazidan nivo
 - da tekst priče stane na ekran i da se tajni kraj otvara tek kad su svi na broju

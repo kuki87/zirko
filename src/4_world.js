@@ -72,7 +72,7 @@ const WORLD = (() => {
     p.vy = -(W.hold ? CFG.jump * .95 : 175); p.jh = W.hold; p.gr = false; if (e.y - p.h < p.y && !hits(W.a, p.x, e.y - p.h, p.w, p.h)) p.y = e.y - p.h;
     score(W, pts, e.x, e.y - 6); say(W, 'stomp'); puff(W, e.x + e.w / 2, e.y + 3);
     if (e.k === 's') { if (e.st === 'walk' || e.st === 'slide') { e.st = 'shell'; e.vx = 0; e.t = 0; e.safe = .12; } else kick(W, e); }
-    else { e.st = 'dead'; e.flat = e.k === 'w'; e.flip = e.k === 'm' || e.k === 'g'; e.vx = 0; e.vy = 0; e.t = 0; } }
+    else { e.st = 'dead'; e.flat = e.k === 'w'; e.flip = 'mgkph'.includes(e.k); e.vx = 0; e.vy = 0; e.t = 0; } }
   function kick(W, e) { const p = W.p; e.st = 'slide'; e.vx = (p.x + p.w / 2 < e.x + e.w / 2 ? 1 : -1) * CFG.shellSpeed; e.safe = .22; e.n = 0; say(W, 'kick'); }
 
   function stepPlayer(W, inp, dt) {
@@ -140,6 +140,19 @@ const WORLD = (() => {
     if (moveX(a, e, e.vx * dt)) { e.vx = -e.vx; e.dir = -e.dir; }
     e.vy = Math.min(CFG.maxFall, e.vy + 640 * dt); const m = moveY(a, e, e.vy * dt); if (m === 1) { if (!e.gr) e.wt = 0; e.gr = true; e.vy = 0; } else { e.gr = false; if (m === -1) e.vy = 20; }
     if (tile(a, Math.floor((e.x + 7) / T), Math.floor((e.y + e.h - 4) / T)) === '^') { e.st = 'dead'; e.t = 9; puff(W, e.x + 7, e.y + 6); } }
+  // krtica: humka prati junaka, zadrhti pod njegovim nogama, pa iskoči. Dok je pod zemljom ne može ništa ni ona ni on
+  function dig(W, e, dt) { const a = W.a, p = W.p, low = e.by + 14, c = p.x + p.w / 2 - e.x - 7, firm = x => { const q = Math.floor(x / T), r = Math.floor((low + 2) / T); return '#i'.includes(tile(a, q, r)) && !solid(a, q, r - 1); };
+    if (e.st === 'walk') { e.st = 'dig'; e.y = low; e.wt = .3; }
+    if (e.st === 'dig') { e.vx = 0; e.wt = Math.max(0, e.wt - dt); if (Math.abs(c) < 150 && p.st === 'play') { const d = Math.sign(c), v = 56 * W.dif.foe * dt; if (Math.abs(c) > 3 && firm(e.x + 7 + d * 9)) { e.x += d * Math.min(v, Math.abs(c)); e.vx = d; }
+        if (!e.wt && Math.abs(c) < 20 && low - p.y - p.h < 70 && low - p.y - p.h > -4) { e.st = 'shake'; e.t = 0; say(W, 'dig'); } } }
+    else if (e.st === 'shake') { if (e.t > .5 / W.dif.foe) { e.st = 'out'; e.t = 0; e.vy = -245; say(W, 'pop'); chips(W, Math.floor((e.x + 7) / T), Math.floor(low / T) - 1); } }
+    else { e.vy += 640 * dt; if (e.vy < 0) { if (moveY(a, e, e.vy * dt) === -1) e.vy = 20; } else e.y += e.vy * dt; if (e.vy > 0 && e.y >= low) { e.y = low; e.st = 'dig'; e.wt = 1.1 / W.dif.foe; } } }
+  // pauk: silazi do prve podloge (najviše 9 polja), zastane, pa se penje
+  function hang(W, e) { const a = W.a; if (e.len === undefined) { const c = Math.floor((e.x + 7) / T); let r = Math.floor(e.by / T), up = r; while (r < 15 && !solid(a, c, r + 1) && tile(a, c, r + 1) !== '-' && r - up < 9) r++; e.len = (r - up) * T; while (up > 0 && !solid(a, c, up - 1)) up--; e.top = up * T; }
+    const k = Math.max(0, Math.min(1, .5 - .72 * Math.cos((e.t * W.dif.foe / 3.4 + (e.x / T % 4) * .25) * Math.PI * 2))); e.vy = k; e.y = e.by + e.len * k; }
+  // zec: okrene se junaku, zamahne i pošalje grudvu koja raste dok se kotrlja
+  function toss(W, e, dt) { const a = W.a, p = W.p, d = p.x < e.x ? -1 : 1, far = Math.abs(p.x - e.x); e.vx = 0; e.dir = d; e.vy = Math.min(CFG.maxFall, (e.vy || 0) + CFG.gFall * dt); if (moveY(a, e, e.vy * dt) === 1) e.vy = 0; if (p.st !== 'play' || far > 190 || far < 26) { e.wt = Math.min(e.wt, 1); return; } e.wt += dt;
+    if (e.wt > 2.1 / W.dif.foe) { e.wt = 0; a.shots.push({ k: 'roll', x: e.x + 2 + d * 13, y: e.y + 2, w: 11, h: 11, vx: d * 82 * W.dif.foe, vy: 0, t: 0 }); say(W, 'toss'); } }
   function stepFoes(W, dt) {
     const a = W.a, p = W.p;
     for (const e of a.en) {
@@ -151,7 +164,7 @@ const WORLD = (() => {
         if (e.st === 'hang') { if (p.st === 'play' && p.y > e.y && Math.abs(p.x + p.w / 2 - e.x - 4) < 30) { e.st = 'shake'; e.t = 0; say(W, 'crack'); } }
         else if (e.st === 'shake') { if (e.t > .42 / W.dif.foe) e.st = 'fall'; }
         else { e.vy = Math.min(CFG.maxFall, e.vy + 760 * dt); if (moveY(a, e, e.vy * dt) === 1) { e.st = 'dead'; e.t = 9; puff(W, e.x + 1, e.y + 12); puff(W, e.x + 7, e.y + 9); say(W, 'shatter'); } } }
-      else if (e.k === 'g') hop(W, e, dt);
+      else if (e.k === 'g') hop(W, e, dt); else if (e.k === 'k') dig(W, e, dt); else if (e.k === 'p') hang(W, e); else if (e.k === 'h') toss(W, e, dt);
       else if (e.k === 'm') { e.x += e.vx * dt; e.y = e.by + Math.sin(e.t * 2.6) * 20; }
       else {
         if (e.st === 'shell' && e.t > 6) { e.st = 'walk'; e.vx = (p.x < e.x ? -24 : 24) * W.dif.foe; }
@@ -162,10 +175,10 @@ const WORLD = (() => {
       }
       if (e.st === 'slide') for (const f of a.en) if (f !== e && f.on && f.st !== 'dead' && f.k !== 'b' && ov(e, f)) { knock(W, f, Math.sign(e.vx)); if (f.st === 'dead') { score(W, [200, 400, 800, 1000][Math.min(e.n = (e.n || 0) + 1, 4) - 1], f.x, f.y); say(W, 'kick'); } }
     }
-    const walkers = a.en.filter(e => e.on && e.st === 'walk' && !'mbcg'.includes(e.k));
+    const walkers = a.en.filter(e => e.on && e.st === 'walk' && !'mbcgkph'.includes(e.k));
     for (let i = 0; i < walkers.length; i++) for (let j = i + 1; j < walkers.length; j++) { const e = walkers[i], f = walkers[j]; if (ov(e, f)) { const l = e.x < f.x ? e : f, r = l === e ? f : e; l.vx = -Math.abs(l.vx); r.vx = Math.abs(r.vx); } }
     if (p.st === 'play') for (const e of a.en) { if (!e.on || e.st === 'dead' || !ov(p, e)) continue;
-      const above = p.vy > 0 && p.y + p.h - e.y < (e.k === 'g' ? 13 : 10);
+      const above = p.vy > 0 && p.y + p.h - e.y < ('gkp'.includes(e.k) ? 13 : 10);
       if (e.k === 'b') { if (ov({ x: p.x + 2, y: p.y + 2, w: p.w - 4, h: p.h - 4 }, e)) hurt(W); }
       else if (e.k === 'c') { if (ov({ x: p.x + 1, y: p.y + 2, w: p.w - 2, h: p.h - 3 }, e)) hurt(W); }
       else if (e.k === 'j') { if (above) { p.vy = -190; p.jh = false; } hurt(W); }
@@ -225,7 +238,7 @@ const WORLD = (() => {
   // pobijeđena sova se otopi, leti ispred junaka i pokazuje put do fenjera
   function stepFree(W, dt) { const o = W.a.free, p = W.p; if (!o) return; o.t += dt; if (p.st === 'play') { const tx = Math.min(p.x + 56, W.a.flag ? W.a.flag.x - 58 : 1e9); o.x += Math.max(-130 * dt, Math.min(130 * dt, tx - o.x)); o.y += (92 + Math.sin(o.t * 2.4) * 7 - o.y) * Math.min(1, dt * 2); } else { o.x += 110 * dt; o.y -= 46 * dt; } }
   function stepShots(W, dt) { const a = W.a, p = W.p;
-    for (const q of a.shots) { q.t += dt; if (q.k === 'ice') { if (q.t < q.wait) continue; q.vy = Math.min(290, q.vy + 700 * dt); if (moveY(a, q, q.vy * dt)) { q.end = true; puff(W, q.x + 4, q.y + 10); say(W, 'shatter'); } }
+    for (const q of a.shots) { q.t += dt; if (q.k === 'roll') { q.vy = Math.min(CFG.maxFall, q.vy + CFG.gFall * dt); if (moveY(a, q, q.vy * dt)) q.vy = 0; if (q.w < 25) { const s = Math.min(25, q.w + dt * 9) - q.w; if (!hits(a, q.x - s / 2, q.y - s, q.w + s, q.h + s)) { q.x -= s / 2; q.y -= s; q.w += s; q.h += s; } } if (moveX(a, q, q.vx * dt) || q.y > 250 || q.x < a.cam - 40 || tile(a, Math.floor((q.x + q.w / 2) / T), Math.floor((q.y + q.h - 4) / T)) === '^') { q.end = true; for (let k = 0; k < 3; k++) puff(W, q.x + q.w * k / 2, q.y + q.h / 2); if (q.y < 250) say(W, 'shatter'); } if (!q.end && p.st === 'play' && ov({ x: p.x + 1, y: p.y + 2, w: p.w - 2, h: p.h - 2 }, { x: q.x + 2, y: q.y + 2, w: q.w - 4, h: q.h - 2 })) { q.end = true; puff(W, q.x + q.w / 2, q.y + q.h / 2); say(W, 'shatter'); hurt(W); } continue; } if (q.k === 'ice') { if (q.t < q.wait) continue; q.vy = Math.min(290, q.vy + 700 * dt); if (moveY(a, q, q.vy * dt)) { q.end = true; puff(W, q.x + 4, q.y + 10); say(W, 'shatter'); } }
       if (q.k === 'gob') q.vy += 520 * dt; if (moveX(a, q, q.vx * dt) || (q.k === 'gob' && moveY(a, q, q.vy * dt)) || q.t > 4) { q.end = true; puff(W, q.x + 4, q.y + 4); }
       if (!q.end && p.st === 'play' && ov({ x: p.x + 2, y: p.y + 2, w: p.w - 4, h: p.h - 2 }, q)) hurt(W); }
     a.shots = a.shots.filter(q => !q.end); }
@@ -252,10 +265,14 @@ const WORLD = (() => {
   function camera(W) { const a = W.a, end = a.w * T - W.vw; if (end <= 0) { a.cam = end / 2; return; }
     if (fight(a)) { const L = a.boss.l * T, R = (a.boss.r + 1) * T, c = R - L <= W.vw ? (L + R - W.vw) / 2 : Math.max(L, Math.min(R - W.vw, W.p.x + 5 - W.vw / 2)); a.cam += Math.max(-4, Math.min(4, Math.min(c, end) - a.cam)); return; }
     const lim = Math.min(end, a.flag ? a.flag.x - W.vw + 98 : 1e9); a.cam = Math.min(Math.max(a.cam, Math.min(W.p.x - W.vw * .4, lim)), Math.max(0, lim)); }
+  // ploča: pola sekunde drhti, pa pada; junak na njoj može skočiti i dok pada. Poslije 2,5 s je opet na mjestu
+  function stepSlab(W, q, dt) { const y0 = q.y; q.dx = 0; if (q.st === 'ok') { if (W.p.ride === q) { q.st = 'shake'; q.ft = 0; say(W, 'crack'); } } else { q.ft += dt; if (q.st === 'shake') { if (q.ft > .5 / W.dif.foe) { q.st = 'fall'; q.vy = 0; q.ft = 0; say(W, 'crumble'); } }
+      else if (q.st === 'fall') { q.vy = Math.min(280, q.vy + 620 * dt); q.y += q.vy * dt; if (q.y > 260) { q.st = 'gone'; q.ft = 0; q.y = 900; if (W.p.ride === q) W.p.ride = null; } } else if (q.ft > 2.5) { q.st = 'ok'; q.y = q.by; q.ft = 0; } }
+    q.dy = q.st === 'fall' ? q.y - y0 : 0; }
   function step(W, inp, dt = CFG.STEP) {
     const a = W.a, p = W.p; W.t += dt; if (p.st !== 'dead' && !W.over && !['slide', 'home', 'in'].includes(p.st)) W.clock += dt;
     if (p.st === 'dead') { stepPlayer(W, inp, dt); a.fx.forEach(f => f.t += dt); return; }
-    for (const q of a.pl) { q.t += dt; const k = (1 - Math.cos(q.t / q.T * Math.PI * 2)) / 2, x = q.bx + q.ax * k, y = q.by + q.ay * k; q.dx = x - q.x; q.dy = y - q.y; q.x = x; q.y = y; }
+    for (const q of a.pl) { q.t += dt; if (q.slab) { stepSlab(W, q, dt); continue; } const k = (1 - Math.cos(q.t / q.T * Math.PI * 2)) / 2, x = q.bx + q.ax * k, y = q.by + q.ay * k; q.dx = x - q.x; q.dy = y - q.y; q.x = x; q.y = y; }
     const c = W.t % 5.2, old = W.gust; W.gust = c < 2.2 ? Math.sin(c / 2.2 * Math.PI) : 0; if (W.gust && !old && a.winds.some(q => p.x > q.x0 - 120 && p.x < q.x1)) say(W, 'wind');
     stepPlayer(W, inp, dt); if (p.st === 'dead') return;
     if (W.a !== a) return;

@@ -78,6 +78,16 @@ const ART = (() => {
     p.e(11, 10 + y, 6.4, 3.4, '#6fae3e'); p.e(10, 11.6 + y, 5, 1.8, '#cfe08a'); p.r(9, 7 + y, 9, 2, '#3f7d44'); p.r(11, 6 + y, 6, 1, '#3f7d44');
     p.e(4.6, 8.6 + y, 3.1, 3, '#8cc84e'); p.r(3, 7 + y, 3, 3, '#fff'); p.r(3, 8 + y, 1, 2, INK); p.r(2, 11 + y, 3, 1, '#3f7d44'); p.r(4, 3 + y, 1, 3, '#3f7d44'); p.r(2, 2 + y, 2, 1, '#3f7d44'); p.r(6, 4 + y, 1, 2, '#3f7d44');
     if (f === 2) { leg([[13, 10], [18, 13], [19, 16]], '#4f9440'); p.r(7, 13, 1, 3, '#3f7d44'); p.r(10, 13, 1, 3, '#3f7d44'); } else { leg([[13, 11 + y], [16, 4 + y * 2], [17, 15]], '#4f9440'); p.r(16, 16, 4, 1, '#3f7d44'); p.r(6, 13 + (y >> 1), 1, 4 - (y >> 1), '#3f7d44'); p.r(10, 13 + (y >> 1), 1, 4 - (y >> 1), '#3f7d44'); } });
+  const mole = (f = 0) => mk(20, 20, p => { // krtica: 0 gleda, 1 u skoku sa raširenim šapama
+    p.e(10, 11, 6.4, 7, '#7a5564'); p.e(9, 13, 4.2, 4.6, '#b98f86'); p.e(8, 6, 2, 1.6, '#96707e'); p.r(6, 8, 2, 1, INK); p.r(11, 8, 2, 1, INK); p.e(9.5, 10.5, 2.2, 1.8, '#ff9aa2'); p.r(8, 13, 2, 2, '#fff'); p.r(10, 13, 1, 2, '#fff');
+    const y = f ? 4 : 11; [[1, 0], [15, 1]].forEach(([x, k]) => { p.r(x, y, 4, 4, '#ffc2b0'); [0, 2].forEach(q => p.r(x + q + k, f ? y - 1 : y + 4, 1, 2, '#fff4dc')); }); });
+  const spider = (f = 0) => mk(22, 18, p => { // pauk: visi na niti
+    [[3, 5], [2, 9], [3, 13]].forEach(([x, y], k) => { const q = (k + f) % 2; p.r(x + 1, y - q, 5, 1, '#3a2148'); p.r(x, y - q, 1, 3, '#3a2148'); p.r(16, y - q, 5, 1, '#3a2148'); p.r(20, y - q, 1, 3, '#3a2148'); });
+    p.e(11, 7, 5.6, 5, '#6a3f86'); p.e(9.6, 5.4, 2.6, 1.8, '#9a6ab6'); p.r(9, 8, 4, 1, '#ffb52e'); p.r(10, 9, 2, 1, '#ffb52e'); p.e(11, 13, 3.8, 3, '#4d2a63'); p.r(8, 12, 2, 2, '#fff'); p.r(12, 12, 2, 2, '#fff'); p.r(9, 13, 1, 1, INK); p.r(12, 13, 1, 1, INK); });
+  const hare = (f = 0) => mk(20, 25, p => { // zec: 0 stoji, 1 zamahuje šapom
+    const d = f ? 1 : 0; p.r(8, 1 + d, 3, 9, '#e6eef8'); p.r(13, 2 + d, 3, 8, '#e6eef8'); p.r(9, 3 + d, 1, 6, '#ff9aa2'); p.r(14, 4 + d, 1, 5, '#ff9aa2'); p.e(11.5, 18, 5.4, 5.4, '#e6eef8'); p.e(12, 20, 3.2, 3, '#ffffff'); p.e(10, 11.5 + d, 4.6, 4, '#f7fbff'); p.r(7, 10 + d, 2, 3, INK); p.r(5, 12 + d, 2, 1, '#ff9aa2'); p.r(7, 15 + d, 9, 2, '#d9622b'); p.r(14, 17, 2, 4, '#d9622b');
+    if (f) { p.r(2, 16, 5, 3, '#f7fbff'); } else p.r(6, 18, 3, 3, '#f7fbff'); p.r(6, 23, 5, 1, '#c3d3ea'); p.r(12, 23, 5, 1, '#c3d3ea'); p.e(17, 20, 1.8, 1.8, '#ffffff'); });
+  const slab = () => mk(34, 11, p => { p.r(1, 1, 32, 8, '#9a6f8c'); p.r(1, 1, 32, 2, '#c79ab0'); p.r(1, 7, 32, 2, '#6d4a68'); [[7, 3, 1, 3], [8, 5, 3, 1], [19, 2, 1, 3], [20, 4, 1, 3], [27, 4, 3, 1]].forEach(([x, y, w, h]) => p.r(x, y, w, h, INK)); });
   // skriveni crtež: smotan pergament, i mali znak za traku i izbor nivoa
   const scroll = () => mk(18, 18, p => { p.r(3, 3, 12, 12, '#f1dcae'); p.r(2, 2, 14, 3, '#d9b77a'); p.r(2, 13, 14, 3, '#d9b77a'); p.r(2, 4, 14, 1, '#a9824c'); p.r(2, 13, 14, 1, '#a9824c'); p.r(6, 7, 2, 2, '#d9622b'); p.r(10, 6, 2, 4, '#1fa5a0'); p.r(5, 10, 8, 1, '#8b5542'); });
   const miniS = (on = true) => mk(10, 11, p => { const [a, b] = on ? ['#f1dcae', '#d9b77a'] : ['#54384f', '#6a5560']; p.r(2, 2, 6, 7, a); p.r(1, 1, 8, 2, b); p.r(1, 8, 8, 2, b); if (on) { p.r(3, 4, 1, 2, '#d9622b'); p.r(5, 4, 2, 2, '#1fa5a0'); } });
@@ -160,5 +170,5 @@ const ART = (() => {
       p.e(x + 36, base - 14, 10, 15, INK, (a, b) => b < base); p.e(x + 36, base - 13, 8, 13, '#ffcf6a', (a, b) => b < base); p.r(x + 36, base - 25, 1, 25, INK);
       [[20, -44], [44, -44]].forEach(([a, b]) => { p.e(x + a + 4, base + b + 4, 6, 6, INK); p.e(x + a + 4, base + b + 4, 4.6, 4.6, '#ffe08a'); p.r(x + a + 4, base + b, 1, 9, INK); }); }
   };
-  return { INK, T, HP, cv, tools, mk, text, ctext, tw, small, big, duck, weevil, snail, shell, moth, hedgehog, hopper, scroll, miniS, queen, gold, mini, medal, medalS, amber, drop, ember, clover, spark, ground, ice, icicle, snowball, owl, gate, basket, logs, D };
+  return { INK, T, HP, cv, tools, mk, text, ctext, tw, small, big, duck, weevil, snail, shell, moth, hedgehog, hopper, mole, spider, hare, slab, scroll, miniS, queen, gold, mini, medal, medalS, amber, drop, ember, clover, spark, ground, ice, icicle, snowball, owl, gate, basket, logs, D };
 })();

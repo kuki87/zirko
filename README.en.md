@@ -1,6 +1,6 @@
 # Žirko: The Road to the Great Oak
 
-A retro 2D platformer in a single HTML file. A little acorn runs, jumps and collects amber across five worlds. In-game text is in Bosnian.
+A retro 2D platformer in a single HTML file. A little acorn runs, jumps and collects amber across five worlds and ten levels. In-game text is in Bosnian.
 
 **[▶ Play](https://kuki87.github.io/zirko/)** · [Trailer (30 s)](media/Zirko-trailer-30s.mp4) · [Bosanski](README.md)
 
@@ -9,7 +9,7 @@ A retro 2D platformer in a single HTML file. A little acorn runs, jumps and coll
 ## Highlights
 
 - A short story with an intro and two endings, the second one for players who find every brother
-- Five worlds, two three-phase bosses, 15 lost brothers (golden acorns), 15 medals and three difficulty levels
+- Five worlds, two three-phase bosses, 15 lost brothers (golden acorns), 5 hidden drawings, 30 medals and three difficulty levels
 - Desktop level editor with a built-in solver that checks whether a level can be finished
 - Keyboard, gamepad and touch controls, installable, playable offline
 - **No libraries.** Plain JavaScript, Canvas and Web Audio. All sprites, backgrounds, font, music and sound effects are generated in code

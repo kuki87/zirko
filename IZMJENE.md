@@ -1,6 +1,6 @@
 # Izmjene
 
-- **3.2** Novi nivo 1-2 Brežuljci, skakavac, skriveni crteži i novi izbor nivoa
+- **3.2** Deset nivoa: Brežuljci, Krtičnjak, Paučina, Zečji brijeg i Stari most. Skakavac, krtica, pauk, zec i ploče koje padaju, pet skrivenih crteža i novi izbor nivoa
 - **3.1** Priča: uvod, dva kraja, sova čuvarica i imena petnaestoro braće
 - **3.0** Instalacija na uređaj, igra bez interneta, repozitorijum i automatski testovi
 - **2.2** Zimska šuma (led, ledenice, vjetar) i Ledena sova
