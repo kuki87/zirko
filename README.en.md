@@ -8,7 +8,8 @@ A retro 2D platformer in a single HTML file. A little acorn runs, jumps and coll
 
 ## Highlights
 
-- Five worlds, two three-phase bosses, 15 hidden golden acorns, 15 medals and three difficulty levels
+- A short story with an intro and two endings, the second one for players who find every brother
+- Five worlds, two three-phase bosses, 15 lost brothers (golden acorns), 15 medals and three difficulty levels
 - Desktop level editor with a built-in solver that checks whether a level can be finished
 - Keyboard, gamepad and touch controls, installable, playable offline
 - **No libraries.** Plain JavaScript, Canvas and Web Audio. All sprites, backgrounds, font, music and sound effects are generated in code

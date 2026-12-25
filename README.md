@@ -2,6 +2,8 @@
 
 Retro 2D platformska igra u jednom HTML fajlu. Mali žir trči, skače i skuplja ćilibar kroz pet svjetova.
 
+Veliki hrast je svijetlio cijeloj šumi, dok kraljica žižaka nije razbila njegovo svjetlo. Vjetar je odnio žireve, a ostao je samo najmanji. Žirko kreće da vrati svjetlo i braću.
+
 **[▶ Igraj](https://kuki87.github.io/zirko/)** · [Trailer (30 s)](media/Zirko-trailer-30s.mp4) · [English](README.en.md)
 
 ![Snimak iz igre](media/pregled.gif)
@@ -10,7 +12,8 @@ Retro 2D platformska igra u jednom HTML fajlu. Mali žir trči, skače i skuplja
 
 - **Pet svjetova:** livada, podzemlje, krošnje, zimska šuma i tvrđava
 - **Dva bossa:** ledena sova i kraljica žižaka, svako u tri faze
-- **Razlog za povratak:** 15 zlatnih žireva i 15 medalja, tri težine
+- **Priča:** uvod, rečenica pred svaki svijet i dva kraja
+- **Razlog za povratak:** petnaestoro braće (zlatni žirevi), 15 medalja i tri težine
 - **Editor nivoa** na računaru, sa automatskim igračem koji provjerava može li se nivo preći
 - **Tastatura, gamepad i dodir**, instalacija na telefon i igra bez interneta
 
@@ -45,6 +48,7 @@ Na telefonu se dugmad pojave sama. Vodoravno položen telefon prikazuje širi di
 | `7_game.js` | unos, stanja igre i glavna petlja |
 | `8_solver.js` | automatski igrač |
 | `9_editor.js` | editor nivoa |
+| `10_prica.js` | uvod i krajevi |
 
 Fizika (`4_world.js`) ne zna ništa o crtanju ni o zvuku. Zato ista igra radi i u testovima, bez browsera.
 
@@ -68,6 +72,7 @@ Automatski igrač (beam search nad pravom fizikom) provjerava:
 - da je svih 15 zlatnih žireva dostupno
 - da u 500 nasumičnih partija junak nikad ne završi u zidu
 - da editor razlikuje prohodan i zazidan nivo
+- da tekst priče stane na ekran i da se tajni kraj otvara tek kad su svi na broju
 
 ## Gdje se čuva napredak
 

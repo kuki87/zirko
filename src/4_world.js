@@ -42,7 +42,7 @@ const WORLD = (() => {
   }
 
   const say = (W, n) => W.ev.push(n);
-  const txt = (W, x, y, v) => W.a.fx.push({ k: 'txt', x, y, v: String(v), t: 0, life: .8 });
+  const txt = (W, x, y, v, life = .8) => W.a.fx.push({ k: 'txt', x, y, v: String(v), t: 0, life });
   function score(W, n, x, y) { W.s.score += n; if (x !== undefined) txt(W, x, y, n); }
   function life(W, x, y) { W.s.lives++; say(W, 'life'); txt(W, x, y, '+1'); }
   function coin(W) { W.s.coins++; W.lvCoins++; W.s.score += 20; say(W, 'coin'); if (W.s.coins >= CFG.coinsPerLife) { W.s.coins -= CFG.coinsPerLife; life(W, W.p.x, W.p.y - 8); } }
@@ -129,7 +129,7 @@ const WORLD = (() => {
 
     if (inp.fp && s.power === 2 && a.sp.length < CFG.maxSparks) { a.sp.push({ x: p.x + (p.face > 0 ? 8 : -6), y: p.y + 8, w: 8, h: 8, vx: p.face * CFG.sparkSpeed, vy: 40, t: 0 }); p.shot = .18; say(W, 'shoot'); }
     for (const k of a.ck) if (!k.on && p.x > k.x * T) { k.on = true; say(W, 'check'); }
-    for (const k of a.gold) if (!k.got && ov(p, k)) { k.got = true; W.gold |= 1 << k.n; score(W, 2000, k.x, k.y - 6); puff(W, k.x + 7, k.y + 8); say(W, 'gold'); }
+    for (const k of a.gold) if (!k.got && ov(p, k)) { k.got = true; W.gold |= 1 << k.n; score(W, 2000, k.x, k.y - 6); if (W.i >= 0) { const n = LEVELS[W.i].braca[k.n] + '!'; txt(W, k.x + 8 - n.length * 3, k.y - 18, n, 1.5); } puff(W, k.x + 7, k.y + 8); say(W, 'gold'); }
     if (a.flag && p.x + p.w >= a.flag.x) { const h = a.flag.base - p.y - p.h; W.bonus = h > 100 ? 4000 : h > 64 ? 2000 : h > 30 ? 1000 : 500; p.st = 'slide'; p.t = 0; p.vx = p.vy = 0; p.face = 1; a.en.forEach(e => { if (e.on && e.st !== 'dead') { e.st = 'dead'; e.t = 9; puff(W, e.x + 7, e.y + 7); } }); txt(W, a.flag.x - 30, p.y - 6, W.bonus); say(W, 'flag'); }
   }
 
@@ -181,7 +181,7 @@ const WORLD = (() => {
     if (!b.on) { if (p.st === 'play' && p.x > (b.l + 1) * T + 4) { b.on = true; b.st = 'roar'; b.t = 0; gate(b.l, 'G'); a.en = a.en.filter(e => e.x > b.r * T); say(W, 'boss'); } return; }
     b.t += dt; b.inv = Math.max(0, b.inv - dt); b.safe = Math.max(0, b.safe - dt);
     if (b.st === 'dead') { b.vy += 500 * dt; if (moveY(a, b, b.vy * dt) === 1) b.vy = 0; if (Math.floor(b.t * 9) !== Math.floor((b.t - dt) * 9)) puff(W, b.x + (b.t * 97 % 1) * b.w, b.y + (b.t * 61 % 1) * b.h);
-      if (b.t > 1.7) { b.gone = true; gate(b.l, ' '); gate(b.r, ' '); score(W, 5000, b.x + 8, b.y); for (let k = 0; k < 3; k++) chips(W, Math.floor(b.x / T) + k, 11); say(W, 'open'); } return; }
+      if (b.t > 1.7) { b.gone = true; if (b.k === 'owl') a.free = { x: b.x, y: b.y, t: 0 }; gate(b.l, ' '); gate(b.r, ' '); score(W, 5000, b.x + 8, b.y); for (let k = 0; k < 3; k++) chips(W, Math.floor(b.x / T) + k, 11); say(W, 'open'); } return; }
     const ph = 3 - Math.ceil(b.hp / 3), sp = W.dif.foe * (1 + ph * .15), to = p.x + p.w / 2 < b.x + b.w / 2 ? -1 : 1, set = st => { b.st = st; b.t = 0; };
     if (b.k === 'owl') stepOwl(W, b, dt, ph, sp, set); else {
     if (b.st === 'roar') { b.vx = 0; if (b.t > 1.4) set('walk'); }
@@ -214,6 +214,8 @@ const WORLD = (() => {
     else if (b.st === 'drop') { near(top); if (b.t > .9) set('fly'); }
     else if (b.st === 'gust') { near(top + 30); b.dir = -b.side; if (b.t > .2 && b.t < 2) W.push = -b.side * 58; if (b.k2 < 3 && b.t > .3 + b.k2 * .62) { a.shots.push({ k: 'ball', x: b.side > 0 ? b.r * T - 14 : (b.l + 1) * T + 4, y: 198, w: 10, h: 10, vx: -b.side * (95 + 14 * b.k2) * sp, vy: 0, t: 0 }); b.k2++; say(W, 'wind'); } if (b.t > 2.2) set('fly'); }
   }
+  // pobijeđena sova se otopi, leti ispred junaka i pokazuje put do fenjera
+  function stepFree(W, dt) { const o = W.a.free, p = W.p; if (!o) return; o.t += dt; if (p.st === 'play') { const tx = Math.min(p.x + 56, W.a.flag ? W.a.flag.x - 58 : 1e9); o.x += Math.max(-130 * dt, Math.min(130 * dt, tx - o.x)); o.y += (92 + Math.sin(o.t * 2.4) * 7 - o.y) * Math.min(1, dt * 2); } else { o.x += 110 * dt; o.y -= 46 * dt; } }
   function stepShots(W, dt) { const a = W.a, p = W.p;
     for (const q of a.shots) { q.t += dt; if (q.k === 'ice') { if (q.t < q.wait) continue; q.vy = Math.min(290, q.vy + 700 * dt); if (moveY(a, q, q.vy * dt)) { q.end = true; puff(W, q.x + 4, q.y + 10); say(W, 'shatter'); } }
       if (q.k === 'gob') q.vy += 520 * dt; if (moveX(a, q, q.vx * dt) || (q.k === 'gob' && moveY(a, q, q.vy * dt)) || q.t > 4) { q.end = true; puff(W, q.x + 4, q.y + 4); }
@@ -249,7 +251,7 @@ const WORLD = (() => {
     const c = W.t % 5.2, old = W.gust; W.gust = c < 2.2 ? Math.sin(c / 2.2 * Math.PI) : 0; if (W.gust && !old && a.winds.some(q => p.x > q.x0 - 120 && p.x < q.x1)) say(W, 'wind');
     stepPlayer(W, inp, dt); if (p.st === 'dead') return;
     if (W.a !== a) return;
-    stepFoes(W, dt); stepBoss(W, dt); stepThings(W, dt);
+    stepFoes(W, dt); stepBoss(W, dt); stepFree(W, dt); stepThings(W, dt);
     if (p.st === 'play') { const was = W.time; W.time = Math.max(0, W.time - dt * CFG.timeRate); if (was > 60 && W.time <= 60) say(W, 'hurry'); if (!W.time) die(W); }
     camera(W);
   }

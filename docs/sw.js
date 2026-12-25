@@ -1,6 +1,6 @@
 /* Service worker: igra radi i bez interneta, a nova verzija stiže čim ima veze.
    Oznaku verzije upisuje build. */
-const VERZIJA = 'zirko-200b57162a8e';
+const VERZIJA = 'zirko-419be0f1c633';
 const FAJLOVI = ['./', './manifest.webmanifest', './ikone/ikona-192.png', './ikone/ikona-512.png', './ikone/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

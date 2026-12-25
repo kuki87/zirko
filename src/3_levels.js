@@ -40,7 +40,8 @@ const LEVELS = (() => {
     .put(4, 8, 'ooooooo').put(4, 9, 'BBB?BBB').put(4, 12, 'ooooooo').put(4, 5, 'ooooooo').stump(13, 11, 'out'); return gold ? r.gold(2, 13, 7).a : r.a; };
 
   const defs = [
-    { name: 'LIVADA', th: 'livada', song: 'livada', par: 45, thumb: [17, 0, 150], make() {
+    { name: 'LIVADA', th: 'livada', song: 'livada', par: 45, thumb: [17, 0, 150],
+      prica: ['VJETAR JE ODNIO BRAĆU.', 'TRAŽI ZLATNE ŽIREVE.'], braca: ['BUCKO', 'GRICKO', 'TOŠO'], make() {
       const b = builder('livada', 208);
       b.ground(0, 26).ground(29, 48).ground(52, 70).ground(74, 96).ground(99, 122).ground(127, 150).ground(154, 207);
       b.put(8, 9, '?').put(12, 10, 'B').put(13, 9, 'P').put(15, 9, 'BB').stump(22, 11).put(26, 9, 'oooo');
@@ -54,7 +55,8 @@ const LEVELS = (() => {
       b.foe('w', [18], [31], [36], [60], [62], [76], [84], [108], [110], [112], [138], [140], [166], [169]);
       b.foe('s', [39], [94], [132], [160]).foe('m', [82, 6], [120, 7], [164, 7]);
       return { main: b.a, room: room('podzemlje') }; } },
-    { name: 'PODZEMLJE', th: 'podzemlje', song: 'podzemlje', par: 45, thumb: [25, 0, 150], make() {
+    { name: 'PODZEMLJE', th: 'podzemlje', song: 'podzemlje', par: 45, thumb: [25, 0, 150],
+      prica: ['TRAG ĆILIBARA', 'VODI POD ZEMLJU.'], braca: ['KRTKO', 'MRKO', 'TIHO'], make() {
       const b = builder('podzemlje', 190);
       b.roof(168).ground(0, 20).ground(23, 44).ground(48, 66).ground(70, 92).ground(96, 118).ground(122, 140).ground(144, 189);
       b.put(6, 9, '?').put(10, 9, 'BBPB').put(20, 9, 'oooo').box(26, 30, 9).put(26, 8, 'ooooo').stump(34, 10, 'in').put(40, 9, 'B?B');
@@ -66,7 +68,8 @@ const LEVELS = (() => {
       b.foe('w', [15], [38], [80], [82], [84], [115], [152], [154]).foe('j', [64], [157]).foe('s', [18], [90], [106], [136], [138], [149]);
       b.foe('m', [29, 6], [45, 8], [68, 7], [111, 7], [130, 7], [142, 7]);
       return { main: b.a, room: room('podzemlje') }; } },
-    { name: 'KROŠNJE', th: 'krosnje', song: 'krosnje', par: 45, thumb: [21, 0, 92], make() {
+    { name: 'KROŠNJE', th: 'krosnje', song: 'krosnje', par: 45, thumb: [21, 0, 92],
+      prica: ['SA VRHA SE VIDI HRAST.', 'PRVI PUT NE SVIJETLI.'], braca: ['SKOČKO', 'LISTKO', 'VRCKO'], make() {
       const b = builder('krosnje', 180);
       b.ground(0, 9).plat(12, 16, 11).plat(19, 23, 9).put(20, 5, '?P?').plat(26, 29, 7).put(26, 5, 'oooo').plat(32, 35, 10).put(33, 8, 'oo');
       b.mover(37, 10, 5, 0, 4.5).put(38, 7, 'ooooo').plat(46, 51, 9).plat(54, 56, 7).put(54, 5, 'ooo').plat(59, 63, 10).put(60, 7, 'BCB');
@@ -76,7 +79,8 @@ const LEVELS = (() => {
       b.ground(161, 179).gold(0, 61, 4).gold(1, 98, 3).gold(2, 117, 6).end(168);
       b.foe('w', [15, 10], [62, 9], [134, 8]).foe('s', [49, 8], [74, 7], [132, 8], [157, 8]).foe('j', [106, 8], [88, 10]).foe('m', [30, 5], [57, 6], [81, 7], [100, 5], [123, 6], [146, 6], [152, 6]);
       return { main: b.a, room: null }; } },
-    { name: 'ZIMSKA ŠUMA', th: 'zima', song: 'zima', par: 80, thumb: [28, 0, 150], make() {
+    { name: 'ZIMSKA ŠUMA', th: 'zima', song: 'zima', par: 80, thumb: [28, 0, 150],
+      prica: ['BEZ SVJETLA SE ZALEDILA', 'I SOVA, ČUVARICA HRASTA.'], braca: ['ZIMKO', 'SNJEŠKO', 'PAHULJKO'], make() {
       const b = builder('zima', 220);
       b.ground(0, 17).ground(21, 42).ground(63, 92).ground(81, 86, 11).ground(87, 92, 9).ground(96, 114).ground(118, 134).ground(130, 134, 11).ground(158, 219);
       b.put(6, 9, '?B?').ice(10, 15).put(18, 9, 'ooo').ice(24, 33).box(25, 32, 5).put(26, 12, 'oooooo').put(36, 9, 'BPB');
@@ -88,7 +92,8 @@ const LEVELS = (() => {
       b.foe('w', [14], [38], [77], [104], [127], [167]).foe('s', [35], [85, 10], [132, 10]).foe('j', [31], [73], [124], [176]).foe('m', [50, 7], [95, 6], [116, 7], [148, 5]);
       b.foe('c', [26, 6], [28, 6], [30, 6], [32, 6], [101, 7], [103, 7], [105, 7], [107, 7], [109, 7]);
       return { main: b.a, room: room('podzemlje') }; } },
-    { name: 'TVRĐAVA', th: 'tvrdjava', song: 'tvrdjava', par: 80, thumb: [23, 0, 136], make() {
+    { name: 'TVRĐAVA', th: 'tvrdjava', song: 'tvrdjava', par: 80, thumb: [23, 0, 136],
+      prica: ['SOVA JE POKAZALA PUT.', 'KRALJICA KRIJE ZADNJI KOMAD.'], braca: ['ŽARKO', 'GARO', 'IVERKO'], make() {
       const b = builder('tvrdjava', 216);
       b.ground(0, 14).ground(18, 30, 12).box(32, 33, 10).ground(35, 48, 11).ground(56, 74).ground(79, 92, 12).box(94, 95, 11).ground(97, 104, 10);
       b.ground(112, 128).ground(133, 135, 11).ground(139, 141, 9).ground(146, 160, 12).ground(165, 215);

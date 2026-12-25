@@ -1,5 +1,6 @@
 # Izmjene
 
+- **3.1** Priča: uvod, dva kraja, sova čuvarica i imena petnaestoro braće
 - **3.0** Instalacija na uređaj, igra bez interneta, repozitorijum i automatski testovi
 - **2.2** Zimska šuma (led, ledenice, vjetar) i Ledena sova
 - **2.1** Medalje

@@ -42,10 +42,10 @@ const GAME = (() => {
   const cv = document.getElementById('igra'), g = cv.getContext('2d'), $ = id => document.getElementById(id);
   const KEY = 'zirko.v1', calm = matchMedia('(prefers-reduced-motion: reduce)');
   const G = { state: 'title', t: 0, level: 0, s: null, w: null, menu: null, touch: matchMedia('(pointer: coarse)').matches, vw: CFG.W, freeze: 0, shake: 0, held: 0, jq: false, fq: false };
-  G.save = { best: 0, lv: LEVELS.map(() => 0), mute: false, music: true, diff: 1, auto: true, gold: LEVELS.map(() => 0), skin: false, allGold: false, med: LEVELS.map(() => [0, 0, 0]) };
+  G.save = { best: 0, lv: LEVELS.map(() => 0), mute: false, music: true, diff: 1, auto: true, gold: LEVELS.map(() => 0), skin: false, allGold: false, med: LEVELS.map(() => [0, 0, 0]), intro: false, kraj: 0 }; // kraj: 1 običan viđen, 2 tajni viđen
   G.custom = null; // nivo iz editora koji se trenutno igra
   try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && typeof v === 'object') { G.save.allGold = !!v.allGold; if (Array.isArray(v.lv) && v.lv.length === 4) { [v.lv, v.gold, v.med].forEach((a, k) => { if (Array.isArray(a)) a.splice(3, 0, k === 2 ? [0, 0, 0] : 0); }); if (Array.isArray(v.gold) && v.gold.every((m, i) => i === 3 || m === 7)) G.save.allGold = true; } // do 2.1 igra je imala četiri nivoa, zima je umetnuta kao četvrti
-    G.save.best = +v.best || 0; if (Array.isArray(v.lv)) G.save.lv = G.save.lv.map((_, i) => +v.lv[i] || 0); G.save.mute = !!v.mute; G.save.music = v.music !== false; G.save.auto = v.auto !== false; if (Array.isArray(v.gold)) G.save.gold = G.save.gold.map((_, i) => v.gold[i] & 7); G.save.skin = !!v.skin; if (Array.isArray(v.med)) G.save.med = G.save.med.map((r, i) => r.map((_, k) => v.med[i] && [1, 2, 3].includes(v.med[i][k]) ? v.med[i][k] : 0)); if ([0, 1, 2].includes(v.diff)) G.save.diff = v.diff; } } catch (e) { /* bez spremanja */ }
+    G.save.best = +v.best || 0; if (Array.isArray(v.lv)) G.save.lv = G.save.lv.map((_, i) => +v.lv[i] || 0); G.save.mute = !!v.mute; G.save.music = v.music !== false; G.save.auto = v.auto !== false; if (Array.isArray(v.gold)) G.save.gold = G.save.gold.map((_, i) => v.gold[i] & 7); G.save.skin = !!v.skin; G.save.intro = !!v.intro; G.save.kraj = v.kraj & 3; if (Array.isArray(v.med)) G.save.med = G.save.med.map((r, i) => r.map((_, k) => v.med[i] && [1, 2, 3].includes(v.med[i][k]) ? v.med[i][k] : 0)); if ([0, 1, 2].includes(v.diff)) G.save.diff = v.diff; } } catch (e) { /* bez spremanja */ }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(G.save)); } catch (e) { /* bez spremanja */ } };
   AUDIO.setMute(G.save.mute); AUDIO.setMusic(G.save.music);
   G.found = () => G.save.gold.reduce((n, m) => n + (m & 1) + (m >> 1 & 1) + (m >> 2 & 1), 0);
@@ -61,13 +61,19 @@ const GAME = (() => {
   const menu = (x, y, dy, list) => { G.menu = { sel: 0, x, y, dy, items: () => list().map(r => r[0]), act: i => list()[i][1](1), turn: (i, d) => { const r = list()[i]; if (r[2]) { r[1](d); AUDIO.sfx('move'); } } }; };
   const full = () => { const d = document, e = d.documentElement; if (d.fullscreenElement) { d.exitFullscreen().catch(() => {}); return; } const q = e.requestFullscreen && e.requestFullscreen(); if (q) q.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); };
 
-  function title() { best(); go('title'); G.w = null; G.custom = null; AUDIO.play('meni'); const list = () => { const l = [['NOVA IGRA', () => fresh(0)], ['IZBOR NIVOA', select], ...(G.touch ? [] : [['EDITOR NIVOA', () => EDITOR.open()]]), ['TEŽINA: ' + CFG.levels[G.save.diff].name, d => { G.save.diff = (G.save.diff + d + 3) % 3; store(); }, true], ['ZVUK: ' + yes(!G.save.mute), mute, true]]; if (G.golden()) l.push(['IZGLED: ' + (G.save.skin ? 'ZLATNI' : 'OBIČNI'), () => { G.save.skin = !G.save.skin; store(); }, true]); if (document.fullscreenEnabled) l.push([document.fullscreenElement ? 'IZAĐI IZ EKRANA' : 'CIJELI EKRAN', full]); if (PWA.ready) l.push(['INSTALIRAJ', PWA.install]); return l; }, n = list().length; menu(78, n > 7 ? 104 : n > 6 ? 108 : 113, n > 6 ? 12 : 13, list); }
+  function title() { best(); go('title'); G.w = null; G.custom = null; G.sub = G.secret = false; AUDIO.play('meni'); const list = () => { const l = [['NOVA IGRA', () => G.save.intro ? fresh(0) : intro(() => fresh(0))], ['IZBOR NIVOA', select], ...(G.touch ? [] : [['EDITOR NIVOA', () => EDITOR.open()]]), ...(G.save.intro ? [['PRIČA', tales]] : []), ['TEŽINA: ' + CFG.levels[G.save.diff].name, d => { G.save.diff = (G.save.diff + d + 3) % 3; store(); }, true], ['ZVUK: ' + yes(!G.save.mute), mute, true]]; if (G.golden()) l.push(['IZGLED: ' + (G.save.skin ? 'ZLATNI' : 'OBIČNI'), () => { G.save.skin = !G.save.skin; store(); }, true]); if (document.fullscreenEnabled) l.push([document.fullscreenElement ? 'IZAĐI IZ EKRANA' : 'CIJELI EKRAN', full]); if (PWA.ready) l.push(['INSTALIRAJ', PWA.install]); return l; }, n = list().length; menu(78, n > 6 ? 108 : 113, n > 7 ? 11 : n > 6 ? 12 : 13, list); }
+  // ---------- priča: niz slika, na kraju se zove then
+  function story(list, then) { go('story'); G.menu = null; G.story = { list, i: 0, t: 0, full: false, then }; AUDIO.play(list[0].song); INPUT.flush(); }
+  function turn(skip) { const s = G.story; if (!skip && !STORY.ready(s)) { s.full = true; return; } AUDIO.sfx('ok'); if (skip || s.i === s.list.length - 1) { G.story = null; INPUT.flush(); s.then(); return; } s.i++; s.t = 0; s.full = false; AUDIO.play(s.list[s.i].song); }
+  const intro = then => story(STORY.intro, () => { G.save.intro = true; store(); then(); });
+  // ponovno gledanje; kraj se otključava kad ga igrač prvi put dostigne
+  function tales() { const all = LEVELS.length * 3, no = () => AUDIO.sfx('nomedal'); G.sub = true; menu(78, 113, 13, () => [['POČETAK', () => intro(title)], G.save.kraj & 1 ? ['KRAJ', () => story(STORY.ending(Math.min(G.found(), all), all, false), title)] : ['KRAJ: ? ? ?', no], G.save.kraj & 2 ? ['TAJNI KRAJ', () => story(STORY.ending(all, all, true), title)] : ['BRAĆA: ' + G.found() + '/' + all, no], ['NAZAD', title]]); }
   function select() { go('select'); AUDIO.play('meni'); G.menu = { sel: 0, items: () => LEVELS.map(d => d.name), act: i => fresh(i) }; }
   // igranje nivoa iz editora: životi se ne troše i rekord se ne dira
   function custom(def) { document.body.classList.remove('uredi'); G.custom = def; G.s = { score: 0, coins: 0, lives: CFG.levels[G.save.diff].lives, power: 0, diff: G.save.diff, skin: G.save.skin && G.golden() }; G.record = G.won = false; level(0); G.ct = .6; G.fresh = false; fit(); }
   function back(done) { G.custom = null; G.w = null; go('editor'); AUDIO.stop(); EDITOR.back(done); }
-  function fresh(i) { const d = CFG.levels[G.save.diff]; G.s = { score: 0, coins: 0, lives: d.lives, power: 0, diff: G.save.diff, skin: G.save.skin && G.golden() }; G.record = false; G.won = false; level(i); }
-  function level(i) { G.level = i; G.check = 0; G.gold = 0; G.run = { time: 0, hit: false }; G.fresh = true; G.at = { score: G.s.score, coins: G.s.coins }; card(); G.ct = 2.4; }
+  function fresh(i) { G.secret = false; const d = CFG.levels[G.save.diff]; G.s = { score: 0, coins: 0, lives: d.lives, power: 0, diff: G.save.diff, skin: G.save.skin && G.golden() }; G.record = false; G.won = false; level(i); }
+  function level(i) { G.level = i; G.check = 0; G.gold = 0; G.run = { time: 0, hit: false }; G.fresh = true; G.at = { score: G.s.score, coins: G.s.coins }; card(); G.ct = G.custom ? 2.4 : 4.6; }
   function card() { go('card'); G.ct = 1.5; AUDIO.stop(); G.s.power = Math.max(G.s.power, CFG.levels[G.s.diff].power); G.w = WORLD.create(G.custom || G.level, G.s, G.check, G.vw); G.w.had = G.custom ? 0 : G.save.gold[G.level]; G.freeze = G.shake = 0; }
   const bossSong = () => G.w.main.boss.k === 'owl' ? 'sova' : 'boss';
   function play() { go('play'); AUDIO.play(WORLD.fight(G.w.a) ? bossSong() : (G.custom || LEVELS[G.level]).song); if (G.w.time <= 60) AUDIO.speed(1.3); INPUT.flush(); }
@@ -75,13 +81,14 @@ const GAME = (() => {
     ['MUZIKA: ' + yes(G.save.music), () => { G.save.music = !G.save.music; AUDIO.setMusic(G.save.music); store(); }, true], ['ZVUK: ' + yes(!G.save.mute), mute, true]]; if (G.touch) l.push(['TRČANJE: ' + (G.save.auto ? 'AUTO' : 'TIPKA B'), () => { G.save.auto = !G.save.auto; store(); }, true]); l.push(G.custom ? ['NAZAD U EDITOR', () => back(false)] : ['GLAVNI MENI', title]); return l; }); }
   function clear() { const w = G.w, time = Math.ceil(w.time), per = w.dif.bonus; go('tally'); G.tt = 0; AUDIO.stop(); AUDIO.sfx('clear'); G.tally = { time, per, lamp: w.bonus, coins: w.lvCoins, gold: (G.gold & 1) + (G.gold >> 1 & 1) + (G.gold >> 2 & 1), sum: 0, all: time * per + w.bonus + w.lvCoins * 100, done: false, shown: 0 };
     if (!G.custom) { const own = G.save.med[G.level], m = G.s.diff + 1; G.tally.med = G.goals().map((q, k) => { const fresh = q.ok && m > own[k]; if (fresh) own[k] = m; return { tier: q.ok ? m : 0, val: k === 1 ? String(G.w.lvCoins) : k === 2 ? q.val.split('/')[0] + ' S' : q.val, fresh, at: 0 }; }); store(); } }
-  function next() { if (G.custom) return back(true); G.s.score += G.tally.all; const got = G.s.score - G.at.score; if (got > G.save.lv[G.level]) G.save.lv[G.level] = got; best(); store(); if (G.level + 1 < LEVELS.length) level(G.level + 1); else over(true); }
+  function next() { if (G.custom) return back(true); G.s.score += G.tally.all; const got = G.s.score - G.at.score; if (got > G.save.lv[G.level]) G.save.lv[G.level] = got; best(); store(); if (G.level + 1 < LEVELS.length) return level(G.level + 1);
+    const all = LEVELS.length * 3, k = G.found(); G.secret = k >= all; G.save.kraj |= G.secret ? 3 : 1; store(); story(STORY.ending(k, all), () => over(true)); }
   function died() { best(); G.run.time += G.w.clock; G.run.hit = true; G.fresh = false; G.check = Math.max(G.check, G.w.main.ck.filter(k => k.on).length); if (G.custom) { card(); G.ct = .35; return; } G.s.lives--; if (G.s.lives > 0) card(); else over(false); }
   function over(won) { go('over'); G.won = won; best(); AUDIO.stop(); AUDIO.sfx(won ? 'win' : 'over'); menu(86, 152, 14, () => [[won ? 'IGRAJ PONOVO' : 'POKUŠAJ PONOVO', () => fresh(won ? 0 : G.level)], ['GLAVNI MENI', title]]); }
 
   function nav() { const m = G.menu, n = m.items().length, was = m.sel, l = INPUT.hit('l'), r = INPUT.hit('r');
     if (G.state === 'select') { const to = k => { if (k >= 0 && k < n) m.sel = k; }; if (l || r) to(m.sel ^ 1); if (INPUT.hit('up')) to(m.sel - 2); if (INPUT.hit('dn')) to(m.sel + 2 < n ? m.sel + 2 : m.sel < n - 1 && m.sel >> 1 < n - 1 >> 1 ? n - 1 : m.sel); if (INPUT.hit('esc')) return title(); }
-    else { if (INPUT.hit('up')) m.sel = (m.sel + n - 1) % n; if (INPUT.hit('dn')) m.sel = (m.sel + 1) % n; if (l || r) m.turn(m.sel, l ? -1 : 1); }
+    else { if (G.sub && G.state === 'title' && INPUT.hit('esc')) return title(); if (INPUT.hit('up')) m.sel = (m.sel + n - 1) % n; if (INPUT.hit('dn')) m.sel = (m.sel + 1) % n; if (l || r) m.turn(m.sel, l ? -1 : 1); }
     if (m.sel !== was) AUDIO.sfx('move'); if (INPUT.hit('ok')) { AUDIO.sfx('ok'); m.act(m.sel); INPUT.flush(); } }
 
   // osjećaj udarca: [zamrzavanje u s, podrhtavanje u px, vibracija u ms]
@@ -94,7 +101,8 @@ const GAME = (() => {
     G.t += dt; if (INPUT.hit('mute')) mute(); G.shake = Math.max(0, G.shake - dt * 16);
     if (G.state === 'pause') { if (INPUT.hit('pause')) { play(); return; } nav(); }
     else if (G.state === 'title' || G.state === 'select' || G.state === 'over') nav();
-    else if (G.state === 'card') { G.ct -= dt; if (G.ct <= 0 || (G.t > 0 && INPUT.hit('ok'))) play(); }
+    else if (G.state === 'story') { const s = G.story; s.t += dt; if (INPUT.hit('pause') || INPUT.hit('esc')) turn(true); else if (INPUT.hit('ok') || INPUT.hit('j') || (s.t > 9 && !s.list[s.i].hold)) turn(false); }
+    else if (G.state === 'card') { G.ct -= dt; if (G.ct <= 0 || INPUT.hit('ok') || (G.fresh && INPUT.hit('j'))) play(); }
     else if (G.state === 'play') {
       if (INPUT.hit('pause')) { INPUT.flush(); pause(); return; }
       G.jq = G.jq || INPUT.hit('j'); G.fq = G.fq || INPUT.hit('run'); if (G.freeze > 0) { G.freeze -= dt; return; } // pritisak tokom zamrzavanja se pamti
@@ -108,7 +116,7 @@ const GAME = (() => {
   }
   function draw() { if (G.state === 'editor') return EDITOR.draw(); const st = G.state, ox = (G.vw - CFG.W) / 2; if (cv.width !== G.vw) cv.width = G.vw; g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, 0);
     const screen = () => { g.save(); g.translate(ox, 0); RENDER.S[st](g, G, ox); g.restore(); };
-    if (st === 'title' || st === 'select' || st === 'over' || st === 'card') return screen();
+    if (['title', 'select', 'over', 'card', 'story'].includes(st)) return screen();
     G.w.vw = G.vw; WORLD.camera(G.w); const k = G.shake, dx = k ? Math.round((Math.random() * 2 - 1) * k) : 0, dy = k ? Math.round((Math.random() * 2 - 1) * k) : 0;
     g.save(); g.translate(dx, dy); RENDER.world(g, G.w); g.restore(); RENDER.hud(g, { vw: G.vw, score: G.s.score, best: Math.max(G.save.best, G.s.score), lives: G.s.lives, coins: G.s.coins, world: G.custom ? '+' : G.level + 1, time: G.w.time, muted: G.save.mute, gold: G.gold, boss: WORLD.fight(G.w.a) ? G.w.a.boss : null }); if (st === 'pause' || st === 'tally') screen(); }
 
@@ -128,6 +136,7 @@ const GAME = (() => {
   cv.addEventListener('click', e => { AUDIO.init(); window.focus(); const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * G.vw - (G.vw - CFG.W) / 2, y = (e.clientY - b.top) / b.height * CFG.H, m = G.menu; let i = -1;
     if (G.state === 'select') { const c = Math.floor((x - 8) / 122), r = Math.floor((y - 26) / 65); if (y > 221) { AUDIO.sfx('ok'); title(); return; } if (c >= 0 && c < 2 && r >= 0 && r * 2 + c < LEVELS.length) i = r * 2 + c; }
     else if (['title', 'pause', 'over'].includes(G.state)) { i = Math.floor((y - m.y + 3) / m.dy); if (x < 44 || x > 212 || i < 0 || i >= m.items().length) i = -1; }
+    else if (G.state === 'story') { turn(STORY.onSkip(CFG.W + (G.vw - CFG.W) / 2 - x, y)); return; }
     else if (G.state === 'tally' || G.state === 'card') { INPUT.press('klik', ['ok']); INPUT.release('klik'); }
     if (i >= 0) { m.sel = i; AUDIO.sfx('ok'); m.act(i); } });
   $('pauza').addEventListener('click', e => { e.preventDefault(); pause(); });
@@ -136,5 +145,5 @@ const GAME = (() => {
   const away = () => { INPUT.clear(); pause(); }; addEventListener('blur', away); document.addEventListener('visibilitychange', () => { if (document.hidden) away(); AUDIO.sleep(document.hidden); });
 
   title(); requestAnimationFrame(frame);
-  return { G, tick, draw, halt: v => { off = v; }, title, select, fresh, fit, custom, editor() { G.w = null; go('editor'); AUDIO.stop(); document.body.classList.add('uredi'); } };
+  return { G, tick, draw, halt: v => { off = v; }, title, story, select, fresh, fit, custom, editor() { G.w = null; go('editor'); AUDIO.stop(); document.body.classList.add('uredi'); } };
 })();

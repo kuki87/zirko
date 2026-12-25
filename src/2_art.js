@@ -20,7 +20,7 @@ const ART = (() => {
   // ---------- font 5x7 sa našim slovima
   const F = {}; `A0E11111F111111 B1E11111E11111E C0E11101010110E D1E11111111111E E1F10101E10101F F1F10101E101010 G0E11101711110E H1111111F111111 I0E04040404040E J0702020202120C K11121418141211 L1010101010101F M111B1515111111 N11191513111111 O0E11111111110E P1E11111E101010 Q0E11111115120D R1E11111E141211 S0F10100E01011E T1F040404040404 U1111111111110E V11111111110A04 W11111115151B11 X11110A040A1111 Y11110A04040404 Z1F01020408101F 00E11131519110E 1040C040404040E 20E11010608101F 31E01010E01011E 402060A121F0202 51F101E0101110E 60608101E11110E 71F010204080808 80E11110E11110E 90E11110F01020C -0000001F000000 .0000000000000C :000C0C000C0C00 !04040404040004 /01010204081010 ×0000110A040A11 +0004041F040400 ,00000000000408 >1008040204081 Đ0E09091D09090E`
     .split(' ').forEach(t => { const h = t.slice(1).padEnd(14, '0'); F[t[0]] = h.match(/../g).map(x => parseInt(x, 16)); });
-  F['>'] = [16, 8, 4, 2, 4, 8, 16]; F['<'] = [1, 2, 4, 8, 4, 2, 1];
+  F['?'] = [14, 17, 1, 2, 4, 0, 4]; F['>'] = [16, 8, 4, 2, 4, 8, 16]; F['<'] = [1, 2, 4, 8, 4, 2, 1];
   const DIA = { Č: ['C', 10, 4], Š: ['S', 10, 4], Ž: ['Z', 10, 4], Ć: ['C', 2, 4] };
   function text(g, s, x, y, c = '#fff4dc', k = 1, sh) {
     if (sh) text(g, s, x + k, y + k, sh, k);
@@ -81,7 +81,7 @@ const ART = (() => {
     else { p.r(9, 21, 4, 4, '#fff'); p.r(15, 21, 4, 4, '#fff'); p.r(9, 23, 2, 2, INK); p.r(15, 23, 2, 2, INK); p.r(8, 19, 5, 2, '#3d1833'); p.r(15, 20, 5, 1, '#3d1833'); }
     p.r(8, 14, 13, 4, '#ffb52e'); p.r(8, 10, 2, 4, '#ffb52e'); p.r(13, 8, 3, 6, '#ffb52e'); p.r(19, 10, 2, 4, '#ffb52e'); p.r(8, 17, 13, 1, '#b85a14'); p.r(13, 14, 3, 2, '#1fa5a0'); });
   // ---------- predmeti
-  const gold = () => mk(16, 18, p => { p.e(8, 10, 4.6, 5.6, '#ffc93a'); p.e(6.6, 9.4, 2, 3.6, '#fff6c8'); p.r(10, 12, 2, 2, '#ef8a1e'); p.r(7, 15, 3, 1, '#ef8a1e'); p.e(8, 6.5, 6, 4, '#d9622b', (x, y) => y < 7); for (let x = 3; x < 13; x += 3) p.r(x, 5, 1, 1, '#ffb52e'); p.r(7, 1, 2, 2, '#d9622b'); });
+  const gold = () => mk(16, 18, p => { p.e(8, 10, 4.6, 5.6, '#ffc93a'); p.e(6.6, 9.4, 2, 3.6, '#fff6c8'); p.r(10, 12, 2, 2, '#ef8a1e'); p.r(7, 15, 3, 1, '#ef8a1e'); p.e(8, 6.5, 6, 4, '#d9622b', (x, y) => y < 7); for (let x = 3; x < 13; x += 3) p.r(x, 5, 1, 1, '#ffb52e'); p.r(7, 1, 2, 2, '#d9622b'); p.r(6, 9, 1, 2, INK); p.r(9, 9, 1, 2, INK); });
   // medalje: vrsta 0 štit (bez udarca), 1 ćilibar, 2 sat; metal 0 prazna, 1 bronza, 2 srebro, 3 zlato
   const METAL = [['#54384f', '#6a5560', '#3b2439'], ['#c9743a', '#f5b27a', '#7a3a1e'], ['#aebccb', '#f4f8ff', '#5d6b80'], ['#ffc93a', '#fff6c8', '#a8621a']];
   const sign = (p, k, x, y, c) => { if (k === 0) { p.r(x, y, 5, 3, c); p.r(x + 1, y + 3, 3, 1, c); p.r(x + 2, y + 4, 1, 1, c); } else if (k === 1) { p.r(x + 2, y, 1, 5, c); p.r(x + 1, y + 1, 3, 3, c); p.r(x, y + 2, 5, 1, c); } else { p.r(x + 2, y, 1, 3, c); p.r(x + 2, y + 2, 3, 1, c); } };
@@ -109,12 +109,13 @@ const ART = (() => {
   const icicle = () => mk(12, 18, p => { for (let k = 0; k < 15; k++) { const w = Math.max(1, Math.round(8 - k * .5)); p.r(6 - (w >> 1), 1 + k, w, 1, '#a9def2'); p.r(6 - (w >> 1), 1 + k, Math.max(1, w >> 2), 1, '#f2fdff'); } p.r(2, 1, 8, 2, '#f2fdff'); }, '#2f5f8f');
   const snowball = () => mk(12, 12, p => { p.e(6, 6, 4.6, 4.6, '#c9dced'); p.e(5.4, 5.2, 3.4, 3.2, '#ffffff'); p.r(7, 8, 2, 1, '#94aecb'); });
   // ledena sova: okrenuta licem; krila gore, dolje, sklopljena ili raširena po snijegu
-  const owl = (f = 0, look = 'fly') => mk(68, 46, p => { const wing = '#cbdced', w2 = '#8ea8c9', body = '#f3f8fd';
+  // warm: otopljena sova, čuvarica hrasta
+  const owl = (f = 0, look = 'fly', warm = false) => mk(68, 46, p => { const [wing, w2, body, belly, face] = warm ? ['#b07a48', '#7a4e34', '#e6c08a', '#f6dcaa', '#fff0cf'] : ['#cbdced', '#8ea8c9', '#f3f8fd', '#dce8f4', '#c4d6ea'];
     const L = look === 'dive' ? [[21, 14, 5, 12]] : look === 'stun' ? [[13, 37, 12, 4]] : f ? [[13, 29, 12, 7], [7, 34, 6, 5]] : [[13, 14, 12, 7], [7, 9, 6, 5]];
     L.forEach(([x, y, a, b]) => { p.e(x, y, a, b, wing); p.e(68 - x, y, a, b, wing); p.e(x - 1, y + b * .45, a * .8, b * .4, w2); p.e(69 - x, y + b * .45, a * .8, b * .4, w2); });
-    p.e(34, 26, 14, 16, body); p.e(34, 34, 9, 7, '#dce8f4'); for (let y = 0; y < 3; y++) for (let x = 0; x < 4 - y % 2; x++) { p.r(26 + x * 5 + y % 2 * 2, 29 + y * 4, 2, 1, w2); p.r(27 + x * 5 + y % 2 * 2, 30 + y * 4, 1, 1, w2); }
-    for (let k = 0; k < 6; k++) { p.r(22 + k, 6 + k, 3, 2, body); p.r(43 - k, 6 + k, 3, 2, body); } p.e(27.5, 18, 7, 6.6, '#c4d6ea'); p.e(40.5, 18, 7, 6.6, '#c4d6ea');
-    [[31, 3, 5], [34, 1, 7], [37, 3, 5]].forEach(([x, y, h]) => { p.r(x - 1, y + 2, 3, h, '#5cc9da'); p.r(x, y, 1, 3, '#c8fff0'); });
+    p.e(34, 26, 14, 16, body); p.e(34, 34, 9, 7, belly); for (let y = 0; y < 3; y++) for (let x = 0; x < 4 - y % 2; x++) { p.r(26 + x * 5 + y % 2 * 2, 29 + y * 4, 2, 1, w2); p.r(27 + x * 5 + y % 2 * 2, 30 + y * 4, 1, 1, w2); }
+    for (let k = 0; k < 6; k++) { p.r(22 + k, 6 + k, 3, 2, body); p.r(43 - k, 6 + k, 3, 2, body); } p.e(27.5, 18, 7, 6.6, face); p.e(40.5, 18, 7, 6.6, face);
+    if (!warm) [[31, 3, 5], [34, 1, 7], [37, 3, 5]].forEach(([x, y, h]) => { p.r(x - 1, y + 2, 3, h, '#5cc9da'); p.r(x, y, 1, 3, '#c8fff0'); });
     if (look === 'stun') [[24, 15], [37, 15]].forEach(([x, y]) => { for (let k = 0; k < 6; k++) { p.r(x + k, y + k, 1, 1, INK); p.r(x + 5 - k, y + k, 1, 1, INK); } });
     else { p.e(28, 18, 4.6, 4.6, '#ffb52e'); p.e(40, 18, 4.6, 4.6, '#ffb52e'); p.r(27, look === 'dive' ? 18 : 16, 3, 4, INK); p.r(39, look === 'dive' ? 18 : 16, 3, 4, INK); p.r(22, 13, 5, 2, w2); p.r(27, 14, 4, 2, w2); p.r(41, 13, 5, 2, w2); p.r(37, 14, 4, 2, w2); }
     p.r(33, 20, 3, 3, '#d9622b'); p.r(34, 23, 1, 2, '#d9622b'); if (look !== 'fly' || f) { p.r(27, 42, 4, 2, '#d9622b'); p.r(37, 42, 4, 2, '#d9622b'); } });
