@@ -205,6 +205,14 @@ const ART = (() => {
   const hedgehog = (f = 0) => mk(20, 17, p => { // jež: bodlje gore, ne gazi se
     p.e(11.5, 10, 6.6, 5.6, '#6b5a4a'); for (let k = 0; k < 7; k++) { const x = 5 + k * 2, y = 5 - Math.round(Math.sin((k + .6) / 7 * Math.PI) * 3); p.r(x, y, 1, 5, '#f4e6c8'); p.r(x + 1, y + 2, 1, 4, '#3b2f33'); }
     for (let k = 0; k < 6; k++) p.r(8 + k * 1.6 | 0, 9 + k % 2 * 2, 1, 2, '#d9c39a'); p.e(5, 11.5, 3.6, 3, '#e8c79a'); p.r(1, 11, 2, 2, INK); p.r(4, 10, 1, 2, INK); p.r(6, 9, 2, 2, '#c08a6a'); [[5, 0], [9, 1], [13, 0], [16, 1]].forEach(([x, k]) => p.r(x - (k ^ f), 15, 2, 1, '#5a3040')); });
+  const hopper = (f = 0) => mk(22, 19, p => { // skakavac: 0 sjedi, 1 se sprema, 2 u skoku
+    const y = f === 1 ? 2 : 0, leg = (pts, c) => { for (let k = 0; k < pts.length - 1; k++) { const [a, b] = pts[k], [x, z] = pts[k + 1], n = Math.max(Math.abs(x - a), Math.abs(z - b)); for (let q = 0; q <= n; q++) p.r(Math.round(a + (x - a) * q / n), Math.round(b + (z - b) * q / n), 2, 2, c); } };
+    p.e(11, 10 + y, 6.4, 3.4, '#6fae3e'); p.e(10, 11.6 + y, 5, 1.8, '#cfe08a'); p.r(9, 7 + y, 9, 2, '#3f7d44'); p.r(11, 6 + y, 6, 1, '#3f7d44');
+    p.e(4.6, 8.6 + y, 3.1, 3, '#8cc84e'); p.r(3, 7 + y, 3, 3, '#fff'); p.r(3, 8 + y, 1, 2, INK); p.r(2, 11 + y, 3, 1, '#3f7d44'); p.r(4, 3 + y, 1, 3, '#3f7d44'); p.r(2, 2 + y, 2, 1, '#3f7d44'); p.r(6, 4 + y, 1, 2, '#3f7d44');
+    if (f === 2) { leg([[13, 10], [18, 13], [19, 16]], '#4f9440'); p.r(7, 13, 1, 3, '#3f7d44'); p.r(10, 13, 1, 3, '#3f7d44'); } else { leg([[13, 11 + y], [16, 4 + y * 2], [17, 15]], '#4f9440'); p.r(16, 16, 4, 1, '#3f7d44'); p.r(6, 13 + (y >> 1), 1, 4 - (y >> 1), '#3f7d44'); p.r(10, 13 + (y >> 1), 1, 4 - (y >> 1), '#3f7d44'); } });
+  // skriveni crtež: smotan pergament, i mali znak za traku i izbor nivoa
+  const scroll = () => mk(18, 18, p => { p.r(3, 3, 12, 12, '#f1dcae'); p.r(2, 2, 14, 3, '#d9b77a'); p.r(2, 13, 14, 3, '#d9b77a'); p.r(2, 4, 14, 1, '#a9824c'); p.r(2, 13, 14, 1, '#a9824c'); p.r(6, 7, 2, 2, '#d9622b'); p.r(10, 6, 2, 4, '#1fa5a0'); p.r(5, 10, 8, 1, '#8b5542'); });
+  const miniS = (on = true) => mk(10, 11, p => { const [a, b] = on ? ['#f1dcae', '#d9b77a'] : ['#54384f', '#6a5560']; p.r(2, 2, 6, 7, a); p.r(1, 1, 8, 2, b); p.r(1, 8, 8, 2, b); if (on) { p.r(3, 4, 1, 2, '#d9622b'); p.r(5, 4, 2, 2, '#1fa5a0'); } });
   const queen = (f = 0, look = 'ok') => mk(52, 44, p => { // kraljica žižaka
     [[14, 0], [22, 1], [31, 0], [40, 1]].forEach(([x, k]) => { p.r(x, 35, 4, 5 - (k ^ f) * 2, '#3d1833'); p.r(x - 2, 39 - (k ^ f) * 2, 5, 3, '#3d1833'); });
     p.e(31, 24, 18, 14, '#6d2450'); p.e(28, 19, 11, 7, '#a8446f'); p.e(25, 16, 5, 3, '#e08aa8'); p.r(32, 10, 2, 27, '#3d1833'); [[24, 28], [38, 17], [41, 27], [29, 33]].forEach(([x, y]) => { p.e(x, y, 2.6, 2.4, '#ffb52e'); p.r(x - 1, y - 1, 1, 1, '#fff0b0'); });
@@ -284,7 +292,7 @@ const ART = (() => {
       p.e(x + 36, base - 14, 10, 15, INK, (a, b) => b < base); p.e(x + 36, base - 13, 8, 13, '#ffcf6a', (a, b) => b < base); p.r(x + 36, base - 25, 1, 25, INK);
       [[20, -44], [44, -44]].forEach(([a, b]) => { p.e(x + a + 4, base + b + 4, 6, 6, INK); p.e(x + a + 4, base + b + 4, 4.6, 4.6, '#ffe08a'); p.r(x + a + 4, base + b, 1, 9, INK); }); }
   };
-  return { INK, T, HP, cv, tools, mk, text, ctext, tw, small, big, duck, weevil, snail, shell, moth, hedgehog, queen, gold, mini, medal, medalS, amber, drop, ember, clover, spark, ground, ice, icicle, snowball, owl, gate, basket, logs, D };
+  return { INK, T, HP, cv, tools, mk, text, ctext, tw, small, big, duck, weevil, snail, shell, moth, hedgehog, hopper, scroll, miniS, queen, gold, mini, medal, medalS, amber, drop, ember, clover, spark, ground, ice, icicle, snowball, owl, gate, basket, logs, D };
 })();
 
 /* =====================================================================
@@ -311,14 +319,16 @@ const LEVELS = (() => {
       stump(x, y, warp = null) { let r = y; while (r < 15 && !'#i'.includes(g[r][x])) { set(x, r, 'T'); set(x + 1, r, 'T'); r++; } a.st.push({ x, y, h: r - y, warp }); return b; },
       plat(x0, x1, y) { for (let x = x0; x <= x1; x++) set(x, y, '-'); a.pf.push({ x0, x1, y }); return b; },
       resin() { for (let x = 0; x < w; x++) if (g[14][x] === ' ') { set(x, 13, '^'); set(x, 14, '^'); } return b; },
-      // w žižak, s puž, m moljac, j jež, b mjehur smole, c ledenica (visi od vrha polja)
+      // w žižak, s puž, m moljac, j jež, g skakavac, b mjehur smole, c ledenica (visi od vrha polja)
       foe(k, ...ps) { ps.forEach(([x, y = 12]) => { if (k === 'c') { a.en.push({ k, x: x * 16 + 4, y: y * 16, w: 8, h: 15, vx: 0, vy: 0, st: 'hang', t: 0, by: y * 16, on: false }); return; } const W = k === 'm' ? 16 : 14, H = k === 'm' ? 12 : k === 'b' ? 10 : 14;
-        a.en.push({ k, x: x * 16 + 1, y: (y + 1) * 16 - H, w: W, h: H, vx: k === 'w' ? -30 : k === 's' ? -24 : k === 'm' ? -26 : k === 'j' ? -22 : 0, vy: 0, st: 'walk', t: (x % 5) * .5, by: (y + 1) * 16 - H, on: false }); }); return b; },
+        a.en.push({ k, x: x * 16 + 1, y: (y + 1) * 16 - H, w: W, h: H, vx: k === 'w' ? -30 : k === 's' ? -24 : k === 'm' ? -26 : k === 'j' ? -22 : 0, vy: 0, st: 'walk', t: (x % 5) * .5, wt: k === 'g' ? .2 : 0, dir: -1, by: (y + 1) * 16 - H, on: false }); }); return b; },
       // pokretna daska: od, do (u poljima), period u sekundama
       mover(x, y, dx, dy, T) { a.pl.push({ x: x * 16, y: y * 16, w: 40, h: 7, bx: x * 16, by: y * 16, ax: dx * 16, ay: dy * 16, T, t: 0, dx: 0, dy: 0 }); return b; },
       check(x, y = 13) { a.ck.push({ x, y, on: false }); return b; },
       // zlatni žir broj n (0, 1 ili 2)
       gold(n, x, y) { a.gold.push({ n, x: x * 16 + 1, y: y * 16, w: 14, h: 16 }); return b; },
+      // skriveni crtež: jedan u nivoima koji nemaju braću
+      art(x, y) { a.art = { x: x * 16 + 1, y: y * 16, w: 14, h: 15 }; return b; },
       // arena: rešetke na stupcima l i r, protivnik čeka desno (queen ili owl)
       boss(l, r, k = 'queen') { b.box(r, r, 0, 12); for (let y = 0; y < 13; y++) g[y][r] = 'G'; a.boss = { k, l, r, x: (r - 5) * 16, y: k === 'owl' ? 62 : 208 - 32, w: k === 'owl' ? 34 : 40, h: k === 'owl' ? 30 : 32, vx: 0, vy: 0, dir: -1, hp: 9, st: 'sleep', t: 0, n: 0, inv: 0, safe: 0, on: false }; return b; },
       end(x) { a.flag = { x: x * 16 + 7, top: 40, base: 208, lamp: 168, home: x * 16 + 46 }; return b; }
@@ -329,7 +339,7 @@ const LEVELS = (() => {
     .put(4, 8, 'ooooooo').put(4, 9, 'BBB?BBB').put(4, 12, 'ooooooo').put(4, 5, 'ooooooo').stump(13, 11, 'out'); return gold ? r.gold(2, 13, 7).a : r.a; };
 
   const defs = [
-    { name: 'LIVADA', th: 'livada', song: 'livada', par: 45, thumb: [17, 0, 150],
+    { id: 'livada', w: 1, n: 1, name: 'LIVADA', th: 'livada', song: 'livada', par: 45, thumb: [17, 0, 150],
       prica: ['VJETAR JE ODNIO BRAĆU.', 'TRAŽI ZLATNE ŽIREVE.'], braca: ['BUCKO', 'GRICKO', 'TOŠO'], make() {
       const b = builder('livada', 208);
       b.ground(0, 26).ground(29, 48).ground(52, 70).ground(74, 96).ground(99, 122).ground(127, 150).ground(154, 207);
@@ -344,7 +354,21 @@ const LEVELS = (() => {
       b.foe('w', [18], [31], [36], [60], [62], [76], [84], [108], [110], [112], [138], [140], [166], [169]);
       b.foe('s', [39], [94], [132], [160]).foe('m', [82, 6], [120, 7], [164, 7]);
       return { main: b.a, room: room('podzemlje') }; } },
-    { name: 'PODZEMLJE', th: 'podzemlje', song: 'podzemlje', par: 45, thumb: [25, 0, 150],
+    // 1-2: skakavci. Prvi skače na stubu iznad puta, pa u polju, pa preko rupa, pa sa ostalima
+    { id: 'livada2', w: 1, n: 2, name: 'BREŽULJCI', th: 'livada', song: 'livada', par: 50, thumb: [45, 0, 150],
+      prica: ['OVDJE ŽIVE SKAKAVCI.', 'SAČEKAJ DA SLETE.'], braca: [], make() {
+      const b = builder('livada', 214);
+      b.ground(0, 30).ground(33, 58).ground(62, 67).ground(70, 75).ground(79, 108).ground(111, 133).ground(145, 168).ground(172, 213);
+      b.put(7, 9, 'B?B').put(12, 11, 'ooo').plat(18, 21, 8).put(17, 11, 'oooooo').ground(27, 30, 11).put(27, 9, 'oooo').put(31, 7, 'oo');
+      b.put(36, 9, '?P?').put(43, 12, 'ooo').put(48, 9, 'oooo').stump(54, 10, 'in').put(59, 9, 'ooo').put(64, 9, 'B?').put(68, 8, 'oo').put(72, 9, '?B').put(76, 8, 'ooo');
+      b.check(80).stump(84, 11, 'exit').put(89, 9, 'BPBB').ground(95, 97, 11).ground(98, 102, 9).put(98, 7, 'ooooo').plat(104, 106, 7).plat(109, 111, 5).put(109, 4, 'ooo').plat(114, 116, 4).art(115, 2).put(106, 12, 'oo').put(109, 10, 'oo');
+      b.put(114, 9, 'BCB').put(119, 12, 'ooooo').put(124, 9, '?L').ground(129, 133, 11).mover(134, 10, 7, 0, 5).put(136, 7, 'ooooo');
+      b.check(146).put(149, 9, '?P?').box(156, 159, 11).put(156, 9, 'oooo').put(162, 12, 'ooo').ground(166, 168, 11).put(169, 8, 'ooo');
+      b.put(175, 9, 'B?BB').ground(183, 186, 11).ground(185, 186, 9).put(185, 7, 'oo').put(188, 9, 'ooo').end(195);
+      b.foe('g', [19, 7], [46], [64], [73], [101, 8], [122], [152], [163], [179]);
+      b.foe('w', [14], [24], [39], [88], [92], [117], [160], [177]).foe('s', [51], [127], [181]).foe('j', [106]).foe('m', [60, 6], [139, 6], [170, 6]);
+      return { main: b.a, room: room('podzemlje', false) }; } },
+    { id: 'podzemlje', w: 2, n: 1, name: 'PODZEMLJE', th: 'podzemlje', song: 'podzemlje', par: 45, thumb: [25, 0, 150],
       prica: ['TRAG ĆILIBARA', 'VODI POD ZEMLJU.'], braca: ['KRTKO', 'MRKO', 'TIHO'], make() {
       const b = builder('podzemlje', 190);
       b.roof(168).ground(0, 20).ground(23, 44).ground(48, 66).ground(70, 92).ground(96, 118).ground(122, 140).ground(144, 189);
@@ -357,7 +381,7 @@ const LEVELS = (() => {
       b.foe('w', [15], [38], [80], [82], [84], [115], [152], [154]).foe('j', [64], [157]).foe('s', [18], [90], [106], [136], [138], [149]);
       b.foe('m', [29, 6], [45, 8], [68, 7], [111, 7], [130, 7], [142, 7]);
       return { main: b.a, room: room('podzemlje') }; } },
-    { name: 'KROŠNJE', th: 'krosnje', song: 'krosnje', par: 45, thumb: [21, 0, 92],
+    { id: 'krosnje', w: 3, n: 1, name: 'KROŠNJE', th: 'krosnje', song: 'krosnje', par: 45, thumb: [21, 0, 92],
       prica: ['SA VRHA SE VIDI HRAST.', 'PRVI PUT NE SVIJETLI.'], braca: ['SKOČKO', 'LISTKO', 'VRCKO'], make() {
       const b = builder('krosnje', 180);
       b.ground(0, 9).plat(12, 16, 11).plat(19, 23, 9).put(20, 5, '?P?').plat(26, 29, 7).put(26, 5, 'oooo').plat(32, 35, 10).put(33, 8, 'oo');
@@ -368,7 +392,7 @@ const LEVELS = (() => {
       b.ground(161, 179).gold(0, 61, 4).gold(1, 98, 3).gold(2, 117, 6).end(168);
       b.foe('w', [15, 10], [62, 9], [134, 8]).foe('s', [49, 8], [74, 7], [132, 8], [157, 8]).foe('j', [106, 8], [88, 10]).foe('m', [30, 5], [57, 6], [81, 7], [100, 5], [123, 6], [146, 6], [152, 6]);
       return { main: b.a, room: null }; } },
-    { name: 'ZIMSKA ŠUMA', th: 'zima', song: 'zima', par: 80, thumb: [28, 0, 150],
+    { id: 'zima', w: 4, n: 1, name: 'ZIMSKA ŠUMA', th: 'zima', song: 'zima', par: 80, thumb: [28, 0, 150],
       prica: ['BEZ SVJETLA SE ZALEDILA', 'I SOVA, ČUVARICA HRASTA.'], braca: ['ZIMKO', 'SNJEŠKO', 'PAHULJKO'], make() {
       const b = builder('zima', 220);
       b.ground(0, 17).ground(21, 42).ground(63, 92).ground(81, 86, 11).ground(87, 92, 9).ground(96, 114).ground(118, 134).ground(130, 134, 11).ground(158, 219);
@@ -381,7 +405,7 @@ const LEVELS = (() => {
       b.foe('w', [14], [38], [77], [104], [127], [167]).foe('s', [35], [85, 10], [132, 10]).foe('j', [31], [73], [124], [176]).foe('m', [50, 7], [95, 6], [116, 7], [148, 5]);
       b.foe('c', [26, 6], [28, 6], [30, 6], [32, 6], [101, 7], [103, 7], [105, 7], [107, 7], [109, 7]);
       return { main: b.a, room: room('podzemlje') }; } },
-    { name: 'TVRĐAVA', th: 'tvrdjava', song: 'tvrdjava', par: 80, thumb: [23, 0, 136],
+    { id: 'tvrdjava', w: 5, n: 1, name: 'TVRĐAVA', th: 'tvrdjava', song: 'tvrdjava', par: 80, thumb: [23, 0, 136],
       prica: ['SOVA JE POKAZALA PUT.', 'KRALJICA KRIJE ZADNJI KOMAD.'], braca: ['ŽARKO', 'GARO', 'IVERKO'], make() {
       const b = builder('tvrdjava', 216);
       b.ground(0, 14).ground(18, 30, 12).box(32, 33, 10).ground(35, 48, 11).ground(56, 74).ground(79, 92, 12).box(94, 95, 11).ground(97, 104, 10);
@@ -397,7 +421,7 @@ const LEVELS = (() => {
 
   /* ----- nivoi iz editora: mreža znakova pretvara se u isti oblik kao nivoi iznad -----
      Dodatni znakovi: N start, F cilj, K fenjer, T deblo, I ulaz i O izlaz tajne sobe,
-     w s m j b c protivnici, H V daske, x y z zlatni žirevi, u vjetrulja,
+     w s m j g b c protivnici, H V daske, x y z zlatni žirevi, u vjetrulja,
      Q arena kraljice, M arena ledene sove. */
   const THEMES = ['livada', 'podzemlje', 'krosnje', 'tvrdjava', 'zima'], LABEL = ['Livada', 'Podzemlje', 'Krošnje', 'Tvrđava', 'Zimska šuma'], ARENA = 20; // redoslijed ulazi u kod nivoa: novo dodaj samo na kraj
   const find = (L, c) => { for (let y = 0; y < 15; y++) { const x = L.g[y].indexOf(c); if (x >= 0) return [x, y]; } return null; };
@@ -410,7 +434,7 @@ const LEVELS = (() => {
     if (f) { b.ground(Math.max(0, f[0] - 1), Math.min(L.w - 1, f[0] + 9)).end(f[0]); }
     if (q) { b.ground(q[0], q[0] + ARENA - 1); if (L.g[q[1]][q[0]] === 'M') b.ice(q[0] + 6, q[0] + 13).boss(q[0], q[0] + ARENA - 1, 'owl'); else b.box(q[0] + 4, q[0] + 5, 9).box(q[0] + 13, q[0] + 14, 9).boss(q[0], q[0] + ARENA - 1); }
     const pair = find(L, 'I') && find(L, 'O');
-    for (const [c, x, y] of objs) { if ('wsmjc'.includes(c)) b.foe(c, [x, y]); else if (c === 'u') b.wind(x, y); else if (c === 'b') { b.foe('b', [x, 13]); a.g[13][x] = '^'; } else if (c === 'H') b.mover(x, y, 5, 0, 4.6); else if (c === 'V') b.mover(x, y, 0, 3, 4.2);
+    for (const [c, x, y] of objs) { if ('wsmjgc'.includes(c)) b.foe(c, [x, y]); else if (c === 'u') b.wind(x, y); else if (c === 'b') { b.foe('b', [x, 13]); a.g[13][x] = '^'; } else if (c === 'H') b.mover(x, y, 5, 0, 4.6); else if (c === 'V') b.mover(x, y, 0, 3, 4.2);
       else if (c === 'K') b.check(x, y + 1); else if ('xyz'.includes(c)) b.gold('xyz'.indexOf(c), x, y); else if (c === 'N') a.start = [x, y]; else if ('TIO'.includes(c)) b.stump(x, y, c === 'T' || !pair ? null : c === 'I' ? 'in' : 'exit'); }
     a.ck.sort((m, n) => m.x - n.x);
     return { main: a, room: pair ? room(th === 'tvrdjava' ? th : 'podzemlje', false) : null };
@@ -424,7 +448,11 @@ const LEVELS = (() => {
   // ili soba plus ono ispred ulaza i iza izlaza: što je veće. Za medalju treba 80%.
   defs.forEach(d => { const m = d.make(), sum = (a, ok) => { let n = 0; a.g.forEach(r => r.forEach((c, x) => { if (ok(x)) n += c === 'o' || c === '?' ? 1 : c === 'C' ? 8 : 0; })); return n; }, at = w => { const s = m.main.st.find(q => q.warp === w); return s && s.x; }, I = at('in'), O = at('exit');
     d.coins = sum(m.main, () => true); if (m.room) d.coins = Math.max(d.coins, sum(m.room, () => true) + sum(m.main, x => x < I + 3 || x > O - 6)); d.need = Math.ceil(d.coins * CFG.medalCoins); });
-  return Object.assign(defs, { THEMES, LABEL, ARENA, build, toGrid, find, zone, arena });
+  // napredak se čuva po oznaci nivoa (id), pa novi nivo može stati bilo gdje u nizu
+  const OLD = ['livada', 'podzemlje', 'krosnje', 'zima', 'tvrdjava'], align = (list, ids) => defs.map(d => { const k = (Array.isArray(ids) ? ids : OLD).indexOf(d.id); return k >= 0 && Array.isArray(list) ? list[k] : undefined; });
+  const BROTHERS = defs.reduce((n, d) => n + d.braca.length, 0), ART = defs.filter(d => d.make().main.art).map(d => d.id);
+  const tag = i => defs[i].w + '-' + defs[i].n, slot = (w, n) => defs.findIndex(d => d.w === w && d.n === n);
+  return Object.assign(defs, { BROTHERS, ART, WORLDS: 5, align, tag, slot, THEMES, LABEL, ARENA, build, toGrid, find, zone, arena });
 })();
 
 /* =====================================================================
@@ -467,7 +495,7 @@ const WORLD = (() => {
     a.en.forEach(e => { e.vx *= dif.foe; });
     const ck = a.ck[(+fromCheck || 0) - 1]; if (ck) { a.ck.forEach(k => { if (k.x <= ck.x) k.on = true; }); a.start = [ck.x, ck.y - 1]; a.cam = Math.max(0, ck.x * T - vw * .4); a.en = a.en.filter(e => e.x > a.cam + 200 || e.x < a.cam); }
     const p = { x: a.start[0] * T + 3, y: (a.start[1] + 1) * T - 14, w: 10, h: 14, vx: 0, vy: 0, gr: true, coy: 0, buf: 0, face: 1, inv: 0, st: 'play', t: 0, jh: false, ride: null, combo: 0, shot: 0, anim: 0, flash: 0, duck: false, sq: 0, dust: 0 };
-    return { i: typeof i === 'object' ? -1 : i, s, main: d.main, room: d.room, a: d.main, p, dif, vw, time: dif.time, ev: [], over: null, bonus: 0, lvCoins: 0, gold: 0, had: 0, hit: false, clock: 0, push: 0, gust: 0, t: 0 };
+    return { i: typeof i === 'object' ? -1 : i, s, main: d.main, room: d.room, a: d.main, p, dif, vw, time: dif.time, ev: [], over: null, bonus: 0, lvCoins: 0, gold: 0, had: 0, art: false, hit: false, clock: 0, push: 0, gust: 0, t: 0 };
   }
 
   const say = (W, n) => W.ev.push(n);
@@ -501,7 +529,7 @@ const WORLD = (() => {
     p.vy = -(W.hold ? CFG.jump * .95 : 175); p.jh = W.hold; p.gr = false; if (e.y - p.h < p.y && !hits(W.a, p.x, e.y - p.h, p.w, p.h)) p.y = e.y - p.h;
     score(W, pts, e.x, e.y - 6); say(W, 'stomp'); puff(W, e.x + e.w / 2, e.y + 3);
     if (e.k === 's') { if (e.st === 'walk' || e.st === 'slide') { e.st = 'shell'; e.vx = 0; e.t = 0; e.safe = .12; } else kick(W, e); }
-    else { e.st = 'dead'; e.flat = e.k === 'w'; e.flip = e.k === 'm'; e.vx = 0; e.vy = 0; e.t = 0; } }
+    else { e.st = 'dead'; e.flat = e.k === 'w'; e.flip = e.k === 'm' || e.k === 'g'; e.vx = 0; e.vy = 0; e.t = 0; } }
   function kick(W, e) { const p = W.p; e.st = 'slide'; e.vx = (p.x + p.w / 2 < e.x + e.w / 2 ? 1 : -1) * CFG.shellSpeed; e.safe = .22; e.n = 0; say(W, 'kick'); }
 
   function stepPlayer(W, inp, dt) {
@@ -559,9 +587,16 @@ const WORLD = (() => {
     if (inp.fp && s.power === 2 && a.sp.length < CFG.maxSparks) { a.sp.push({ x: p.x + (p.face > 0 ? 8 : -6), y: p.y + 8, w: 8, h: 8, vx: p.face * CFG.sparkSpeed, vy: 40, t: 0 }); p.shot = .18; say(W, 'shoot'); }
     for (const k of a.ck) if (!k.on && p.x > k.x * T) { k.on = true; say(W, 'check'); }
     for (const k of a.gold) if (!k.got && ov(p, k)) { k.got = true; W.gold |= 1 << k.n; score(W, 2000, k.x, k.y - 6); if (W.i >= 0) { const n = LEVELS[W.i].braca[k.n] + '!'; txt(W, k.x + 8 - n.length * 3, k.y - 18, n, 1.5); } puff(W, k.x + 7, k.y + 8); say(W, 'gold'); }
+    if (a.art && !a.art.got && ov(p, a.art)) { a.art.got = W.art = true; score(W, 2000, a.art.x, a.art.y - 6); txt(W, a.art.x - 12, a.art.y - 18, 'CRTEŽ!', 1.5); puff(W, a.art.x + 7, a.art.y + 8); say(W, 'crtez'); }
     if (a.flag && p.x + p.w >= a.flag.x) { const h = a.flag.base - p.y - p.h; W.bonus = h > 100 ? 4000 : h > 64 ? 2000 : h > 30 ? 1000 : 500; p.st = 'slide'; p.t = 0; p.vx = p.vy = 0; p.face = 1; a.en.forEach(e => { if (e.on && e.st !== 'dead') { e.st = 'dead'; e.t = 9; puff(W, e.x + 7, e.y + 7); } }); txt(W, a.flag.x - 30, p.y - 6, W.bonus); say(W, 'flag'); }
   }
 
+  // skakavac: čeka, spusti se, pa skoči prema junaku. U rupu ne skače: tada skoči uvis ili na drugu stranu
+  function hop(W, e, dt) { const a = W.a, p = W.p, far = 58, lands = d => { const c = Math.floor((e.x + 7 + d * far) / T), r = Math.floor((e.y + e.h + 2) / T); for (let k = -2; k <= 2; k++) if ((solid(a, c, r + k) || tile(a, c, r + k) === '-') && !solid(a, c, r + k - 1)) return true; return false; };
+    if (e.gr) { e.vx = 0; e.wt += dt; if (e.wt > 1.05 / W.dif.foe) { const d = p.x + 5 < e.x + 7 ? -1 : 1; e.dir = d; const go = lands(d) ? d : lands(-d) ? -d : 0; if (go) e.dir = go; e.vx = go * 66; e.vy = -282; e.gr = false; if (e.x > a.cam - 16 && e.x < a.cam + W.vw) say(W, 'hop'); } }
+    if (moveX(a, e, e.vx * dt)) { e.vx = -e.vx; e.dir = -e.dir; }
+    e.vy = Math.min(CFG.maxFall, e.vy + 640 * dt); const m = moveY(a, e, e.vy * dt); if (m === 1) { if (!e.gr) e.wt = 0; e.gr = true; e.vy = 0; } else { e.gr = false; if (m === -1) e.vy = 20; }
+    if (tile(a, Math.floor((e.x + 7) / T), Math.floor((e.y + e.h - 4) / T)) === '^') { e.st = 'dead'; e.t = 9; puff(W, e.x + 7, e.y + 6); } }
   function stepFoes(W, dt) {
     const a = W.a, p = W.p;
     for (const e of a.en) {
@@ -573,6 +608,7 @@ const WORLD = (() => {
         if (e.st === 'hang') { if (p.st === 'play' && p.y > e.y && Math.abs(p.x + p.w / 2 - e.x - 4) < 30) { e.st = 'shake'; e.t = 0; say(W, 'crack'); } }
         else if (e.st === 'shake') { if (e.t > .42 / W.dif.foe) e.st = 'fall'; }
         else { e.vy = Math.min(CFG.maxFall, e.vy + 760 * dt); if (moveY(a, e, e.vy * dt) === 1) { e.st = 'dead'; e.t = 9; puff(W, e.x + 1, e.y + 12); puff(W, e.x + 7, e.y + 9); say(W, 'shatter'); } } }
+      else if (e.k === 'g') hop(W, e, dt);
       else if (e.k === 'm') { e.x += e.vx * dt; e.y = e.by + Math.sin(e.t * 2.6) * 20; }
       else {
         if (e.st === 'shell' && e.t > 6) { e.st = 'walk'; e.vx = (p.x < e.x ? -24 : 24) * W.dif.foe; }
@@ -583,10 +619,10 @@ const WORLD = (() => {
       }
       if (e.st === 'slide') for (const f of a.en) if (f !== e && f.on && f.st !== 'dead' && f.k !== 'b' && ov(e, f)) { knock(W, f, Math.sign(e.vx)); if (f.st === 'dead') { score(W, [200, 400, 800, 1000][Math.min(e.n = (e.n || 0) + 1, 4) - 1], f.x, f.y); say(W, 'kick'); } }
     }
-    const walkers = a.en.filter(e => e.on && e.st === 'walk' && e.k !== 'm' && e.k !== 'b' && e.k !== 'c');
+    const walkers = a.en.filter(e => e.on && e.st === 'walk' && !'mbcg'.includes(e.k));
     for (let i = 0; i < walkers.length; i++) for (let j = i + 1; j < walkers.length; j++) { const e = walkers[i], f = walkers[j]; if (ov(e, f)) { const l = e.x < f.x ? e : f, r = l === e ? f : e; l.vx = -Math.abs(l.vx); r.vx = Math.abs(r.vx); } }
     if (p.st === 'play') for (const e of a.en) { if (!e.on || e.st === 'dead' || !ov(p, e)) continue;
-      const above = p.vy > 0 && p.y + p.h - e.y < 10;
+      const above = p.vy > 0 && p.y + p.h - e.y < (e.k === 'g' ? 13 : 10);
       if (e.k === 'b') { if (ov({ x: p.x + 2, y: p.y + 2, w: p.w - 4, h: p.h - 4 }, e)) hurt(W); }
       else if (e.k === 'c') { if (ov({ x: p.x + 1, y: p.y + 2, w: p.w - 2, h: p.h - 3 }, e)) hurt(W); }
       else if (e.k === 'j') { if (above) { p.vy = -190; p.jh = false; } hurt(W); }
@@ -742,7 +778,7 @@ const AUDIO = (() => {
   function hiss(t, len, vol, freq, dest = out) { const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); s.buffer = noise; f.type = freq > 3000 ? 'highpass' : 'lowpass'; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.linearRampToValueAtTime(0, t + len); s.connect(f).connect(g).connect(dest); s.start(t, Math.random() * .5, len + .02); }
   const run = (notes, d, type = 'square', v = .16) => t => notes.split(' ').forEach((n, i) => n !== '.' && tone(type, hz(n), hz(n), t + i * d, d * 1.15, v));
   const FX = {
-    jump: t => tone('square', 210, 520, t, .16, .13), stomp: t => { tone('triangle', 420, 90, t, .13, .4); hiss(t, .05, .12, 2000); }, kick: t => tone('square', 160, 640, t, .08, .16),
+    hop: t => { tone('square', 620, 980, t, .05, .06); tone('square', 520, 860, t + .05, .05, .05); }, jump: t => tone('square', 210, 520, t, .16, .13), stomp: t => { tone('triangle', 420, 90, t, .13, .4); hiss(t, .05, .12, 2000); }, kick: t => tone('square', 160, 640, t, .08, .16),
     coin: t => { tone('triangle', 1174, 1174, t, .05, .3); tone('triangle', 1480, 1480, t + .045, .05, .3); tone('triangle', 1760, 1760, t + .09, .16, .3); },
     medal: run('A5 E6', .06, 'triangle', .32), nomedal: t => tone('triangle', 160, 130, t, .08, .2),
     gold: run('F#5 A5 C#6 E6 . F#6', .07, 'triangle', .32), boss: t => { tone('sawtooth', 70, 150, t, .5, .22); tone('sawtooth', 150, 48, t + .5, .7, .24); hiss(t + .1, 1, .2, 700); }, bosshit: t => { tone('sawtooth', 300, 70, t, .28, .2); hiss(t, .12, .25, 1800); },
@@ -777,8 +813,8 @@ const RENDER = (() => {
   const pair = c => ({ r: c, l: flipC(c) });
   // ---------- spriteovi u oba smjera
   const hero = {}; [['n', A.HP.n], ['f', A.HP.f], ['g', A.HP.g]].forEach(([k, P]) => ['idle', 'run', 'jump'].forEach(p => { hero['s' + k + p] = pair(A.small(p, P)); hero['b' + k + p] = pair(A.big(p, P)); hero['d' + k] = pair(A.duck(P)); }));
-  const left = c => ({ l: c, r: flipC(c) }), SPR = { w: [left(A.weevil(0)), left(A.weevil(1))], s: [left(A.snail(0)), left(A.snail(1))], shell: pair(A.shell()), m: [left(A.moth(0)), left(A.moth(1))], j: [left(A.hedgehog(0)), left(A.hedgehog(1))] };
-  const QUEEN = { a: left(A.queen(0)), b: left(A.queen(1)), stun: left(A.queen(0, 'stun')) }, goldC = A.gold(), MINI = [A.mini(false), A.mini(true)], MED = [0, 1, 2].map(k => [0, 1, 2, 3].map(m => A.medal(k, m))), MEDS = [0, 1, 2].map(k => [0, 1, 2, 3].map(m => A.medalS(k, m))), gateC = A.gate(), iceC = A.ice(), icicleC = A.icicle(), ballC = A.snowball(), OWLS = { up: A.owl(0), down: A.owl(1), dive: A.owl(0, 'dive'), stun: A.owl(1, 'stun') }, OWLW = { up: A.owl(0, 'fly', true), down: A.owl(1, 'fly', true), stun: A.owl(1, 'stun', true) };
+  const left = c => ({ l: c, r: flipC(c) }), SPR = { w: [left(A.weevil(0)), left(A.weevil(1))], s: [left(A.snail(0)), left(A.snail(1))], shell: pair(A.shell()), m: [left(A.moth(0)), left(A.moth(1))], j: [left(A.hedgehog(0)), left(A.hedgehog(1))], g: [0, 1, 2].map(k => left(A.hopper(k))) };
+  const QUEEN = { a: left(A.queen(0)), b: left(A.queen(1)), stun: left(A.queen(0, 'stun')) }, goldC = A.gold(), MINI = [A.mini(false), A.mini(true)], scrollC = A.scroll(), MINIS = [A.miniS(false), A.miniS(true)], MED = [0, 1, 2].map(k => [0, 1, 2, 3].map(m => A.medal(k, m))), MEDS = [0, 1, 2].map(k => [0, 1, 2, 3].map(m => A.medalS(k, m))), gateC = A.gate(), iceC = A.ice(), icicleC = A.icicle(), ballC = A.snowball(), OWLS = { up: A.owl(0), down: A.owl(1), dive: A.owl(0, 'dive'), stun: A.owl(1, 'stun') }, OWLW = { up: A.owl(0, 'fly', true), down: A.owl(1, 'fly', true), stun: A.owl(1, 'stun', true) };
   const spark = A.spark(), amber = A.amber(), ITEM = { drop: A.drop(), ember: A.ember(), clover: A.clover() };
   const coinF = [amber, make(12, 14, g => g.drawImage(amber, 2, 0, 8, 14)), make(12, 14, g => g.drawImage(amber, 4, 0, 4, 14))];
   const TILES = {}; ['livada', 'podzemlje', 'krosnje', 'tvrdjava', 'zima'].forEach(t => { const cold = t === 'podzemlje'; TILES[t] = { top: A.ground(t, true), in: A.ground(t, false), log: A.logs(cold), q: A.basket(), u: A.basket(true) }; });
@@ -837,6 +873,7 @@ const RENDER = (() => {
     if (a.flag && a.flag.x - cam < vw + 60) { const x = a.flag.x - cam; g.drawImage(W0.i === LEVELS.length - 1 && !['home', 'in'].includes(p.st) ? homeDark : home, a.flag.home - 16 - cam, 208 - 122); D.post(g, x, a.flag.top, a.flag.base, R(a.flag.lamp)); }
     for (const ck of a.ck) { const x = ck.x * T - cam, y = ck.y * T; if (x > -20 && x < vw + 20) { if (ck.on) P.e(x + 8, y - 21, 11, 11, 'rgba(255,214,110,.28)'); P.r(x + 6, y - 16, 4, 16, INK); P.r(x + 7, y - 16, 2, 16, '#b87842'); P.r(x + 3, y - 27, 11, 12, INK); P.r(x + 4, y - 25, 9, 8, ck.on ? '#ffb52e' : '#6a5560'); if (ck.on) P.r(x + 6, y - 24, 5, 6, '#fff3a8'); } }
     for (const k of a.gold) if (!k.got) { const x = R(k.x) - 1 - cam, y = R(k.y + Math.sin(t * 3 + k.n) * 2); if (x < -20 || x > vw) continue; const old = W0.had >> k.n & 1; g.globalAlpha = old ? .5 : 1; if (!old) P.e(x + 8, y + 9, 12, 12, 'rgba(255,224,138,' + (.16 + .08 * Math.sin(t * 5)).toFixed(3) + ')'); g.drawImage(goldC, x, y); g.globalAlpha = 1; }
+    if (a.art && !a.art.got) { const x = R(a.art.x) - 2 - cam, y = R(a.art.y + Math.sin(t * 3) * 2) - 1; if (x > -20 && x < vw) { g.globalAlpha = W0.hadArt ? .5 : 1; if (!W0.hadArt) P.e(x + 9, y + 9, 13, 13, 'rgba(255,224,138,' + (.16 + .08 * Math.sin(t * 5)).toFixed(3) + ')'); g.drawImage(scrollC, x, y); g.globalAlpha = 1; } }
     for (const o of a.it) g.drawImage(ITEM[o.k], R(o.x) - 2 - cam, R(o.y) - 3);
     if (p.st === 'enter' || p.st === 'exit') drawHero(g, W0, cam);
     for (const e of a.en) if (e.k === 'b' && e.on) { const x = R(e.x) - cam, y = R(e.y); P.e(x + 7, y + 5, 7, 7, '#a02a1e'); P.e(x + 7, y + 5, 6, 6, '#ff7a2a'); P.e(x + 6, y + 4, 3, 3, '#fff3a8'); }
@@ -853,7 +890,7 @@ const RENDER = (() => {
     for (const s of a.st) { const x = s.x * T - cam; if (x < vw && x > -36) g.drawImage(stump(s.h, th === 'podzemlje'), x, s.y * T); if (s.warp && s.warp !== 'exit' && x < vw && x > -36 && Math.floor(t * 2) % 2) { const y = s.y * T - 14 ; P.r(x + 15, y, 2, 6, '#ffb52e'); P.r(x + 13, y + 5, 6, 2, '#ffb52e'); P.r(x + 15, y + 7, 2, 2, '#ffb52e'); } }
     for (const q of a.pl) g.drawImage(plank, R(q.x) - cam, R(q.y));
     for (const e of a.en) { if (!e.on || e.k === 'b') continue; if (e.k === 'c') { if (e.st !== 'dead' || e.t < 8) g.drawImage(icicleC, R(e.x) - 2 - cam + (e.st === 'shake' ? Math.floor(e.t * 30) % 2 * 2 - 1 : 0), R(e.y) - 1); continue; } const f = Math.floor(e.t * 6) % 2, d = e.vx > 0 ? 'r' : 'l'; let c; if (e.st === 'dead' && e.t > 8) continue;
-      if (e.k === 's' && (e.st === 'shell' || e.st === 'slide' || e.flip)) c = SPR.shell[e.st === 'slide' && Math.floor(e.t * 12) % 2 ? 'l' : 'r']; else c = SPR[e.k][f][d];
+      if (e.k === 's' && (e.st === 'shell' || e.st === 'slide' || e.flip)) c = SPR.shell[e.st === 'slide' && Math.floor(e.t * 12) % 2 ? 'l' : 'r']; else if (e.k === 'g') c = SPR.g[e.gr === false ? 2 : e.wt > .7 / W0.dif.foe ? 1 : 0][e.dir > 0 ? 'r' : 'l']; else c = SPR[e.k][f][d];
       const sh = e.st === 'shell' && e.t > 4.8 ? Math.floor(e.t * 20) % 2 : 0, x = R(e.x + e.w / 2 - c.width / 2) - cam + sh, y = R(e.y + e.h) - c.height + (e.k === 'm' ? 2 : 1);
       if (e.flat) g.drawImage(c, x, y + 11, c.width, 7); else if (e.flip) { g.save(); g.translate(x, y + c.height); g.scale(1, -1); g.drawImage(c, 0, 0); g.restore(); } else g.drawImage(c, x, y); }
     for (const w of a.winds) { const x = w.x * T - cam, y = (w.y + 1) * T; if (x > -20 && x < vw + 20) { P.r(x + 7, y - 26, 3, 26, INK); P.r(x + 8, y - 26, 1, 26, '#b87842'); const n2 = 3 + R(W0.gust * 9), s = W0.gust > .1 ? Math.floor(t * 12) % 2 : 0; for (let k = 0; k < 4; k++) { const q = R((1 - W0.gust) * k * 4); P.r(x + 3 - k * (n2 > 5 ? 4 : 2), y - 26 + q + (k % 2 ? s : 0), 5, 7 - k, INK); P.r(x + 4 - k * (n2 > 5 ? 4 : 2), y - 25 + q + (k % 2 ? s : 0), 4, 5 - k, k % 2 ? '#fff4dc' : '#d9622b'); } } }
@@ -878,7 +915,7 @@ const RENDER = (() => {
     A.text(g, 'BODOVI', 6, 5, q); A.text(g, pad(o.score, 6), 46, 5); A.text(g, 'NAJBOLJE', 154 + e, 5, q); A.text(g, pad(o.best, 6), 208 + e, 5);
     g.drawImage(lifeIcon, 0, 1, 18, 9, 5, 16, 18, 9); A.text(g, '×' + o.lives, 25, 17); g.drawImage(amber, 0, 0, 12, 14, 62 + m, 14, 10, 12); A.text(g, '×' + pad(o.coins, 2), 75 + m, 17);
     A.text(g, 'SVIJET', 112 + n, 17, q); A.text(g, String(o.world), 152 + n, 17); A.text(g, 'VRIJEME', 184 + e, 17, q); A.text(g, pad(Math.ceil(o.time), 3), 232 + e, 17, o.time < 60 && Math.floor(o.time * 2) % 2 ? '#ff7a3a' : '#ffb52e');
-    for (let k = 0; k < 3; k++) g.drawImage(MINI[o.gold >> k & 1], 89 + R(e / 2) + k * 12, 2);
+    if (o.art !== null) g.drawImage(MINIS[+o.art], 101 + R(e / 2), 2); else for (let k = 0; k < 3; k++) g.drawImage(MINI[o.gold >> k & 1], 89 + R(e / 2) + k * 12, 2);
     if (o.muted) { const p = A.tools(g), x = 128 + R(e / 2); p.r(x, 6, 2, 5, q); p.r(x + 2, 5, 1, 7, q); p.r(x + 3, 4, 1, 9, q); A.text(g, '×', x + 6, 5, '#ff7a3a'); }
     if (o.boss) { const c = R(o.vw / 2), p = A.tools(g), b = o.boss; const nm = b.k === 'owl' ? 'LEDENA SOVA' : 'KRALJICA ŽIŽAKA'; A.ctext(g, nm, c + 1, 36, INK); A.ctext(g, nm, c, 35, '#fff4dc'); p.r(c - 47, 45, 94, 8, INK); for (let k = 0; k < 9; k++) p.r(c - 45 + k * 10 + (k / 3 | 0), 47, 9, 4, k < b.hp ? (b.inv > 0 ? '#fff4dc' : b.k === 'owl' ? '#5cc9da' : '#d9622b') : '#54384f'); } }
   const panel = (g, x, y, w, h) => { g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = '#ffb52e'; g.fillRect(x, y, w, h); g.fillStyle = INK; g.fillRect(x + 1, y + 1, w - 2, h - 2); };
@@ -891,22 +928,24 @@ const RENDER = (() => {
       panel(g, 50, G.menu.y - 9, 128, 16 + G.menu.items().length * G.menu.dy); menu(g, G.menu.items(), G.menu.sel, G.menu.x, G.menu.y, G.menu.dy, G.t);
       const x = (G.t * 34) % (330 + ox) - 40 - ox, f = Math.floor(G.t * 7) % 2; g.save(); g.beginPath(); g.rect(-ox, 170, 199 + ox, 40); g.rect(214, 170, 60, 40); g.clip(); g.drawImage(hero['sn' + (f ? 'run' : 'idle')].r, R(x), 191); g.drawImage(SPR.w[f].r, R(x) - 46, 191); g.restore();
       g.fillStyle = INK; g.fillRect(-ox, 224, W + ox * 2, 16); A.text(g, 'NAJBOLJE ' + pad(G.save.best, 6), 8, 229, '#ffb52e'); A.text(g, G.touch ? 'DODIRNI ZA START' : 'ENTER ZA START', G.touch ? 152 : 164, 229); },
-    select(g, G, ox) { const p = A.tools(g); p.r(-ox, 0, W + ox * 2, H, '#2c2038'); for (let y = 0; y < 240; y += 8) for (let x = (y / 8 % 2) * 8 - Math.ceil(ox / 16) * 16; x < 256 + ox; x += 16) p.r(x, y, 2, 2, '#392a48'); A.ctext(g, 'IZABERI NIVO', 128, 12, '#ffb52e');
-      LEVELS.forEach((d, i) => { const x = 10 + i % 2 * 122, y = 28 + (i >> 1) * 65, on = i === G.menu.sel, b = G.save.lv[i]; p.r(x - 2, y - 2, 118, 61, on ? '#ffb52e' : '#6a5560'); p.r(x, y, 114, 57, INK); g.drawImage(thumb(i), 0, 22, 114, 43, x, y, 114, 43); A.text(g, (i + 1) + ' ' + d.name, x + 3, y + 47, on ? '#ffb52e' : '#fff4dc'); if (b) A.text(g, pad(b, 6), x + 77, y + 47, '#e3a98a'); else A.text(g, 'NOVO', x + 88, y + 47, '#63c7bd');
-        p.r(x + 76, y + 2, 36, 13, INK); p.r(x + 2, y + 2, 36, 13, INK); for (let k = 0; k < 3; k++) { g.drawImage(MEDS[k][G.save.med[i][k]], x + 3 + k * 12, y + 3); g.drawImage(MINI[G.save.gold[i] >> k & 1], x + 77 + k * 12, y + 3); } });
-      if (LEVELS.length % 2) { const x = 132, y = 28 + (LEVELS.length >> 1) * 65, n = LEVELS.length * 3; g.drawImage(MED[0][3], x + 10, y + 4); A.text(g, 'MEDALJE', x + 36, y + 8, '#e3a98a'); A.text(g, G.medals() + '/' + n, x + 36, y + 18); g.drawImage(goldC, x + 12, y + 33); A.text(g, 'BRAĆA', x + 36, y + 35, '#e3a98a'); A.text(g, G.found() + '/' + n, x + 36, y + 45); }
+    select(g, G, ox) { const p = A.tools(g); p.r(-ox, 0, W + ox * 2, H, '#2c2038'); for (let y = 0; y < 240; y += 8) for (let x = (y / 8 % 2) * 8 - Math.ceil(ox / 16) * 16; x < 256 + ox; x += 16) p.r(x, y, 2, 2, '#392a48'); A.ctext(g, 'IZABERI NIVO', 128, 9, '#ffb52e');
+      // red je svijet, a u redu stoje njegovi nivoi; prazna mjesta čekaju nove
+      for (let w = 1; w <= LEVELS.WORLDS; w++) for (let n = 1; n <= 2; n++) { const i = LEVELS.slot(w, n), x = 10 + (n - 1) * 122, y = 25 + (w - 1) * 38; if (i < 0) { p.r(x - 1, y - 1, 116, 34, '#4a3a55'); p.r(x, y, 114, 32, '#2c2038'); A.ctext(g, 'USKORO', x + 57, y + 13, '#6a5560'); continue; }
+        const d = LEVELS[i], on = i === G.menu.sel, b = G.save.lv[i]; p.r(x - 2, y - 2, 118, 36, on ? '#ffb52e' : '#6a5560'); p.r(x, y, 114, 32, INK); g.drawImage(thumb(i), x, y); A.text(g, LEVELS.tag(i), x + 43, y + 3, on ? '#ffb52e' : '#e3a98a'); if (b) A.text(g, pad(b, 6), x + 77, y + 3, '#e3a98a'); else A.text(g, 'NOVO', x + 89, y + 3, '#63c7bd'); A.text(g, d.name, x + 43, y + 13, on ? '#ffb52e' : '#fff4dc');
+        for (let k = 0; k < 3; k++) g.drawImage(MEDS[k][G.save.med[i][k]], x + 42 + k * 11, y + 21); if (d.braca.length) for (let k = 0; k < 3; k++) g.drawImage(MINI[G.save.gold[i] >> k & 1], x + 80 + k * 11, y + 21); else if (LEVELS.ART.includes(d.id)) g.drawImage(MINIS[+!!G.save.art[i]], x + 102, y + 21); }
+      A.ctext(g, `MEDALJE ${G.medals()}/${LEVELS.length * 3}  BRAĆA ${G.found()}/${LEVELS.BROTHERS}  CRTEŽI ${G.arts()}/${LEVELS.ART.length}`, 128, 216, '#fff4dc');
       A.ctext(g, G.touch ? '< NAZAD' : 'ENTER: START   ESC: NAZAD', 128, 228, '#e3a98a'); },
-    card(g, G, ox) { const p = A.tools(g); p.r(-ox, 0, W + ox * 2, H, INK); A.ctext(g, G.custom ? 'TVOJ NIVO' : 'SVIJET ' + (G.level + 1), 128, 84, '#e3a98a'); A.ctext(g, (G.custom || LEVELS[G.level]).name, 128, 100, '#ffb52e', A.tw((G.custom || LEVELS[G.level]).name, 2) > 240 ? 1 : 2); g.drawImage(hero['sn' + (Math.floor(G.t * 7) % 2 ? 'run' : 'idle')].r, 104, 130); A.text(g, '× ' + G.s.lives, 128, 138);
+    card(g, G, ox) { const p = A.tools(g); p.r(-ox, 0, W + ox * 2, H, INK); A.ctext(g, G.custom ? 'TVOJ NIVO' : 'SVIJET ' + LEVELS.tag(G.level), 128, 84, '#e3a98a'); A.ctext(g, (G.custom || LEVELS[G.level]).name, 128, 100, '#ffb52e', A.tw((G.custom || LEVELS[G.level]).name, 2) > 240 ? 1 : 2); g.drawImage(hero['sn' + (Math.floor(G.t * 7) % 2 ? 'run' : 'idle')].r, 104, 130); A.text(g, '× ' + G.s.lives, 128, 138);
       if (!G.custom && G.fresh) { const d = LEVELS[G.level]; d.prica.forEach((s, k) => A.ctext(g, s, 128, 36 + k * 13, '#fff4dc')); p.r(108, 64, 40, 1, '#6a5560'); ['BEZ UDARCA', 'ĆILIBAR: ' + d.need, 'BRŽE OD ' + d.par + ' S'].forEach((s, k) => { g.drawImage(MED[k][G.save.med[G.level][k]], 76, 160 + k * 25); A.text(g, s, 104, 170 + k * 25, '#fff4dc'); }); } },
     pause(g, G, ox) { const goals = () => { if (G.custom) return; panel(g, 54, 189, 148, 45); G.goals().forEach((q, k) => { const y = 193 + k * 13; g.drawImage(MEDS[k][q.ok ? G.s.diff + 1 : 0], 60, y - 1); A.text(g, q.name, 76, y + 1, q.ok ? '#fff4dc' : '#a98a9c'); A.text(g, q.val, 196 - A.tw(q.val), y + 1, q.ok ? '#ffb52e' : '#a98a9c'); }); }; g.fillStyle = 'rgba(42,26,46,.62)'; g.fillRect(-ox, 28, W + ox * 2, 212); panel(g, 54, 60, 148, 46 + G.menu.items().length * G.menu.dy); A.ctext(g, 'PAUZA', 128, 71, '#ffb52e', 2); menu(g, G.menu.items(), G.menu.sel, G.menu.x, G.menu.y, G.menu.dy, G.t); goals(); },
-    tally(g, G, ox) { const q = 8 + ox, y = 40, t = G.tally; panel(g, q, y, 142, 90); A.text(g, 'NIVO ZAVRŠEN!', q + 8, y + 10, '#ffb52e'); [['VRIJEME', t.time + ' × ' + t.per], ['FENJER', '+' + t.lamp], ['ĆILIBAR', t.coins + ' × 100'], ['BRAĆA', t.gold + '/3']].forEach(([a, b], i) => { A.text(g, a, q + 8, y + 26 + i * 12, '#e3a98a'); A.text(g, b, q + 134 - A.tw(b), y + 26 + i * 12); }); g.fillStyle = '#6a5560'; g.fillRect(q + 8, y + 71, 126, 1); A.text(g, 'UKUPNO', q + 8, y + 77); const s = '+' + t.sum; A.text(g, s, q + 134 - A.tw(s), y + 77, '#ffb52e');
+    tally(g, G, ox) { const q = 8 + ox, y = 40, t = G.tally; panel(g, q, y, 142, 90); A.text(g, 'NIVO ZAVRŠEN!', q + 8, y + 10, '#ffb52e'); [['VRIJEME', t.time + ' × ' + t.per], ['FENJER', '+' + t.lamp], ['ĆILIBAR', t.coins + ' × 100'], t.art === null ? ['BRAĆA', t.gold + '/3'] : ['CRTEŽ', t.art ? 'DA' : 'NE']].forEach(([a, b], i) => { A.text(g, a, q + 8, y + 26 + i * 12, '#e3a98a'); A.text(g, b, q + 134 - A.tw(b), y + 26 + i * 12); }); g.fillStyle = '#6a5560'; g.fillRect(q + 8, y + 71, 126, 1); A.text(g, 'UKUPNO', q + 8, y + 77); const s = '+' + t.sum; A.text(g, s, q + 134 - A.tw(s), y + 77, '#ffb52e');
       if (t.med) { panel(g, q, y + 95, 142, 46); t.med.forEach((m, k) => { const cx = q + 24 + k * 47, up = k < t.shown; g.drawImage(MED[k][up ? m.tier : 0], cx - 10, y + 98 - (up && m.tier && G.tt - m.at < .12 ? 3 : 0)); A.ctext(g, up ? m.val : '...', cx, y + 128, up && m.tier ? '#ffb52e' : '#a98a9c'); if (up && m.fresh && Math.floor(G.t * 4) % 2) A.ctext(g, 'NOVA!', cx, y + 145, '#63c7bd', 1, INK); }); } },
     over(g, G, ox) { const p = A.tools(g), sk = memo('nsky', () => make(W, 208, q => D.sky(q, ['#1a1430', '#2c1f48', '#4a2c5a', '#7a3f5e'], 0, 208))); for (let x = ox ? -W : 0; x < W + ox; x += W) g.drawImage(sk, x, 0); if (ox) { D.hill(g, -60, 208, 90, 36, '#2f2244', '#392a50'); D.hill(g, 330, 208, 90, 48, '#2f2244', '#392a50'); } [[30, 50], [80, 34], [140, 24], [210, 58], [232, 90], [24, 100]].forEach(([x, y], i) => Math.floor(G.t * 2 + i) % 4 && p.r(x, y, 1, 1, '#fff4dc')); D.hill(g, 60, 208, 100, 50, '#2f2244', '#392a50'); D.hill(g, 210, 208, 90, 38, '#2f2244', '#392a50'); ground(g, 'livada', ox); p.r(-ox, 208, W + ox * 2, 32, 'rgba(26,20,48,.5)');
       A.ctext(g, G.secret ? 'NOVI VELIKI HRAST' : G.won ? 'STIGAO SI KUĆI!' : 'KRAJ IGRE', 128, 52, '#ffb52e', G.won ? 2 : 3, '#a03c2c'); if (G.won) A.ctext(g, G.secret ? 'SVIH PETNAESTORO JE KOD KUĆE' : 'VELIKI HRAST OPET SVIJETLI', 128, 78, '#fff4dc');
-      [['BODOVI', pad(G.s.score, 6), '#fff4dc'], ['NAJBOLJE', pad(G.save.best, 6), '#ffb52e'], ['BRAĆA', G.found() + '/' + LEVELS.length * 3, '#ffc93a'], ['MEDALJE', G.medals() + '/' + LEVELS.length * 3, '#ffc93a']].forEach(([a, b, c], i) => { A.text(g, a, 70, 92 + i * 12, '#e3a98a'); A.text(g, b, 186 - A.tw(b), 92 + i * 12, c); }); if (G.record) A.ctext(g, 'NOVI REKORD!', 128, 141, '#63c7bd'); menu(g, G.menu.items(), G.menu.sel, G.menu.x, G.menu.y, G.menu.dy, G.t);
+      [['BODOVI', pad(G.s.score, 6), '#fff4dc'], ['NAJBOLJE', pad(G.save.best, 6), '#ffb52e'], ['BRAĆA', G.found() + '/' + LEVELS.BROTHERS, '#ffc93a'], ['MEDALJE', G.medals() + '/' + LEVELS.length * 3, '#ffc93a']].forEach(([a, b, c], i) => { A.text(g, a, 70, 92 + i * 12, '#e3a98a'); A.text(g, b, 186 - A.tw(b), 92 + i * 12, c); }); if (G.record) A.ctext(g, 'NOVI REKORD!', 128, 141, '#63c7bd'); menu(g, G.menu.items(), G.menu.sel, G.menu.x, G.menu.y, G.menu.dy, G.t);
       if (G.secret) { g.drawImage(home, 190, 86); STORY.scarf(p, 219, 154, 46); } else if (G.won) { g.drawImage(home, 190, 86); g.drawImage(hero[G.s.skin ? 'bgidle' : 'bnidle'].r, 166, 177); } else { g.drawImage(memo('ko', () => make(18, 18, q => { q.translate(0, 18); q.rotate(-Math.PI / 2); q.drawImage(A.small(), 0, 0); })), 120, 191); g.drawImage(SPR.w[Math.floor(G.t * 3) % 2].l, 176, 191); } }
   };
-  const thumb = i => memo('th' + i, () => { const [px, , sy] = LEVELS[i].thumb, w = WORLD.create(i, { score: 0, coins: 0, lives: 3, power: i === 0 ? 0 : i === LEVELS.length - 1 ? 2 : 1 }); w.a.cam = (px - 5) * T; w.p.x = px * T; w.p.h = i ? 26 : 14; let y = 3; while (y < 14 && !(WORLD.solid(w.a, px, y) || WORLD.tile(w.a, px, y) === '-')) y++; if (y < 6) for (y = 6; y < 14 && !(WORLD.solid(w.a, px, y) || WORLD.tile(w.a, px, y) === '-'); y++); w.p.y = y * T - w.p.h; w.p.vx = 50; w.a.en.forEach(e => e.on = true); const c = make(W, H, g => world(g, w)); return make(114, 68, g => g.drawImage(c, 30, sy, 114, 68, 0, 0, 114, 68)); });
+  const thumb = i => memo('th' + i, () => { const [px] = LEVELS[i].thumb, w = WORLD.create(i, { score: 0, coins: 0, lives: 3, power: i === 0 ? 0 : i === LEVELS.length - 1 ? 2 : 1 }); w.a.cam = (px - 5) * T; w.p.x = px * T; w.p.h = i ? 26 : 14; let y = 3; while (y < 14 && !(WORLD.solid(w.a, px, y) || WORLD.tile(w.a, px, y) === '-')) y++; if (y < 6) for (y = 6; y < 14 && !(WORLD.solid(w.a, px, y) || WORLD.tile(w.a, px, y) === '-'); y++); w.p.y = y * T - w.p.h; w.p.vx = 50; w.a.en.forEach(e => e.on = true); const c = make(W, H, g => world(g, w)); return make(40, 32, g => g.drawImage(c, 77, w.p.y + w.p.h - 29, 40, 32, 0, 0, 40, 32)); });
   const kit = { A, D, make, backdrop, ground, hero, SPR, QUEEN, OWLW, goldC, amber, spark, bush, home, homeDark, homeL: flipC(home) };
   return { world, hud, S, home, kit };
 })();
@@ -955,17 +994,19 @@ const GAME = (() => {
   const cv = document.getElementById('igra'), g = cv.getContext('2d'), $ = id => document.getElementById(id);
   const KEY = 'zirko.v1', calm = matchMedia('(prefers-reduced-motion: reduce)');
   const G = { state: 'title', t: 0, level: 0, s: null, w: null, menu: null, touch: matchMedia('(pointer: coarse)').matches, vw: CFG.W, freeze: 0, shake: 0, held: 0, jq: false, fq: false };
-  G.save = { best: 0, lv: LEVELS.map(() => 0), mute: false, music: true, diff: 1, auto: true, gold: LEVELS.map(() => 0), skin: false, allGold: false, med: LEVELS.map(() => [0, 0, 0]), intro: false, kraj: 0 }; // kraj: 1 običan viđen, 2 tajni viđen
+  G.save = { best: 0, lv: LEVELS.map(() => 0), mute: false, music: true, diff: 1, auto: true, gold: LEVELS.map(() => 0), skin: false, allGold: false, med: LEVELS.map(() => [0, 0, 0]), art: LEVELS.map(() => 0), intro: false, kraj: 0 }; // kraj: 1 običan viđen, 2 tajni viđen
   G.custom = null; // nivo iz editora koji se trenutno igra
   try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && typeof v === 'object') { G.save.allGold = !!v.allGold; if (Array.isArray(v.lv) && v.lv.length === 4) { [v.lv, v.gold, v.med].forEach((a, k) => { if (Array.isArray(a)) a.splice(3, 0, k === 2 ? [0, 0, 0] : 0); }); if (Array.isArray(v.gold) && v.gold.every((m, i) => i === 3 || m === 7)) G.save.allGold = true; } // do 2.1 igra je imala četiri nivoa, zima je umetnuta kao četvrti
-    G.save.best = +v.best || 0; if (Array.isArray(v.lv)) G.save.lv = G.save.lv.map((_, i) => +v.lv[i] || 0); G.save.mute = !!v.mute; G.save.music = v.music !== false; G.save.auto = v.auto !== false; if (Array.isArray(v.gold)) G.save.gold = G.save.gold.map((_, i) => v.gold[i] & 7); G.save.skin = !!v.skin; G.save.intro = !!v.intro; G.save.kraj = v.kraj & 3; if (Array.isArray(v.med)) G.save.med = G.save.med.map((r, i) => r.map((_, k) => v.med[i] && [1, 2, 3].includes(v.med[i][k]) ? v.med[i][k] : 0)); if ([0, 1, 2].includes(v.diff)) G.save.diff = v.diff; } } catch (e) { /* bez spremanja */ }
-  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(G.save)); } catch (e) { /* bez spremanja */ } };
+    ['lv', 'gold', 'med', 'art'].forEach(k => { v[k] = LEVELS.align(v[k], v.ids); });
+    G.save.best = +v.best || 0; if (Array.isArray(v.lv)) G.save.lv = G.save.lv.map((_, i) => +v.lv[i] || 0); G.save.mute = !!v.mute; G.save.music = v.music !== false; G.save.auto = v.auto !== false; if (Array.isArray(v.gold)) G.save.gold = G.save.gold.map((_, i) => v.gold[i] & 7); G.save.art = G.save.art.map((_, i) => v.art[i] ? 1 : 0); G.save.skin = !!v.skin; G.save.intro = !!v.intro; G.save.kraj = v.kraj & 3; if (Array.isArray(v.med)) G.save.med = G.save.med.map((r, i) => r.map((_, k) => v.med[i] && [1, 2, 3].includes(v.med[i][k]) ? v.med[i][k] : 0)); if ([0, 1, 2].includes(v.diff)) G.save.diff = v.diff; } } catch (e) { /* bez spremanja */ }
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...G.save, ids: LEVELS.map(d => d.id) })); } catch (e) { /* bez spremanja */ } };
   AUDIO.setMute(G.save.mute); AUDIO.setMusic(G.save.music);
   G.found = () => G.save.gold.reduce((n, m) => n + (m & 1) + (m >> 1 & 1) + (m >> 2 & 1), 0);
+  G.arts = () => G.save.art.filter(Boolean).length;
   G.medals = () => G.save.med.flat().filter(Boolean).length;
   // stanje tri cilja u ovom pokušaju; smrt ne vraća sat na nulu
   G.goals = () => { const d = LEVELS[G.level], w = G.w, time = G.run.time + w.clock, hit = G.run.hit || w.hit; return [{ name: 'BEZ UDARCA', ok: !hit, val: hit ? 'NE' : 'DA' }, { name: 'ĆILIBAR', ok: w.lvCoins >= d.need, val: w.lvCoins + '/' + d.need }, { name: 'BRZINA', ok: time < d.par, val: Math.floor(time) + '/' + d.par + ' S' }]; };
-  G.golden = () => G.save.allGold || G.found() === LEVELS.length * 3; // ko je ranije skupio svih 12, zadržava zlatni izgled
+  G.golden = () => G.save.allGold || G.found() === LEVELS.BROTHERS; // ko je ranije skupio svih 12, zadržava zlatni izgled
   const yes = v => v ? 'DA' : 'NE';
   const mute = () => { G.save.mute = !G.save.mute; AUDIO.setMute(G.save.mute); store(); };
   const best = () => { if (!G.custom && G.s && G.s.score > G.save.best) { G.save.best = G.s.score; G.record = true; store(); } };
@@ -980,27 +1021,28 @@ const GAME = (() => {
   function turn(skip) { const s = G.story; if (!skip && !STORY.ready(s)) { s.full = true; return; } AUDIO.sfx('ok'); if (skip || s.i === s.list.length - 1) { G.story = null; INPUT.flush(); s.then(); return; } s.i++; s.t = 0; s.full = false; AUDIO.play(s.list[s.i].song); }
   const intro = then => story(STORY.intro, () => { G.save.intro = true; store(); then(); });
   // ponovno gledanje; kraj se otključava kad ga igrač prvi put dostigne
-  function tales() { const all = LEVELS.length * 3, no = () => AUDIO.sfx('nomedal'); G.sub = true; menu(78, 113, 13, () => [['POČETAK', () => intro(title)], G.save.kraj & 1 ? ['KRAJ', () => story(STORY.ending(Math.min(G.found(), all), all, false), title)] : ['KRAJ: ? ? ?', no], G.save.kraj & 2 ? ['TAJNI KRAJ', () => story(STORY.ending(all, all, true), title)] : ['BRAĆA: ' + G.found() + '/' + all, no], ['NAZAD', title]]); }
+  function tales() { const all = LEVELS.BROTHERS, no = () => AUDIO.sfx('nomedal'); G.sub = true; menu(78, 113, 13, () => [['POČETAK', () => intro(title)], G.save.kraj & 1 ? ['KRAJ', () => story(STORY.ending(Math.min(G.found(), all), all, false), title)] : ['KRAJ: ? ? ?', no], G.save.kraj & 2 ? ['TAJNI KRAJ', () => story(STORY.ending(all, all, true), title)] : ['BRAĆA: ' + G.found() + '/' + all, no], ['CRTEŽI: ' + G.arts() + '/' + LEVELS.ART.length, G.arts() ? () => story(LEVELS.filter((d, i) => G.save.art[i]).map(d => STORY.art[d.id]), title) : no], ['NAZAD', title]]); }
   function select() { go('select'); AUDIO.play('meni'); G.menu = { sel: 0, items: () => LEVELS.map(d => d.name), act: i => fresh(i) }; }
   // igranje nivoa iz editora: životi se ne troše i rekord se ne dira
   function custom(def) { document.body.classList.remove('uredi'); G.custom = def; G.s = { score: 0, coins: 0, lives: CFG.levels[G.save.diff].lives, power: 0, diff: G.save.diff, skin: G.save.skin && G.golden() }; G.record = G.won = false; level(0); G.ct = .6; G.fresh = false; fit(); }
   function back(done) { G.custom = null; G.w = null; go('editor'); AUDIO.stop(); EDITOR.back(done); }
   function fresh(i) { G.secret = false; const d = CFG.levels[G.save.diff]; G.s = { score: 0, coins: 0, lives: d.lives, power: 0, diff: G.save.diff, skin: G.save.skin && G.golden() }; G.record = false; G.won = false; level(i); }
-  function level(i) { G.level = i; G.check = 0; G.gold = 0; G.run = { time: 0, hit: false }; G.fresh = true; G.at = { score: G.s.score, coins: G.s.coins }; card(); G.ct = G.custom ? 2.4 : 4.6; }
-  function card() { go('card'); G.ct = 1.5; AUDIO.stop(); G.s.power = Math.max(G.s.power, CFG.levels[G.s.diff].power); G.w = WORLD.create(G.custom || G.level, G.s, G.check, G.vw); G.w.had = G.custom ? 0 : G.save.gold[G.level]; G.freeze = G.shake = 0; }
+  function level(i) { G.level = i; G.check = 0; G.gold = 0; G.art = G.newArt = false; G.run = { time: 0, hit: false }; G.fresh = true; G.at = { score: G.s.score, coins: G.s.coins }; card(); G.ct = G.custom ? 2.4 : 4.6; }
+  function card() { go('card'); G.ct = 1.5; AUDIO.stop(); G.s.power = Math.max(G.s.power, CFG.levels[G.s.diff].power); G.w = WORLD.create(G.custom || G.level, G.s, G.check, G.vw); G.w.had = G.custom ? 0 : G.save.gold[G.level]; G.w.hadArt = !G.custom && !!G.save.art[G.level]; G.freeze = G.shake = 0; }
   const bossSong = () => G.w.main.boss.k === 'owl' ? 'sova' : 'boss';
   function play() { go('play'); AUDIO.play(WORLD.fight(G.w.a) ? bossSong() : (G.custom || LEVELS[G.level]).song); if (G.w.time <= 60) AUDIO.speed(1.3); INPUT.flush(); }
   function pause() { if (G.state !== 'play') return; go('pause'); AUDIO.stop(); AUDIO.sfx('pause'); menu(84, 96, 13, () => { const l = [['NASTAVI', play], ['IZ POČETKA', () => { best(); Object.assign(G.s, { score: G.at.score, coins: G.at.coins, power: 0 }); G.check = 0; G.gold = 0; G.run = { time: 0, hit: false }; card(); }],
     ['MUZIKA: ' + yes(G.save.music), () => { G.save.music = !G.save.music; AUDIO.setMusic(G.save.music); store(); }, true], ['ZVUK: ' + yes(!G.save.mute), mute, true]]; if (G.touch) l.push(['TRČANJE: ' + (G.save.auto ? 'AUTO' : 'TIPKA B'), () => { G.save.auto = !G.save.auto; store(); }, true]); l.push(G.custom ? ['NAZAD U EDITOR', () => back(false)] : ['GLAVNI MENI', title]); return l; }); }
-  function clear() { const w = G.w, time = Math.ceil(w.time), per = w.dif.bonus; go('tally'); G.tt = 0; AUDIO.stop(); AUDIO.sfx('clear'); G.tally = { time, per, lamp: w.bonus, coins: w.lvCoins, gold: (G.gold & 1) + (G.gold >> 1 & 1) + (G.gold >> 2 & 1), sum: 0, all: time * per + w.bonus + w.lvCoins * 100, done: false, shown: 0 };
+  function clear() { const w = G.w, time = Math.ceil(w.time), per = w.dif.bonus; go('tally'); G.tt = 0; AUDIO.stop(); AUDIO.sfx('clear'); G.tally = { time, per, lamp: w.bonus, coins: w.lvCoins, gold: (G.gold & 1) + (G.gold >> 1 & 1) + (G.gold >> 2 & 1), art: G.w.main.art ? G.art : null, sum: 0, all: time * per + w.bonus + w.lvCoins * 100, done: false, shown: 0 };
     if (!G.custom) { const own = G.save.med[G.level], m = G.s.diff + 1; G.tally.med = G.goals().map((q, k) => { const fresh = q.ok && m > own[k]; if (fresh) own[k] = m; return { tier: q.ok ? m : 0, val: k === 1 ? String(G.w.lvCoins) : k === 2 ? q.val.split('/')[0] + ' S' : q.val, fresh, at: 0 }; }); store(); } }
-  function next() { if (G.custom) return back(true); G.s.score += G.tally.all; const got = G.s.score - G.at.score; if (got > G.save.lv[G.level]) G.save.lv[G.level] = got; best(); store(); if (G.level + 1 < LEVELS.length) return level(G.level + 1);
-    const all = LEVELS.length * 3, k = G.found(); G.secret = k >= all; G.save.kraj |= G.secret ? 3 : 1; store(); story(STORY.ending(k, all), () => over(true)); }
+  function next() { if (G.custom) return back(true); G.s.score += G.tally.all; const got = G.s.score - G.at.score; if (got > G.save.lv[G.level]) G.save.lv[G.level] = got; best(); store(); if (G.newArt) { G.newArt = false; return story([STORY.art[LEVELS[G.level].id]], onward); } onward(); }
+  function onward() { if (G.level + 1 < LEVELS.length) return level(G.level + 1);
+    const all = LEVELS.BROTHERS, k = G.found(); G.secret = k >= all; G.save.kraj |= G.secret ? 3 : 1; store(); story(STORY.ending(k, all), () => over(true)); }
   function died() { best(); G.run.time += G.w.clock; G.run.hit = true; G.fresh = false; G.check = Math.max(G.check, G.w.main.ck.filter(k => k.on).length); if (G.custom) { card(); G.ct = .35; return; } G.s.lives--; if (G.s.lives > 0) card(); else over(false); }
   function over(won) { go('over'); G.won = won; best(); AUDIO.stop(); AUDIO.sfx(won ? 'win' : 'over'); menu(86, 152, 14, () => [[won ? 'IGRAJ PONOVO' : 'POKUŠAJ PONOVO', () => fresh(won ? 0 : G.level)], ['GLAVNI MENI', title]]); }
 
   function nav() { const m = G.menu, n = m.items().length, was = m.sel, l = INPUT.hit('l'), r = INPUT.hit('r');
-    if (G.state === 'select') { const to = k => { if (k >= 0 && k < n) m.sel = k; }; if (l || r) to(m.sel ^ 1); if (INPUT.hit('up')) to(m.sel - 2); if (INPUT.hit('dn')) to(m.sel + 2 < n ? m.sel + 2 : m.sel < n - 1 && m.sel >> 1 < n - 1 >> 1 ? n - 1 : m.sel); if (INPUT.hit('esc')) return title(); }
+    if (G.state === 'select') { const d = LEVELS[m.sel], to = (w, s) => { const k = [LEVELS.slot(w, s), LEVELS.slot(w, 1), LEVELS.slot(w, 2)].find(q => q >= 0); if (k !== undefined) m.sel = k; }; if (l || r) to(d.w, l ? 1 : 2); if (INPUT.hit('up')) to(d.w - 1, d.n); if (INPUT.hit('dn')) to(d.w + 1, d.n); if (INPUT.hit('esc')) return title(); }
     else { if (G.sub && G.state === 'title' && INPUT.hit('esc')) return title(); if (INPUT.hit('up')) m.sel = (m.sel + n - 1) % n; if (INPUT.hit('dn')) m.sel = (m.sel + 1) % n; if (l || r) m.turn(m.sel, l ? -1 : 1); }
     if (m.sel !== was) AUDIO.sfx('move'); if (INPUT.hit('ok')) { AUDIO.sfx('ok'); m.act(m.sel); INPUT.flush(); } }
 
@@ -1021,7 +1063,7 @@ const GAME = (() => {
       G.jq = G.jq || INPUT.hit('j'); G.fq = G.fq || INPUT.hit('run'); if (G.freeze > 0) { G.freeze -= dt; return; } // pritisak tokom zamrzavanja se pamti
       const w = G.w, l = INPUT.on('l'), r = INPUT.on('r'); G.held = l !== r ? G.held + dt : 0; w.vw = G.vw;
       WORLD.step(w, { l, r, d: INPUT.on('d'), j: INPUT.on('j'), run: INPUT.on('run') || (G.touch && G.save.auto && G.held > CFG.autoRunAfter), jp: G.jq, fp: G.fq }, dt); G.jq = G.fq = false;
-      w.ev.forEach(n => { if (n === 'die' || n === 'flag') AUDIO.stop(); if (n === 'hurry') AUDIO.speed(1.3); if (n === 'gold') { G.gold |= w.gold; if (!G.custom) { G.save.gold[G.level] |= w.gold; store(); } } if (n === 'boss') { AUDIO.play(bossSong()); if (bossSong() === 'sova') n = 'hoot'; } if (n === 'bossdie') AUDIO.stop(); if (n === 'open') AUDIO.play((G.custom || LEVELS[G.level]).song); AUDIO.sfx(n); feel(n === 'hoot' ? 'boss' : n); }); w.ev.length = 0;
+      w.ev.forEach(n => { if (n === 'die' || n === 'flag') AUDIO.stop(); if (n === 'hurry') AUDIO.speed(1.3); if (n === 'gold') { G.gold |= w.gold; if (!G.custom) { G.save.gold[G.level] |= w.gold; store(); } } if (n === 'crtez') { G.art = true; if (!G.custom && !G.save.art[G.level]) { G.save.art[G.level] = 1; G.newArt = true; store(); } n = 'gold'; } if (n === 'boss') { AUDIO.play(bossSong()); if (bossSong() === 'sova') n = 'hoot'; } if (n === 'bossdie') AUDIO.stop(); if (n === 'open') AUDIO.play((G.custom || LEVELS[G.level]).song); AUDIO.sfx(n); feel(n === 'hoot' ? 'boss' : n); }); w.ev.length = 0;
       if (w.over === 'died') died(); else if (w.over === 'clear') clear();
     } else if (G.state === 'tally') { const t = G.tally; G.tt += dt; if (!t.done && G.tt > .7) { t.sum = Math.min(t.all, t.sum + Math.ceil(t.all / 80)); if (Math.floor(G.tt * 60) % 4 === 0) AUDIO.sfx('tick'); if (t.sum === t.all) { t.done = true; G.tt = 1; } }
       if (t.done && t.med && t.shown < 3 && G.tt > 1.25 + t.shown * .38) { const m = t.med[t.shown++]; m.at = G.tt; AUDIO.sfx(m.tier ? 'medal' : 'nomedal'); }
@@ -1031,7 +1073,7 @@ const GAME = (() => {
     const screen = () => { g.save(); g.translate(ox, 0); RENDER.S[st](g, G, ox); g.restore(); };
     if (['title', 'select', 'over', 'card', 'story'].includes(st)) return screen();
     G.w.vw = G.vw; WORLD.camera(G.w); const k = G.shake, dx = k ? Math.round((Math.random() * 2 - 1) * k) : 0, dy = k ? Math.round((Math.random() * 2 - 1) * k) : 0;
-    g.save(); g.translate(dx, dy); RENDER.world(g, G.w); g.restore(); RENDER.hud(g, { vw: G.vw, score: G.s.score, best: Math.max(G.save.best, G.s.score), lives: G.s.lives, coins: G.s.coins, world: G.custom ? '+' : G.level + 1, time: G.w.time, muted: G.save.mute, gold: G.gold, boss: WORLD.fight(G.w.a) ? G.w.a.boss : null }); if (st === 'pause' || st === 'tally') screen(); }
+    g.save(); g.translate(dx, dy); RENDER.world(g, G.w); g.restore(); RENDER.hud(g, { vw: G.vw, score: G.s.score, best: Math.max(G.save.best, G.s.score), lives: G.s.lives, coins: G.s.coins, world: G.custom ? '+' : LEVELS.tag(G.level), art: G.w.main.art ? G.art : null, time: G.w.time, muted: G.save.mute, gold: G.gold, boss: WORLD.fight(G.w.a) ? G.w.a.boss : null }); if (st === 'pause' || st === 'tally') screen(); }
 
   // ---------- petlja sa fiksnim korakom
   let last = 0, acc = 0, off = false;
@@ -1047,7 +1089,7 @@ const GAME = (() => {
 
   // ---------- miš i dodir na menijima ("click" je potreban da telefon dozvoli zvuk i cijeli ekran)
   cv.addEventListener('click', e => { AUDIO.init(); window.focus(); const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * G.vw - (G.vw - CFG.W) / 2, y = (e.clientY - b.top) / b.height * CFG.H, m = G.menu; let i = -1;
-    if (G.state === 'select') { const c = Math.floor((x - 8) / 122), r = Math.floor((y - 26) / 65); if (y > 221) { AUDIO.sfx('ok'); title(); return; } if (c >= 0 && c < 2 && r >= 0 && r * 2 + c < LEVELS.length) i = r * 2 + c; }
+    if (G.state === 'select') { const c = Math.floor((x - 8) / 122), r = Math.floor((y - 23) / 38); if (y > 214) { AUDIO.sfx('ok'); title(); return; } if (c >= 0 && c < 2 && r >= 0) i = LEVELS.slot(r + 1, c + 1); }
     else if (['title', 'pause', 'over'].includes(G.state)) { i = Math.floor((y - m.y + 3) / m.dy); if (x < 44 || x > 212 || i < 0 || i >= m.items().length) i = -1; }
     else if (G.state === 'story') { turn(STORY.onSkip(CFG.W + (G.vw - CFG.W) / 2 - x, y)); return; }
     else if (G.state === 'tally' || G.state === 'card') { INPUT.press('klik', ['ok']); INPUT.release('klik'); }
@@ -1090,7 +1132,7 @@ const SOLVER = (() => {
 const EDITOR = (() => {
   const A = ART, T = CFG.TILE, KEY = 'zirko.nivoi', MIN = 48, MAX = 300, $ = id => document.getElementById(id);
   const ONE = 'NFQMIOxyz', FIXED = 'NF', AREA = '#iBCL?Po^- ';           // jedinstveni, nebrisivi i oni koji se crtaju povlačenjem
-  const ALL = ' #iBCL?Po^-TIOwsmjbcuHVKNFQMxyz';
+  const ALL = ' #iBCL?Po^-TIOwsmjgbcuHVKNFQMxyz';
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 
   // ---------- paleta
@@ -1100,7 +1142,7 @@ const EDITOR = (() => {
     ['Teren', [['#', 'Tlo', t => A.ground(t, true)], ['i', 'Led, kliže se', () => A.ice()], ['-', 'Grana, kroz nju se skače odozdo', () => icon((g, p) => { p.r(1, 8, 22, 8, A.INK); p.r(2, 9, 20, 3, '#d08c34'); p.r(2, 12, 20, 3, '#8b5542'); [4, 10, 17].forEach(x => p.r(x, 12, 2, 6, '#7f9a3e')); })], ['^', 'Vrela smola', () => icon((g, p) => { p.r(2, 8, 20, 12, '#ef7a1e'); p.r(2, 8, 20, 6, '#ffb52e'); p.r(2, 8, 20, 2, '#fff0b0'); })], ['T', 'Šuplje deblo', () => { const c = A.cv(34, 34); A.D.stump(c.getContext('2d'), 0, 0, 34); return c; }], ['H', 'Daska, vozi desno 5 polja', () => icon((g, p) => { p.r(2, 9, 20, 5, A.INK); p.r(3, 10, 18, 3, '#ffdc98'); p.r(6, 18, 12, 1, '#fff4dc'); p.r(16, 16, 1, 5, '#fff4dc'); })], ['V', 'Daska, vozi dole 3 polja', () => icon((g, p) => { p.r(2, 5, 20, 5, A.INK); p.r(3, 6, 18, 3, '#ffdc98'); p.r(12, 12, 1, 9, '#fff4dc'); p.r(10, 18, 5, 1, '#fff4dc'); })], ['u', 'Vjetrulja, 20 polja udesno puše vjetar', () => icon((g, p) => { p.r(17, 2, 3, 21, A.INK); p.r(18, 3, 1, 20, '#b87842'); [[12, 7, '#d9622b'], [8, 6, '#fff4dc'], [4, 5, '#d9622b'], [1, 4, '#fff4dc']].forEach(([x, h, c]) => { p.r(x, 3, 5, h, c); }); })]]],
     ['Blokovi', [['?', 'Korpa sa ćilibarom', () => A.basket()], ['P', 'Korpa sa pojačanjem', () => icon(g => { g.drawImage(A.basket(), 4, 4); g.drawImage(A.drop(), 6, 3, 12, 14); })], ['B', 'Cjepanice', t => A.logs(t === 'podzemlje')], ['C', 'Cjepanice, 8 ćilibara', t => icon(g => { g.drawImage(A.logs(t === 'podzemlje'), 4, 4); g.drawImage(A.amber(), 6, 5); })], ['L', 'Cjepanice, dodatni život', t => icon(g => { g.drawImage(A.logs(t === 'podzemlje'), 4, 4); g.drawImage(A.clover(), 4, 3); })]]],
     ['Skupljanje', [['o', 'Ćilibar', () => A.amber()], ['x', 'Zlatni žir 1', () => A.gold()], ['y', 'Zlatni žir 2', () => A.gold()], ['z', 'Zlatni žir 3', () => A.gold()]]],
-    ['Protivnici', [['w', 'Žižak', () => A.weevil()], ['s', 'Puž', () => A.snail()], ['j', 'Jež', () => A.hedgehog()], ['m', 'Moljac', () => A.moth()], ['b', 'Mjehur smole', () => icon((g, p) => { p.e(12, 12, 7, 7, '#a02a1e'); p.e(12, 12, 6, 6, '#ff7a2a'); p.e(11, 11, 3, 3, '#fff3a8'); })], ['c', 'Ledenica, pada kad joj priđeš', () => A.icicle()], ['Q', 'Arena kraljice, 20 polja', () => A.queen()], ['M', 'Arena ledene sove, 20 polja', () => A.owl(0)]]],
+    ['Protivnici', [['w', 'Žižak', () => A.weevil()], ['s', 'Puž', () => A.snail()], ['j', 'Jež', () => A.hedgehog()], ['g', 'Skakavac', () => A.hopper()], ['m', 'Moljac', () => A.moth()], ['b', 'Mjehur smole', () => icon((g, p) => { p.e(12, 12, 7, 7, '#a02a1e'); p.e(12, 12, 6, 6, '#ff7a2a'); p.e(11, 11, 3, 3, '#fff3a8'); })], ['c', 'Ledenica, pada kad joj priđeš', () => A.icicle()], ['Q', 'Arena kraljice, 20 polja', () => A.queen()], ['M', 'Arena ledene sove, 20 polja', () => A.owl(0)]]],
     ['Tok nivoa', [['N', 'Start', () => A.small()], ['K', 'Kontrolni fenjer', () => icon((g, p) => { p.r(10, 12, 4, 11, A.INK); p.r(11, 12, 2, 11, '#b87842'); p.r(7, 2, 11, 12, A.INK); p.r(8, 4, 9, 8, '#ffb52e'); p.r(10, 5, 5, 6, '#fff3a8'); })], ['I', 'Ulaz u tajnu sobu', () => icon((g, p) => { const c = A.cv(34, 34); A.D.stump(c.getContext('2d'), 0, 0, 34); g.drawImage(c, 2, 7, 18, 17); p.r(10, 0, 2, 5, '#ffb52e'); p.r(8, 4, 6, 2, '#ffb52e'); })], ['O', 'Izlaz iz tajne sobe', () => icon((g, p) => { const c = A.cv(34, 34); A.D.stump(c.getContext('2d'), 0, 0, 34); g.drawImage(c, 2, 7, 18, 17); p.r(10, 1, 2, 5, '#63c7bd'); p.r(8, 1, 6, 2, '#63c7bd'); })], ['F', 'Cilj: fenjer i hrast', () => icon(g => g.drawImage(RENDER.home, 0, 0, 22, 24))]]]
   ];
   const NAME = {}; GROUPS.forEach(([, l]) => l.forEach(([c, n]) => { NAME[c] = n; }));
@@ -1161,7 +1203,7 @@ const EDITOR = (() => {
   // ---------- prikaz
   function fit() { if (!L || !document.body.classList.contains('uredi')) return; const b = $('scena'), dpr = window.devicePixelRatio || 1; if (b.clientWidth < 10) return; scale = Math.max(1, Math.floor(b.clientHeight / 240 * dpr * 2) / 2) / dpr; vw = Math.min(L.w * T, Math.floor(b.clientWidth / scale)); cv.width = vw; cv.height = 240; cv.style.width = vw * scale + 'px'; cv.style.height = 240 * scale + 'px'; W.vw = vw; move(0); }
   function move(d) { cam = Math.max(0, Math.min(L.w * T - vw, cam + d)); }
-  const COL = { '#': '#8b5542', i: '#8fd0ea', c: '#ff5a7a', u: '#fff4dc', '-': '#d08c34', '^': '#ff7a2a', B: '#f0c07c', C: '#f0c07c', L: '#f0c07c', '?': '#2b8f92', P: '#63c7bd', o: '#ffb52e', w: '#ff5a7a', s: '#ff5a7a', m: '#ff5a7a', j: '#ff5a7a', b: '#ff5a7a', N: '#fff4dc', K: '#fff3a8', x: '#ffe08a', y: '#ffe08a', z: '#ffe08a', T: '#9d6448', I: '#9d6448', O: '#9d6448', H: '#ffdc98', V: '#ffdc98' };
+  const COL = { '#': '#8b5542', i: '#8fd0ea', c: '#ff5a7a', u: '#fff4dc', '-': '#d08c34', '^': '#ff7a2a', B: '#f0c07c', C: '#f0c07c', L: '#f0c07c', '?': '#2b8f92', P: '#63c7bd', o: '#ffb52e', w: '#ff5a7a', s: '#ff5a7a', m: '#ff5a7a', j: '#ff5a7a', g: '#ff5a7a', b: '#ff5a7a', N: '#fff4dc', K: '#fff3a8', x: '#ffe08a', y: '#ffe08a', z: '#ffe08a', T: '#9d6448', I: '#9d6448', O: '#9d6448', H: '#ffdc98', V: '#ffdc98' };
   function map() { mini.width = L.w; mini.height = 15; mg.fillStyle = '#241a2c'; mg.fillRect(0, 0, L.w, 15); const a = W.main; for (let y = 0; y < 15; y++) for (let x = 0; x < L.w; x++) { const z = locked(x), c = z ? a.g[y][x] : L.g[y][x], k = c === 'G' ? '#c79ab0' : COL[c]; if (k) { mg.fillStyle = k; mg.fillRect(x, y, 1, 1); } } const f = LEVELS.find(L, 'F'); mg.fillStyle = '#79ad45'; mg.fillRect(f[0], 3, 1, 10); mg.fillStyle = '#d9622b'; mg.fillRect(f[0] + 3, 6, 5, 7); const q = LEVELS.arena(L); if (q) { mg.fillStyle = '#c25f86'; mg.fillRect(q[0] + 12, 10, 4, 3); } }
   const view = $('pogled');
   // luk najvišeg skoka u trku, iz iste fizike koju koristi igra
@@ -1218,7 +1260,7 @@ const EDITOR = (() => {
   function mine() { if (saveT) store(); const list = el('div', 'lista'); for (const r of lib) { const d = el('div', 'nivo' + (r.id === id ? ' ovaj' : '')), i = el('div'); i.append(el('strong', '', r.l.name), el('span', '', LEVELS.LABEL[r.l.th] + ', ' + r.l.w + ' polja' + (r.l.ok ? ', pređen' : '')));
       let sure = false; const del = btn('Obriši', () => { if (!sure) { sure = true; del.textContent = 'Sigurno?'; return; } lib = lib.filter(q => q !== r); if (r.id === id) { clearTimeout(saveT); saveT = 0; if (lib.length) { L = null; use(lib[0].l, lib[0].id); } else use(blank()); } else store(); mine(); }, 'tiho');
       d.append(i, btn('Otvori', () => { use(r.l, r.id); dlg.close(); }), btn('Kopija', () => { const c = decode(encode(r.l)); c.name = clean(c.name.slice(0, 18) + ' 2'); use(c); dlg.close(); }, 'tiho'), del); list.append(d); }
-    const base = el('div', 'red'); base.append(btn('Prazan', () => { use(blank()); dlg.close(); })); LEVELS.forEach((d, i) => base.append(btn(d.name[0] + d.name.slice(1).toLowerCase(), () => { const l = LEVELS.toGrid(i); l.name = clean('MOJA ' + l.name); if (i === 1 || i === 2) l.name = clean('MOJE ' + LEVELS[i].name); if (d.th === 'zima') l.name = 'MOJA ŠUMA'; use(l); dlg.close(); }, 'tiho')));
+    const base = el('div', 'red'); base.append(btn('Prazan', () => { use(blank()); dlg.close(); })); LEVELS.forEach((d, i) => base.append(btn(d.name[0] + d.name.slice(1).toLowerCase(), () => { const l = LEVELS.toGrid(i); l.name = clean('MOJA ' + l.name); if (d.id === 'podzemlje' || d.id === 'krosnje') l.name = clean('MOJE ' + d.name); if (d.id === 'livada2') l.name = clean('MOJI ' + d.name); if (d.th === 'zima') l.name = 'MOJA ŠUMA'; use(l); dlg.close(); }, 'tiho')));
     show('Moji nivoi', el('h3', '', 'Novi nivo: prazan ili kopija postojećeg'), base, el('h3', '', 'Sačuvani u ovom browseru'), list); }
   function share() { const c = el('textarea'); c.readOnly = true; c.rows = 5; c.value = encode(L); c.setAttribute('aria-label', 'Kod nivoa'); c.addEventListener('focus', () => c.select()); const m = el('p', 'mali'), copy = btn('Kopiraj kod', async () => { c.select(); let ok = false; try { await navigator.clipboard.writeText(c.value); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (x) { /* ručno */ } } m.textContent = ok ? 'Kod je kopiran. Pošalji ga kome želiš.' : 'Kod je označen. Pritisni Ctrl+C.'; });
     const p = el('textarea'); p.rows = 4; p.placeholder = 'Ovdje zalijepi kod koji počinje sa ZIRKO-'; p.setAttribute('aria-label', 'Kod za učitavanje'); const pm = el('p', 'mali'), get = btn('Učitaj nivo', () => { try { const l = decode(p.value); use(l); dlg.close(); tell('Nivo "' + l.name + '" je učitan.'); } catch (e) { pm.textContent = e.message; pm.classList.add('lose'); } });
@@ -1285,6 +1327,16 @@ const STORY = (() => {
       const x = 119 + Math.max(0, c.t - 3.4) * 34; if (c.t < 3.4) hero(c, 119, 191, 'idle', c.t > 1 && c.t < 2 ? 'l' : 'r'); else walk(c, x); if (x < 160) c.g.drawImage(K().amber, 168, 193 + R(Math.sin(c.t * 3))); } }
   ];
 
+  // skriveni crteži iz nivoa, na pergamentu; ključ je oznaka nivoa
+  const paper = c => { const { p, ox } = c; p.r(-ox, 0, W + ox * 2, H, '#3b2c3a'); p.r(8, 32, 240, 176, INK); p.r(9, 33, 238, 174, '#e3c78e'); p.r(13, 37, 230, 166, '#f1dcae'); for (let k = 0; k < 60; k++) p.r(14 + (k * 67) % 226, 38 + (k * 41) % 162, 2 + k % 3, 1, k % 2 ? '#e6cd98' : '#e9d3a2'); };
+  const art = {
+    livada2: { song: 'meni', hold: true, txt: ['BRAĆA SU MU ISPLELA ŠAL,', 'DA SE NAJMANJI NE IZGUBI.'], draw(c) { const { p, g, t } = c; paper(c); p.r(24, 176, 208, 2, '#8b5542'); for (let k = 0; k < 20; k++) p.r(26 + k * 10, 174 - k % 3, 1, 2 + k % 3, '#6fae3e');
+      const n = 9, len = cl(t / 3.5) * 168; for (let x = 0; x < len; x += 4) { const y = 148 + R(Math.sin(x / 13 + t * 2) * 3), q = Math.floor(x / 12) % 2; p.r(34 + x, y - 1, 4, 11, INK); p.r(34 + x, y, 4, 9, q ? '#1fa5a0' : '#26b5ae'); p.r(34 + x, y + 7, 4, 2, '#167d7a'); }
+      for (let i = 0; i < n; i++) { const x = 32 + i * 17, up = Math.floor(t * 6 + i) % 2; g.drawImage(K().goldC, x, 158 - up); p.r(x + 3, 150 - up, 1, 9, INK); p.r(x + 12, 151 + up, 1, 8, INK); }
+      hero(c, 204, 159, 'idle', 'l'); p.e(56, 66, 12, 12, '#ffb52e'); for (let k = 0; k < 8; k++) { const a = k * .785; p.r(R(56 + Math.cos(a) * 18), R(66 + Math.sin(a) * 18), 2, 2, '#ffb52e'); }
+      p.r(180, 84, 10, 40, '#8b5542'); p.e(185, 74, 28, 20, '#d08c34'); p.e(178, 68, 13, 9, '#e8b04a'); } }
+  };
+
   // k: koliko je braće nađeno od n; tajni kraj je samo za svih n
   function ending(k, n, secret = k >= n) {
     const out = [
@@ -1314,7 +1366,7 @@ const STORY = (() => {
     const skip = G.touch ? 'PRESKOČI >' : 'ESC: PRESKOČI', x = W + ox - 6 - A.tw(skip); p.r(x - 5, 5, A.tw(skip) + 10, 15, 'rgba(42,26,46,.72)'); A.text(g, skip, x, 10, '#e3a98a'); }
   // dodir u gornjem desnom uglu preskače priču (x od desne ivice pogleda)
   const onSkip = (right, y) => right < 96 && y < 34;
-  return { intro, ending, draw, ready, onSkip, scarf };
+  return { intro, ending, art, draw, ready, onSkip, scarf };
 })();
 </script>
 </body>

@@ -42,6 +42,16 @@ const STORY = (() => {
       const x = 119 + Math.max(0, c.t - 3.4) * 34; if (c.t < 3.4) hero(c, 119, 191, 'idle', c.t > 1 && c.t < 2 ? 'l' : 'r'); else walk(c, x); if (x < 160) c.g.drawImage(K().amber, 168, 193 + R(Math.sin(c.t * 3))); } }
   ];
 
+  // skriveni crteži iz nivoa, na pergamentu; ključ je oznaka nivoa
+  const paper = c => { const { p, ox } = c; p.r(-ox, 0, W + ox * 2, H, '#3b2c3a'); p.r(8, 32, 240, 176, INK); p.r(9, 33, 238, 174, '#e3c78e'); p.r(13, 37, 230, 166, '#f1dcae'); for (let k = 0; k < 60; k++) p.r(14 + (k * 67) % 226, 38 + (k * 41) % 162, 2 + k % 3, 1, k % 2 ? '#e6cd98' : '#e9d3a2'); };
+  const art = {
+    livada2: { song: 'meni', hold: true, txt: ['BRAĆA SU MU ISPLELA ŠAL,', 'DA SE NAJMANJI NE IZGUBI.'], draw(c) { const { p, g, t } = c; paper(c); p.r(24, 176, 208, 2, '#8b5542'); for (let k = 0; k < 20; k++) p.r(26 + k * 10, 174 - k % 3, 1, 2 + k % 3, '#6fae3e');
+      const n = 9, len = cl(t / 3.5) * 168; for (let x = 0; x < len; x += 4) { const y = 148 + R(Math.sin(x / 13 + t * 2) * 3), q = Math.floor(x / 12) % 2; p.r(34 + x, y - 1, 4, 11, INK); p.r(34 + x, y, 4, 9, q ? '#1fa5a0' : '#26b5ae'); p.r(34 + x, y + 7, 4, 2, '#167d7a'); }
+      for (let i = 0; i < n; i++) { const x = 32 + i * 17, up = Math.floor(t * 6 + i) % 2; g.drawImage(K().goldC, x, 158 - up); p.r(x + 3, 150 - up, 1, 9, INK); p.r(x + 12, 151 + up, 1, 8, INK); }
+      hero(c, 204, 159, 'idle', 'l'); p.e(56, 66, 12, 12, '#ffb52e'); for (let k = 0; k < 8; k++) { const a = k * .785; p.r(R(56 + Math.cos(a) * 18), R(66 + Math.sin(a) * 18), 2, 2, '#ffb52e'); }
+      p.r(180, 84, 10, 40, '#8b5542'); p.e(185, 74, 28, 20, '#d08c34'); p.e(178, 68, 13, 9, '#e8b04a'); } }
+  };
+
   // k: koliko je braće nađeno od n; tajni kraj je samo za svih n
   function ending(k, n, secret = k >= n) {
     const out = [
@@ -71,5 +81,5 @@ const STORY = (() => {
     const skip = G.touch ? 'PRESKOČI >' : 'ESC: PRESKOČI', x = W + ox - 6 - A.tw(skip); p.r(x - 5, 5, A.tw(skip) + 10, 15, 'rgba(42,26,46,.72)'); A.text(g, skip, x, 10, '#e3a98a'); }
   // dodir u gornjem desnom uglu preskače priču (x od desne ivice pogleda)
   const onSkip = (right, y) => right < 96 && y < 34;
-  return { intro, ending, draw, ready, onSkip, scarf };
+  return { intro, ending, art, draw, ready, onSkip, scarf };
 })();

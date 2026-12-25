@@ -42,17 +42,19 @@ const GAME = (() => {
   const cv = document.getElementById('igra'), g = cv.getContext('2d'), $ = id => document.getElementById(id);
   const KEY = 'zirko.v1', calm = matchMedia('(prefers-reduced-motion: reduce)');
   const G = { state: 'title', t: 0, level: 0, s: null, w: null, menu: null, touch: matchMedia('(pointer: coarse)').matches, vw: CFG.W, freeze: 0, shake: 0, held: 0, jq: false, fq: false };
-  G.save = { best: 0, lv: LEVELS.map(() => 0), mute: false, music: true, diff: 1, auto: true, gold: LEVELS.map(() => 0), skin: false, allGold: false, med: LEVELS.map(() => [0, 0, 0]), intro: false, kraj: 0 }; // kraj: 1 običan viđen, 2 tajni viđen
+  G.save = { best: 0, lv: LEVELS.map(() => 0), mute: false, music: true, diff: 1, auto: true, gold: LEVELS.map(() => 0), skin: false, allGold: false, med: LEVELS.map(() => [0, 0, 0]), art: LEVELS.map(() => 0), intro: false, kraj: 0 }; // kraj: 1 običan viđen, 2 tajni viđen
   G.custom = null; // nivo iz editora koji se trenutno igra
   try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && typeof v === 'object') { G.save.allGold = !!v.allGold; if (Array.isArray(v.lv) && v.lv.length === 4) { [v.lv, v.gold, v.med].forEach((a, k) => { if (Array.isArray(a)) a.splice(3, 0, k === 2 ? [0, 0, 0] : 0); }); if (Array.isArray(v.gold) && v.gold.every((m, i) => i === 3 || m === 7)) G.save.allGold = true; } // do 2.1 igra je imala četiri nivoa, zima je umetnuta kao četvrti
-    G.save.best = +v.best || 0; if (Array.isArray(v.lv)) G.save.lv = G.save.lv.map((_, i) => +v.lv[i] || 0); G.save.mute = !!v.mute; G.save.music = v.music !== false; G.save.auto = v.auto !== false; if (Array.isArray(v.gold)) G.save.gold = G.save.gold.map((_, i) => v.gold[i] & 7); G.save.skin = !!v.skin; G.save.intro = !!v.intro; G.save.kraj = v.kraj & 3; if (Array.isArray(v.med)) G.save.med = G.save.med.map((r, i) => r.map((_, k) => v.med[i] && [1, 2, 3].includes(v.med[i][k]) ? v.med[i][k] : 0)); if ([0, 1, 2].includes(v.diff)) G.save.diff = v.diff; } } catch (e) { /* bez spremanja */ }
-  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(G.save)); } catch (e) { /* bez spremanja */ } };
+    ['lv', 'gold', 'med', 'art'].forEach(k => { v[k] = LEVELS.align(v[k], v.ids); });
+    G.save.best = +v.best || 0; if (Array.isArray(v.lv)) G.save.lv = G.save.lv.map((_, i) => +v.lv[i] || 0); G.save.mute = !!v.mute; G.save.music = v.music !== false; G.save.auto = v.auto !== false; if (Array.isArray(v.gold)) G.save.gold = G.save.gold.map((_, i) => v.gold[i] & 7); G.save.art = G.save.art.map((_, i) => v.art[i] ? 1 : 0); G.save.skin = !!v.skin; G.save.intro = !!v.intro; G.save.kraj = v.kraj & 3; if (Array.isArray(v.med)) G.save.med = G.save.med.map((r, i) => r.map((_, k) => v.med[i] && [1, 2, 3].includes(v.med[i][k]) ? v.med[i][k] : 0)); if ([0, 1, 2].includes(v.diff)) G.save.diff = v.diff; } } catch (e) { /* bez spremanja */ }
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...G.save, ids: LEVELS.map(d => d.id) })); } catch (e) { /* bez spremanja */ } };
   AUDIO.setMute(G.save.mute); AUDIO.setMusic(G.save.music);
   G.found = () => G.save.gold.reduce((n, m) => n + (m & 1) + (m >> 1 & 1) + (m >> 2 & 1), 0);
+  G.arts = () => G.save.art.filter(Boolean).length;
   G.medals = () => G.save.med.flat().filter(Boolean).length;
   // stanje tri cilja u ovom pokušaju; smrt ne vraća sat na nulu
   G.goals = () => { const d = LEVELS[G.level], w = G.w, time = G.run.time + w.clock, hit = G.run.hit || w.hit; return [{ name: 'BEZ UDARCA', ok: !hit, val: hit ? 'NE' : 'DA' }, { name: 'ĆILIBAR', ok: w.lvCoins >= d.need, val: w.lvCoins + '/' + d.need }, { name: 'BRZINA', ok: time < d.par, val: Math.floor(time) + '/' + d.par + ' S' }]; };
-  G.golden = () => G.save.allGold || G.found() === LEVELS.length * 3; // ko je ranije skupio svih 12, zadržava zlatni izgled
+  G.golden = () => G.save.allGold || G.found() === LEVELS.BROTHERS; // ko je ranije skupio svih 12, zadržava zlatni izgled
   const yes = v => v ? 'DA' : 'NE';
   const mute = () => { G.save.mute = !G.save.mute; AUDIO.setMute(G.save.mute); store(); };
   const best = () => { if (!G.custom && G.s && G.s.score > G.save.best) { G.save.best = G.s.score; G.record = true; store(); } };
@@ -67,27 +69,28 @@ const GAME = (() => {
   function turn(skip) { const s = G.story; if (!skip && !STORY.ready(s)) { s.full = true; return; } AUDIO.sfx('ok'); if (skip || s.i === s.list.length - 1) { G.story = null; INPUT.flush(); s.then(); return; } s.i++; s.t = 0; s.full = false; AUDIO.play(s.list[s.i].song); }
   const intro = then => story(STORY.intro, () => { G.save.intro = true; store(); then(); });
   // ponovno gledanje; kraj se otključava kad ga igrač prvi put dostigne
-  function tales() { const all = LEVELS.length * 3, no = () => AUDIO.sfx('nomedal'); G.sub = true; menu(78, 113, 13, () => [['POČETAK', () => intro(title)], G.save.kraj & 1 ? ['KRAJ', () => story(STORY.ending(Math.min(G.found(), all), all, false), title)] : ['KRAJ: ? ? ?', no], G.save.kraj & 2 ? ['TAJNI KRAJ', () => story(STORY.ending(all, all, true), title)] : ['BRAĆA: ' + G.found() + '/' + all, no], ['NAZAD', title]]); }
+  function tales() { const all = LEVELS.BROTHERS, no = () => AUDIO.sfx('nomedal'); G.sub = true; menu(78, 113, 13, () => [['POČETAK', () => intro(title)], G.save.kraj & 1 ? ['KRAJ', () => story(STORY.ending(Math.min(G.found(), all), all, false), title)] : ['KRAJ: ? ? ?', no], G.save.kraj & 2 ? ['TAJNI KRAJ', () => story(STORY.ending(all, all, true), title)] : ['BRAĆA: ' + G.found() + '/' + all, no], ['CRTEŽI: ' + G.arts() + '/' + LEVELS.ART.length, G.arts() ? () => story(LEVELS.filter((d, i) => G.save.art[i]).map(d => STORY.art[d.id]), title) : no], ['NAZAD', title]]); }
   function select() { go('select'); AUDIO.play('meni'); G.menu = { sel: 0, items: () => LEVELS.map(d => d.name), act: i => fresh(i) }; }
   // igranje nivoa iz editora: životi se ne troše i rekord se ne dira
   function custom(def) { document.body.classList.remove('uredi'); G.custom = def; G.s = { score: 0, coins: 0, lives: CFG.levels[G.save.diff].lives, power: 0, diff: G.save.diff, skin: G.save.skin && G.golden() }; G.record = G.won = false; level(0); G.ct = .6; G.fresh = false; fit(); }
   function back(done) { G.custom = null; G.w = null; go('editor'); AUDIO.stop(); EDITOR.back(done); }
   function fresh(i) { G.secret = false; const d = CFG.levels[G.save.diff]; G.s = { score: 0, coins: 0, lives: d.lives, power: 0, diff: G.save.diff, skin: G.save.skin && G.golden() }; G.record = false; G.won = false; level(i); }
-  function level(i) { G.level = i; G.check = 0; G.gold = 0; G.run = { time: 0, hit: false }; G.fresh = true; G.at = { score: G.s.score, coins: G.s.coins }; card(); G.ct = G.custom ? 2.4 : 4.6; }
-  function card() { go('card'); G.ct = 1.5; AUDIO.stop(); G.s.power = Math.max(G.s.power, CFG.levels[G.s.diff].power); G.w = WORLD.create(G.custom || G.level, G.s, G.check, G.vw); G.w.had = G.custom ? 0 : G.save.gold[G.level]; G.freeze = G.shake = 0; }
+  function level(i) { G.level = i; G.check = 0; G.gold = 0; G.art = G.newArt = false; G.run = { time: 0, hit: false }; G.fresh = true; G.at = { score: G.s.score, coins: G.s.coins }; card(); G.ct = G.custom ? 2.4 : 4.6; }
+  function card() { go('card'); G.ct = 1.5; AUDIO.stop(); G.s.power = Math.max(G.s.power, CFG.levels[G.s.diff].power); G.w = WORLD.create(G.custom || G.level, G.s, G.check, G.vw); G.w.had = G.custom ? 0 : G.save.gold[G.level]; G.w.hadArt = !G.custom && !!G.save.art[G.level]; G.freeze = G.shake = 0; }
   const bossSong = () => G.w.main.boss.k === 'owl' ? 'sova' : 'boss';
   function play() { go('play'); AUDIO.play(WORLD.fight(G.w.a) ? bossSong() : (G.custom || LEVELS[G.level]).song); if (G.w.time <= 60) AUDIO.speed(1.3); INPUT.flush(); }
   function pause() { if (G.state !== 'play') return; go('pause'); AUDIO.stop(); AUDIO.sfx('pause'); menu(84, 96, 13, () => { const l = [['NASTAVI', play], ['IZ POČETKA', () => { best(); Object.assign(G.s, { score: G.at.score, coins: G.at.coins, power: 0 }); G.check = 0; G.gold = 0; G.run = { time: 0, hit: false }; card(); }],
     ['MUZIKA: ' + yes(G.save.music), () => { G.save.music = !G.save.music; AUDIO.setMusic(G.save.music); store(); }, true], ['ZVUK: ' + yes(!G.save.mute), mute, true]]; if (G.touch) l.push(['TRČANJE: ' + (G.save.auto ? 'AUTO' : 'TIPKA B'), () => { G.save.auto = !G.save.auto; store(); }, true]); l.push(G.custom ? ['NAZAD U EDITOR', () => back(false)] : ['GLAVNI MENI', title]); return l; }); }
-  function clear() { const w = G.w, time = Math.ceil(w.time), per = w.dif.bonus; go('tally'); G.tt = 0; AUDIO.stop(); AUDIO.sfx('clear'); G.tally = { time, per, lamp: w.bonus, coins: w.lvCoins, gold: (G.gold & 1) + (G.gold >> 1 & 1) + (G.gold >> 2 & 1), sum: 0, all: time * per + w.bonus + w.lvCoins * 100, done: false, shown: 0 };
+  function clear() { const w = G.w, time = Math.ceil(w.time), per = w.dif.bonus; go('tally'); G.tt = 0; AUDIO.stop(); AUDIO.sfx('clear'); G.tally = { time, per, lamp: w.bonus, coins: w.lvCoins, gold: (G.gold & 1) + (G.gold >> 1 & 1) + (G.gold >> 2 & 1), art: G.w.main.art ? G.art : null, sum: 0, all: time * per + w.bonus + w.lvCoins * 100, done: false, shown: 0 };
     if (!G.custom) { const own = G.save.med[G.level], m = G.s.diff + 1; G.tally.med = G.goals().map((q, k) => { const fresh = q.ok && m > own[k]; if (fresh) own[k] = m; return { tier: q.ok ? m : 0, val: k === 1 ? String(G.w.lvCoins) : k === 2 ? q.val.split('/')[0] + ' S' : q.val, fresh, at: 0 }; }); store(); } }
-  function next() { if (G.custom) return back(true); G.s.score += G.tally.all; const got = G.s.score - G.at.score; if (got > G.save.lv[G.level]) G.save.lv[G.level] = got; best(); store(); if (G.level + 1 < LEVELS.length) return level(G.level + 1);
-    const all = LEVELS.length * 3, k = G.found(); G.secret = k >= all; G.save.kraj |= G.secret ? 3 : 1; store(); story(STORY.ending(k, all), () => over(true)); }
+  function next() { if (G.custom) return back(true); G.s.score += G.tally.all; const got = G.s.score - G.at.score; if (got > G.save.lv[G.level]) G.save.lv[G.level] = got; best(); store(); if (G.newArt) { G.newArt = false; return story([STORY.art[LEVELS[G.level].id]], onward); } onward(); }
+  function onward() { if (G.level + 1 < LEVELS.length) return level(G.level + 1);
+    const all = LEVELS.BROTHERS, k = G.found(); G.secret = k >= all; G.save.kraj |= G.secret ? 3 : 1; store(); story(STORY.ending(k, all), () => over(true)); }
   function died() { best(); G.run.time += G.w.clock; G.run.hit = true; G.fresh = false; G.check = Math.max(G.check, G.w.main.ck.filter(k => k.on).length); if (G.custom) { card(); G.ct = .35; return; } G.s.lives--; if (G.s.lives > 0) card(); else over(false); }
   function over(won) { go('over'); G.won = won; best(); AUDIO.stop(); AUDIO.sfx(won ? 'win' : 'over'); menu(86, 152, 14, () => [[won ? 'IGRAJ PONOVO' : 'POKUŠAJ PONOVO', () => fresh(won ? 0 : G.level)], ['GLAVNI MENI', title]]); }
 
   function nav() { const m = G.menu, n = m.items().length, was = m.sel, l = INPUT.hit('l'), r = INPUT.hit('r');
-    if (G.state === 'select') { const to = k => { if (k >= 0 && k < n) m.sel = k; }; if (l || r) to(m.sel ^ 1); if (INPUT.hit('up')) to(m.sel - 2); if (INPUT.hit('dn')) to(m.sel + 2 < n ? m.sel + 2 : m.sel < n - 1 && m.sel >> 1 < n - 1 >> 1 ? n - 1 : m.sel); if (INPUT.hit('esc')) return title(); }
+    if (G.state === 'select') { const d = LEVELS[m.sel], to = (w, s) => { const k = [LEVELS.slot(w, s), LEVELS.slot(w, 1), LEVELS.slot(w, 2)].find(q => q >= 0); if (k !== undefined) m.sel = k; }; if (l || r) to(d.w, l ? 1 : 2); if (INPUT.hit('up')) to(d.w - 1, d.n); if (INPUT.hit('dn')) to(d.w + 1, d.n); if (INPUT.hit('esc')) return title(); }
     else { if (G.sub && G.state === 'title' && INPUT.hit('esc')) return title(); if (INPUT.hit('up')) m.sel = (m.sel + n - 1) % n; if (INPUT.hit('dn')) m.sel = (m.sel + 1) % n; if (l || r) m.turn(m.sel, l ? -1 : 1); }
     if (m.sel !== was) AUDIO.sfx('move'); if (INPUT.hit('ok')) { AUDIO.sfx('ok'); m.act(m.sel); INPUT.flush(); } }
 
@@ -108,7 +111,7 @@ const GAME = (() => {
       G.jq = G.jq || INPUT.hit('j'); G.fq = G.fq || INPUT.hit('run'); if (G.freeze > 0) { G.freeze -= dt; return; } // pritisak tokom zamrzavanja se pamti
       const w = G.w, l = INPUT.on('l'), r = INPUT.on('r'); G.held = l !== r ? G.held + dt : 0; w.vw = G.vw;
       WORLD.step(w, { l, r, d: INPUT.on('d'), j: INPUT.on('j'), run: INPUT.on('run') || (G.touch && G.save.auto && G.held > CFG.autoRunAfter), jp: G.jq, fp: G.fq }, dt); G.jq = G.fq = false;
-      w.ev.forEach(n => { if (n === 'die' || n === 'flag') AUDIO.stop(); if (n === 'hurry') AUDIO.speed(1.3); if (n === 'gold') { G.gold |= w.gold; if (!G.custom) { G.save.gold[G.level] |= w.gold; store(); } } if (n === 'boss') { AUDIO.play(bossSong()); if (bossSong() === 'sova') n = 'hoot'; } if (n === 'bossdie') AUDIO.stop(); if (n === 'open') AUDIO.play((G.custom || LEVELS[G.level]).song); AUDIO.sfx(n); feel(n === 'hoot' ? 'boss' : n); }); w.ev.length = 0;
+      w.ev.forEach(n => { if (n === 'die' || n === 'flag') AUDIO.stop(); if (n === 'hurry') AUDIO.speed(1.3); if (n === 'gold') { G.gold |= w.gold; if (!G.custom) { G.save.gold[G.level] |= w.gold; store(); } } if (n === 'crtez') { G.art = true; if (!G.custom && !G.save.art[G.level]) { G.save.art[G.level] = 1; G.newArt = true; store(); } n = 'gold'; } if (n === 'boss') { AUDIO.play(bossSong()); if (bossSong() === 'sova') n = 'hoot'; } if (n === 'bossdie') AUDIO.stop(); if (n === 'open') AUDIO.play((G.custom || LEVELS[G.level]).song); AUDIO.sfx(n); feel(n === 'hoot' ? 'boss' : n); }); w.ev.length = 0;
       if (w.over === 'died') died(); else if (w.over === 'clear') clear();
     } else if (G.state === 'tally') { const t = G.tally; G.tt += dt; if (!t.done && G.tt > .7) { t.sum = Math.min(t.all, t.sum + Math.ceil(t.all / 80)); if (Math.floor(G.tt * 60) % 4 === 0) AUDIO.sfx('tick'); if (t.sum === t.all) { t.done = true; G.tt = 1; } }
       if (t.done && t.med && t.shown < 3 && G.tt > 1.25 + t.shown * .38) { const m = t.med[t.shown++]; m.at = G.tt; AUDIO.sfx(m.tier ? 'medal' : 'nomedal'); }
@@ -118,7 +121,7 @@ const GAME = (() => {
     const screen = () => { g.save(); g.translate(ox, 0); RENDER.S[st](g, G, ox); g.restore(); };
     if (['title', 'select', 'over', 'card', 'story'].includes(st)) return screen();
     G.w.vw = G.vw; WORLD.camera(G.w); const k = G.shake, dx = k ? Math.round((Math.random() * 2 - 1) * k) : 0, dy = k ? Math.round((Math.random() * 2 - 1) * k) : 0;
-    g.save(); g.translate(dx, dy); RENDER.world(g, G.w); g.restore(); RENDER.hud(g, { vw: G.vw, score: G.s.score, best: Math.max(G.save.best, G.s.score), lives: G.s.lives, coins: G.s.coins, world: G.custom ? '+' : G.level + 1, time: G.w.time, muted: G.save.mute, gold: G.gold, boss: WORLD.fight(G.w.a) ? G.w.a.boss : null }); if (st === 'pause' || st === 'tally') screen(); }
+    g.save(); g.translate(dx, dy); RENDER.world(g, G.w); g.restore(); RENDER.hud(g, { vw: G.vw, score: G.s.score, best: Math.max(G.save.best, G.s.score), lives: G.s.lives, coins: G.s.coins, world: G.custom ? '+' : LEVELS.tag(G.level), art: G.w.main.art ? G.art : null, time: G.w.time, muted: G.save.mute, gold: G.gold, boss: WORLD.fight(G.w.a) ? G.w.a.boss : null }); if (st === 'pause' || st === 'tally') screen(); }
 
   // ---------- petlja sa fiksnim korakom
   let last = 0, acc = 0, off = false;
@@ -134,7 +137,7 @@ const GAME = (() => {
 
   // ---------- miš i dodir na menijima ("click" je potreban da telefon dozvoli zvuk i cijeli ekran)
   cv.addEventListener('click', e => { AUDIO.init(); window.focus(); const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * G.vw - (G.vw - CFG.W) / 2, y = (e.clientY - b.top) / b.height * CFG.H, m = G.menu; let i = -1;
-    if (G.state === 'select') { const c = Math.floor((x - 8) / 122), r = Math.floor((y - 26) / 65); if (y > 221) { AUDIO.sfx('ok'); title(); return; } if (c >= 0 && c < 2 && r >= 0 && r * 2 + c < LEVELS.length) i = r * 2 + c; }
+    if (G.state === 'select') { const c = Math.floor((x - 8) / 122), r = Math.floor((y - 23) / 38); if (y > 214) { AUDIO.sfx('ok'); title(); return; } if (c >= 0 && c < 2 && r >= 0) i = LEVELS.slot(r + 1, c + 1); }
     else if (['title', 'pause', 'over'].includes(G.state)) { i = Math.floor((y - m.y + 3) / m.dy); if (x < 44 || x > 212 || i < 0 || i >= m.items().length) i = -1; }
     else if (G.state === 'story') { turn(STORY.onSkip(CFG.W + (G.vw - CFG.W) / 2 - x, y)); return; }
     else if (G.state === 'tally' || G.state === 'card') { INPUT.press('klik', ['ok']); INPUT.release('klik'); }

@@ -53,7 +53,7 @@ const AUDIO = (() => {
   function hiss(t, len, vol, freq, dest = out) { const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); s.buffer = noise; f.type = freq > 3000 ? 'highpass' : 'lowpass'; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.linearRampToValueAtTime(0, t + len); s.connect(f).connect(g).connect(dest); s.start(t, Math.random() * .5, len + .02); }
   const run = (notes, d, type = 'square', v = .16) => t => notes.split(' ').forEach((n, i) => n !== '.' && tone(type, hz(n), hz(n), t + i * d, d * 1.15, v));
   const FX = {
-    jump: t => tone('square', 210, 520, t, .16, .13), stomp: t => { tone('triangle', 420, 90, t, .13, .4); hiss(t, .05, .12, 2000); }, kick: t => tone('square', 160, 640, t, .08, .16),
+    hop: t => { tone('square', 620, 980, t, .05, .06); tone('square', 520, 860, t + .05, .05, .05); }, jump: t => tone('square', 210, 520, t, .16, .13), stomp: t => { tone('triangle', 420, 90, t, .13, .4); hiss(t, .05, .12, 2000); }, kick: t => tone('square', 160, 640, t, .08, .16),
     coin: t => { tone('triangle', 1174, 1174, t, .05, .3); tone('triangle', 1480, 1480, t + .045, .05, .3); tone('triangle', 1760, 1760, t + .09, .16, .3); },
     medal: run('A5 E6', .06, 'triangle', .32), nomedal: t => tone('triangle', 160, 130, t, .08, .2),
     gold: run('F#5 A5 C#6 E6 . F#6', .07, 'triangle', .32), boss: t => { tone('sawtooth', 70, 150, t, .5, .22); tone('sawtooth', 150, 48, t + .5, .7, .24); hiss(t + .1, 1, .2, 700); }, bosshit: t => { tone('sawtooth', 300, 70, t, .28, .2); hiss(t, .12, .25, 1800); },

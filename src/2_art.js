@@ -73,6 +73,14 @@ const ART = (() => {
   const hedgehog = (f = 0) => mk(20, 17, p => { // jež: bodlje gore, ne gazi se
     p.e(11.5, 10, 6.6, 5.6, '#6b5a4a'); for (let k = 0; k < 7; k++) { const x = 5 + k * 2, y = 5 - Math.round(Math.sin((k + .6) / 7 * Math.PI) * 3); p.r(x, y, 1, 5, '#f4e6c8'); p.r(x + 1, y + 2, 1, 4, '#3b2f33'); }
     for (let k = 0; k < 6; k++) p.r(8 + k * 1.6 | 0, 9 + k % 2 * 2, 1, 2, '#d9c39a'); p.e(5, 11.5, 3.6, 3, '#e8c79a'); p.r(1, 11, 2, 2, INK); p.r(4, 10, 1, 2, INK); p.r(6, 9, 2, 2, '#c08a6a'); [[5, 0], [9, 1], [13, 0], [16, 1]].forEach(([x, k]) => p.r(x - (k ^ f), 15, 2, 1, '#5a3040')); });
+  const hopper = (f = 0) => mk(22, 19, p => { // skakavac: 0 sjedi, 1 se sprema, 2 u skoku
+    const y = f === 1 ? 2 : 0, leg = (pts, c) => { for (let k = 0; k < pts.length - 1; k++) { const [a, b] = pts[k], [x, z] = pts[k + 1], n = Math.max(Math.abs(x - a), Math.abs(z - b)); for (let q = 0; q <= n; q++) p.r(Math.round(a + (x - a) * q / n), Math.round(b + (z - b) * q / n), 2, 2, c); } };
+    p.e(11, 10 + y, 6.4, 3.4, '#6fae3e'); p.e(10, 11.6 + y, 5, 1.8, '#cfe08a'); p.r(9, 7 + y, 9, 2, '#3f7d44'); p.r(11, 6 + y, 6, 1, '#3f7d44');
+    p.e(4.6, 8.6 + y, 3.1, 3, '#8cc84e'); p.r(3, 7 + y, 3, 3, '#fff'); p.r(3, 8 + y, 1, 2, INK); p.r(2, 11 + y, 3, 1, '#3f7d44'); p.r(4, 3 + y, 1, 3, '#3f7d44'); p.r(2, 2 + y, 2, 1, '#3f7d44'); p.r(6, 4 + y, 1, 2, '#3f7d44');
+    if (f === 2) { leg([[13, 10], [18, 13], [19, 16]], '#4f9440'); p.r(7, 13, 1, 3, '#3f7d44'); p.r(10, 13, 1, 3, '#3f7d44'); } else { leg([[13, 11 + y], [16, 4 + y * 2], [17, 15]], '#4f9440'); p.r(16, 16, 4, 1, '#3f7d44'); p.r(6, 13 + (y >> 1), 1, 4 - (y >> 1), '#3f7d44'); p.r(10, 13 + (y >> 1), 1, 4 - (y >> 1), '#3f7d44'); } });
+  // skriveni crtež: smotan pergament, i mali znak za traku i izbor nivoa
+  const scroll = () => mk(18, 18, p => { p.r(3, 3, 12, 12, '#f1dcae'); p.r(2, 2, 14, 3, '#d9b77a'); p.r(2, 13, 14, 3, '#d9b77a'); p.r(2, 4, 14, 1, '#a9824c'); p.r(2, 13, 14, 1, '#a9824c'); p.r(6, 7, 2, 2, '#d9622b'); p.r(10, 6, 2, 4, '#1fa5a0'); p.r(5, 10, 8, 1, '#8b5542'); });
+  const miniS = (on = true) => mk(10, 11, p => { const [a, b] = on ? ['#f1dcae', '#d9b77a'] : ['#54384f', '#6a5560']; p.r(2, 2, 6, 7, a); p.r(1, 1, 8, 2, b); p.r(1, 8, 8, 2, b); if (on) { p.r(3, 4, 1, 2, '#d9622b'); p.r(5, 4, 2, 2, '#1fa5a0'); } });
   const queen = (f = 0, look = 'ok') => mk(52, 44, p => { // kraljica žižaka
     [[14, 0], [22, 1], [31, 0], [40, 1]].forEach(([x, k]) => { p.r(x, 35, 4, 5 - (k ^ f) * 2, '#3d1833'); p.r(x - 2, 39 - (k ^ f) * 2, 5, 3, '#3d1833'); });
     p.e(31, 24, 18, 14, '#6d2450'); p.e(28, 19, 11, 7, '#a8446f'); p.e(25, 16, 5, 3, '#e08aa8'); p.r(32, 10, 2, 27, '#3d1833'); [[24, 28], [38, 17], [41, 27], [29, 33]].forEach(([x, y]) => { p.e(x, y, 2.6, 2.4, '#ffb52e'); p.r(x - 1, y - 1, 1, 1, '#fff0b0'); });
@@ -152,5 +160,5 @@ const ART = (() => {
       p.e(x + 36, base - 14, 10, 15, INK, (a, b) => b < base); p.e(x + 36, base - 13, 8, 13, '#ffcf6a', (a, b) => b < base); p.r(x + 36, base - 25, 1, 25, INK);
       [[20, -44], [44, -44]].forEach(([a, b]) => { p.e(x + a + 4, base + b + 4, 6, 6, INK); p.e(x + a + 4, base + b + 4, 4.6, 4.6, '#ffe08a'); p.r(x + a + 4, base + b, 1, 9, INK); }); }
   };
-  return { INK, T, HP, cv, tools, mk, text, ctext, tw, small, big, duck, weevil, snail, shell, moth, hedgehog, queen, gold, mini, medal, medalS, amber, drop, ember, clover, spark, ground, ice, icicle, snowball, owl, gate, basket, logs, D };
+  return { INK, T, HP, cv, tools, mk, text, ctext, tw, small, big, duck, weevil, snail, shell, moth, hedgehog, hopper, scroll, miniS, queen, gold, mini, medal, medalS, amber, drop, ember, clover, spark, ground, ice, icicle, snowball, owl, gate, basket, logs, D };
 })();

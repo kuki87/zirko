@@ -1,6 +1,6 @@
 {
   "name": "zirko",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
   "description": "Retro 2D platformska igra u jednom HTML fajlu: Canvas, Web Audio, bez biblioteka.",
   "type": "module",

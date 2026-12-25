@@ -38,7 +38,7 @@ const WORLD = (() => {
     a.en.forEach(e => { e.vx *= dif.foe; });
     const ck = a.ck[(+fromCheck || 0) - 1]; if (ck) { a.ck.forEach(k => { if (k.x <= ck.x) k.on = true; }); a.start = [ck.x, ck.y - 1]; a.cam = Math.max(0, ck.x * T - vw * .4); a.en = a.en.filter(e => e.x > a.cam + 200 || e.x < a.cam); }
     const p = { x: a.start[0] * T + 3, y: (a.start[1] + 1) * T - 14, w: 10, h: 14, vx: 0, vy: 0, gr: true, coy: 0, buf: 0, face: 1, inv: 0, st: 'play', t: 0, jh: false, ride: null, combo: 0, shot: 0, anim: 0, flash: 0, duck: false, sq: 0, dust: 0 };
-    return { i: typeof i === 'object' ? -1 : i, s, main: d.main, room: d.room, a: d.main, p, dif, vw, time: dif.time, ev: [], over: null, bonus: 0, lvCoins: 0, gold: 0, had: 0, hit: false, clock: 0, push: 0, gust: 0, t: 0 };
+    return { i: typeof i === 'object' ? -1 : i, s, main: d.main, room: d.room, a: d.main, p, dif, vw, time: dif.time, ev: [], over: null, bonus: 0, lvCoins: 0, gold: 0, had: 0, art: false, hit: false, clock: 0, push: 0, gust: 0, t: 0 };
   }
 
   const say = (W, n) => W.ev.push(n);
@@ -72,7 +72,7 @@ const WORLD = (() => {
     p.vy = -(W.hold ? CFG.jump * .95 : 175); p.jh = W.hold; p.gr = false; if (e.y - p.h < p.y && !hits(W.a, p.x, e.y - p.h, p.w, p.h)) p.y = e.y - p.h;
     score(W, pts, e.x, e.y - 6); say(W, 'stomp'); puff(W, e.x + e.w / 2, e.y + 3);
     if (e.k === 's') { if (e.st === 'walk' || e.st === 'slide') { e.st = 'shell'; e.vx = 0; e.t = 0; e.safe = .12; } else kick(W, e); }
-    else { e.st = 'dead'; e.flat = e.k === 'w'; e.flip = e.k === 'm'; e.vx = 0; e.vy = 0; e.t = 0; } }
+    else { e.st = 'dead'; e.flat = e.k === 'w'; e.flip = e.k === 'm' || e.k === 'g'; e.vx = 0; e.vy = 0; e.t = 0; } }
   function kick(W, e) { const p = W.p; e.st = 'slide'; e.vx = (p.x + p.w / 2 < e.x + e.w / 2 ? 1 : -1) * CFG.shellSpeed; e.safe = .22; e.n = 0; say(W, 'kick'); }
 
   function stepPlayer(W, inp, dt) {
@@ -130,9 +130,16 @@ const WORLD = (() => {
     if (inp.fp && s.power === 2 && a.sp.length < CFG.maxSparks) { a.sp.push({ x: p.x + (p.face > 0 ? 8 : -6), y: p.y + 8, w: 8, h: 8, vx: p.face * CFG.sparkSpeed, vy: 40, t: 0 }); p.shot = .18; say(W, 'shoot'); }
     for (const k of a.ck) if (!k.on && p.x > k.x * T) { k.on = true; say(W, 'check'); }
     for (const k of a.gold) if (!k.got && ov(p, k)) { k.got = true; W.gold |= 1 << k.n; score(W, 2000, k.x, k.y - 6); if (W.i >= 0) { const n = LEVELS[W.i].braca[k.n] + '!'; txt(W, k.x + 8 - n.length * 3, k.y - 18, n, 1.5); } puff(W, k.x + 7, k.y + 8); say(W, 'gold'); }
+    if (a.art && !a.art.got && ov(p, a.art)) { a.art.got = W.art = true; score(W, 2000, a.art.x, a.art.y - 6); txt(W, a.art.x - 12, a.art.y - 18, 'CRTEŽ!', 1.5); puff(W, a.art.x + 7, a.art.y + 8); say(W, 'crtez'); }
     if (a.flag && p.x + p.w >= a.flag.x) { const h = a.flag.base - p.y - p.h; W.bonus = h > 100 ? 4000 : h > 64 ? 2000 : h > 30 ? 1000 : 500; p.st = 'slide'; p.t = 0; p.vx = p.vy = 0; p.face = 1; a.en.forEach(e => { if (e.on && e.st !== 'dead') { e.st = 'dead'; e.t = 9; puff(W, e.x + 7, e.y + 7); } }); txt(W, a.flag.x - 30, p.y - 6, W.bonus); say(W, 'flag'); }
   }
 
+  // skakavac: čeka, spusti se, pa skoči prema junaku. U rupu ne skače: tada skoči uvis ili na drugu stranu
+  function hop(W, e, dt) { const a = W.a, p = W.p, far = 58, lands = d => { const c = Math.floor((e.x + 7 + d * far) / T), r = Math.floor((e.y + e.h + 2) / T); for (let k = -2; k <= 2; k++) if ((solid(a, c, r + k) || tile(a, c, r + k) === '-') && !solid(a, c, r + k - 1)) return true; return false; };
+    if (e.gr) { e.vx = 0; e.wt += dt; if (e.wt > 1.05 / W.dif.foe) { const d = p.x + 5 < e.x + 7 ? -1 : 1; e.dir = d; const go = lands(d) ? d : lands(-d) ? -d : 0; if (go) e.dir = go; e.vx = go * 66; e.vy = -282; e.gr = false; if (e.x > a.cam - 16 && e.x < a.cam + W.vw) say(W, 'hop'); } }
+    if (moveX(a, e, e.vx * dt)) { e.vx = -e.vx; e.dir = -e.dir; }
+    e.vy = Math.min(CFG.maxFall, e.vy + 640 * dt); const m = moveY(a, e, e.vy * dt); if (m === 1) { if (!e.gr) e.wt = 0; e.gr = true; e.vy = 0; } else { e.gr = false; if (m === -1) e.vy = 20; }
+    if (tile(a, Math.floor((e.x + 7) / T), Math.floor((e.y + e.h - 4) / T)) === '^') { e.st = 'dead'; e.t = 9; puff(W, e.x + 7, e.y + 6); } }
   function stepFoes(W, dt) {
     const a = W.a, p = W.p;
     for (const e of a.en) {
@@ -144,6 +151,7 @@ const WORLD = (() => {
         if (e.st === 'hang') { if (p.st === 'play' && p.y > e.y && Math.abs(p.x + p.w / 2 - e.x - 4) < 30) { e.st = 'shake'; e.t = 0; say(W, 'crack'); } }
         else if (e.st === 'shake') { if (e.t > .42 / W.dif.foe) e.st = 'fall'; }
         else { e.vy = Math.min(CFG.maxFall, e.vy + 760 * dt); if (moveY(a, e, e.vy * dt) === 1) { e.st = 'dead'; e.t = 9; puff(W, e.x + 1, e.y + 12); puff(W, e.x + 7, e.y + 9); say(W, 'shatter'); } } }
+      else if (e.k === 'g') hop(W, e, dt);
       else if (e.k === 'm') { e.x += e.vx * dt; e.y = e.by + Math.sin(e.t * 2.6) * 20; }
       else {
         if (e.st === 'shell' && e.t > 6) { e.st = 'walk'; e.vx = (p.x < e.x ? -24 : 24) * W.dif.foe; }
@@ -154,10 +162,10 @@ const WORLD = (() => {
       }
       if (e.st === 'slide') for (const f of a.en) if (f !== e && f.on && f.st !== 'dead' && f.k !== 'b' && ov(e, f)) { knock(W, f, Math.sign(e.vx)); if (f.st === 'dead') { score(W, [200, 400, 800, 1000][Math.min(e.n = (e.n || 0) + 1, 4) - 1], f.x, f.y); say(W, 'kick'); } }
     }
-    const walkers = a.en.filter(e => e.on && e.st === 'walk' && e.k !== 'm' && e.k !== 'b' && e.k !== 'c');
+    const walkers = a.en.filter(e => e.on && e.st === 'walk' && !'mbcg'.includes(e.k));
     for (let i = 0; i < walkers.length; i++) for (let j = i + 1; j < walkers.length; j++) { const e = walkers[i], f = walkers[j]; if (ov(e, f)) { const l = e.x < f.x ? e : f, r = l === e ? f : e; l.vx = -Math.abs(l.vx); r.vx = Math.abs(r.vx); } }
     if (p.st === 'play') for (const e of a.en) { if (!e.on || e.st === 'dead' || !ov(p, e)) continue;
-      const above = p.vy > 0 && p.y + p.h - e.y < 10;
+      const above = p.vy > 0 && p.y + p.h - e.y < (e.k === 'g' ? 13 : 10);
       if (e.k === 'b') { if (ov({ x: p.x + 2, y: p.y + 2, w: p.w - 4, h: p.h - 4 }, e)) hurt(W); }
       else if (e.k === 'c') { if (ov({ x: p.x + 1, y: p.y + 2, w: p.w - 2, h: p.h - 3 }, e)) hurt(W); }
       else if (e.k === 'j') { if (above) { p.vy = -190; p.jh = false; } hurt(W); }
