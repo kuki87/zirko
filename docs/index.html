@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Žirko: put do Velikog hrasta</title>
+<meta name="claude:search" content="Žirko je originalna 2D platformska igra u pixel art stilu. Mali žir trči, skače, gazi žiške i skuplja ćilibar kroz pet nivoa: livada, podzemlje, krošnje, zimska šuma i tvrđava. Igra se tastaturom, gamepadom ili dodirom na telefonu, a na računaru ima i editor nivoa. Retro platformer, side-scroller, arcade game.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikone/ikona-192.png">
+<link rel="apple-touch-icon" href="ikone/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Žirko">
+<meta name="description" content="Mali žir trči, skače i skuplja ćilibar kroz pet svjetova. Igra se u browseru, na računaru i telefonu.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Žirko: put do Velikog hrasta">
+<meta property="og:description" content="Mali žir trči, skače i skuplja ćilibar kroz pet svjetova. Igra se u browseru, na računaru i telefonu.">
+<meta property="og:url" content="https://kuki87.github.io/zirko/">
+<meta property="og:image" content="https://kuki87.github.io/zirko/slika.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://kuki87.github.io/zirko/">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #1a1020; color: #e3a98a; font: 14px/1.4 system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; height: 100dvh; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #okvir { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  #igra { display: block; image-rendering: pixelated; background: #2a1a2e; touch-action: none; }
+  #pomoc { padding: 6px 12px 8px; text-align: center; }
+  #pomoc b { color: #ffb52e; font-weight: 600; }
+  #tipke, #pauza, #okreni { display: none; }
+  .dodir #pomoc { display: none; }
+  .dodir #tipke { display: flex; visibility: hidden; justify-content: space-between; }
+  .dodir.igram #tipke, .dodir.igram #pauza { visibility: visible; }
+  .zona { display: flex; align-items: flex-end; gap: 8px; padding: 34px 14px calc(26px + env(safe-area-inset-bottom)); touch-action: none; }
+  .zona span { display: grid; place-items: center; width: 60px; height: 68px; border-radius: 14px; background: #2b8f92; color: #fff4dc; font: 700 22px/1 system-ui, sans-serif; box-shadow: 0 5px 0 #1b6670; pointer-events: none; }
+  .zona .dolje { width: 44px; height: 56px; background: #54384f; box-shadow: 0 5px 0 #3b2439; font-size: 16px; }
+  .zona .skok { width: 84px; height: 84px; border-radius: 50%; background: #d9622b; box-shadow: 0 5px 0 #a03c2c; font-size: 16px; }
+  .zona .on { transform: translateY(4px); box-shadow: 0 1px 0 #1b1020; filter: brightness(1.2); }
+  .dodir #pauza { display: block; visibility: hidden; position: fixed; right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); width: 48px; height: 48px; border: 0; border-radius: 12px; background: #54384f; color: #fff4dc; font: 700 16px/1 system-ui, sans-serif; }
+  @media (orientation: portrait) {
+    .dodir #okreni { display: block; position: fixed; inset: auto 24px calc(56px + env(safe-area-inset-bottom)); text-align: center; font-size: 16px; }
+    .dodir.igram #okreni { display: none; }
+  }
+  @media (orientation: landscape) {
+    .dodir #tipke { position: fixed; inset: auto env(safe-area-inset-right) 0 env(safe-area-inset-left); pointer-events: none; }
+    .dodir.igram .zona { pointer-events: auto; } .zona { padding: 60px 14px calc(12px + env(safe-area-inset-bottom)); }
+    .dodir .zona span { opacity: .62; } .dodir #pauza { top: 58px; opacity: .7; }
+  }
+  @media (max-height: 520px) { #pomoc { display: none; } }
+  /* ---------- editor nivoa, samo na računaru ---------- */
+  #uredi { display: none; }
+  .uredi #okvir, .uredi #pomoc { display: none; }
+  .uredi #uredi { display: grid; grid-template: auto minmax(0, 1fr) auto / 214px minmax(0, 1fr); height: 100%; color: #f1dfd2; touch-action: auto; }
+  #uredi button, #uredi input, #uredi select, #prozor button, #prozor textarea { font: 600 14px/1 system-ui, sans-serif; color: #fff4dc; background: #4a3558; border: 0; border-radius: 6px; padding: 0 12px; min-height: 36px; }
+  #uredi button, #prozor button { cursor: pointer; } #uredi button:hover, #prozor button:hover { background: #5f4670; } #uredi button:disabled { opacity: .4; cursor: default; }
+  #uredi :focus-visible, #prozor :focus-visible { outline: 2px solid #ffb52e; outline-offset: 1px; }
+  #uredi button[aria-pressed=true] { background: #ffb52e; color: #2a1a2e; }
+  #uredi #igraj { background: #d9622b; } #uredi #igraj:hover { background: #ee7640; }
+  #vrh { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; background: #2a1a2e; }
+  #vrh label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #e3a98a; } #vrh .razmak { flex: 1; }
+  #ime { width: 190px; } #duzina { width: 74px; }
+  #paleta { overflow-y: auto; padding: 0 12px 10px; background: #35213c; } #alati { position: sticky; top: 0; z-index: 1; margin: 0 -12px; padding: 10px 12px 0; background: #35213c; } #paleta h3 { margin: 10px 0 5px; font-size: 13px; font-weight: 600; color: #e3a98a; }
+  .grupa { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  #uredi .grupa button { position: relative; padding: 0; min-height: 0; aspect-ratio: 1; display: grid; place-items: center; background: #6f9a94; } #uredi .grupa button:hover { background: #8ab5ae; } #uredi .grupa button[aria-pressed=true] { background: #fff4dc; box-shadow: 0 0 0 3px #ffb52e; }
+  .grupa canvas { width: 32px; height: 32px; image-rendering: pixelated; } .grupa i { position: absolute; right: 2px; bottom: 1px; font: 700 12px/1 system-ui, sans-serif; color: #2a1a2e; }
+  .alati { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .alati button { padding: 0 4px !important; } #izabrano { min-height: 32px; padding: 8px 0 4px; font-size: 14px; line-height: 1.3; color: #fff4dc; }
+  #scena { position: relative; overflow: hidden; display: grid; place-content: center start; background: #1a1020; } #platno { display: block; image-rendering: pixelated; cursor: crosshair; touch-action: none; }
+  #dno { grid-column: 1 / -1; padding: 8px 12px 10px; background: #2a1a2e; } #karta { position: relative; height: 45px; cursor: pointer; touch-action: none; } #mapa { width: 100%; height: 100%; display: block; image-rendering: pixelated; border-radius: 3px; } #pogled { position: absolute; top: 0; bottom: 0; border: 2px solid #ffb52e; border-radius: 3px; pointer-events: none; }
+  #stanje { display: flex; gap: 16px; justify-content: space-between; margin-top: 8px; font-size: 14px; min-height: 20px; } #mjesto { white-space: nowrap; color: #e3a98a; } .lose { color: #ff9a7a !important; } .dobro { color: #7fdacf !important; }
+  #napredak { height: 3px; margin-top: 6px; } #traka { height: 100%; width: 0; background: #63c7bd; }
+  #prozor { margin: auto; width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 22px 22px; border: 0; border-radius: 10px; background: #35213c; color: #f1dfd2; user-select: text; -webkit-user-select: text; } #prozor::backdrop { background: rgba(20, 10, 26, .7); }
+  #prozor header { display: flex; justify-content: space-between; align-items: center; } #prozor h2 { font-size: 24px; color: #fff4dc; } #prozor h3 { margin: 18px 0 8px; font-size: 15px; color: #ffb52e; } #prozor textarea { width: 100%; padding: 10px; font: 13px/1.4 ui-monospace, monospace; background: #241a2c; resize: vertical; word-break: break-all; }
+  #prozor .tiho { background: #4a3558; } #prozor button { background: #2b8f92; } #prozor button:hover { background: #38a9ab; } #prozor .tiho:hover { background: #5f4670; } .red { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; } .mali { font-size: 14px; }
+  .nivo { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid #54384f; } .nivo strong { display: block; color: #fff4dc; } .nivo span { font-size: 14px; } .ovaj strong { color: #ffb52e; }
+  #prozor dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin: 14px 0; } #prozor dt { font-weight: 600; color: #ffb52e; } #prozor dd { margin: 0; }
+</style>
+</head>
+<body>
+<div id="okvir"><canvas id="igra" width="256" height="240" role="img" aria-label="Igra Žirko"></canvas></div>
+<p id="pomoc"><b>Strelice / WASD</b> kretanje &nbsp; <b>Space / Z / ↑</b> skok &nbsp; <b>Shift / X</b> trčanje i iskra &nbsp; <b>↓ / S</b> čučanj i deblo &nbsp; <b>P</b> pauza &nbsp; <b>M</b> zvuk</p>
+<p id="okreni">Okreni telefon vodoravno za širi pogled.</p>
+<button id="pauza" aria-label="Pauza">II</button>
+<div id="tipke"><div class="zona" id="lijevo"><span data-k="l">◀</span><span class="dolje" data-k="d">▼</span><span data-k="r">▶</span></div><div class="zona" id="desno"><span data-k="run">B</span><span class="skok" data-k="j">SKOK</span></div></div>
+<section id="uredi" aria-label="Editor nivoa">
+  <div id="vrh"><button type="button" id="izadji">Glavni meni</button><button type="button" id="nivoi">Moji nivoi</button><label>Ime <input id="ime" maxlength="20" autocomplete="off" spellcheck="false"></label><label>Tema <select id="tema"></select></label><label>Dužina <input id="duzina" type="number" min="48" max="300" step="4"></label><span class="razmak"></span><button type="button" id="provjeri">Provjeri prolaz</button><button type="button" id="dijeli">Podijeli</button><button type="button" id="pomoc2">Prečice</button><button type="button" id="odavde">Igraj odavde</button><button type="button" id="igraj">Igraj</button></div>
+  <div id="paleta"><div id="alati"><div class="alati"><button type="button" id="ponisti">Poništi</button><button type="button" id="ponovi">Ponovi</button><button type="button" id="gumica">Gumica</button><button type="button" id="mreza">Mreža</button><button type="button" id="domet" style="grid-column: 1 / -1">Domet skoka</button></div><p id="izabrano"></p></div><div id="elementi"></div></div>
+  <div id="scena"><canvas id="platno" width="512" height="240" aria-label="Platno za crtanje nivoa"></canvas></div>
+  <div id="dno"><div id="karta"><canvas id="mapa"></canvas><div id="pogled"></div></div><div id="napredak"><div id="traka"></div></div><div id="stanje"><span id="poruka" role="status"></span><span id="mjesto"></span></div></div>
+</section>
+<dialog id="prozor"></dialog>
+<script>
+'use strict';
+/* =====================================================================
+   0. INSTALACIJA I RAD BEZ INTERNETA
+   Radi samo na https adresi. Iz fajla na disku igra radi isto, bez ovoga.
+   ===================================================================== */
+const PWA = (() => {
+  const web = document.querySelector('link[rel=manifest]') && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol);
+  let ask = null; const P = { get ready() { return !!ask; }, install() { if (!ask) return; const q = ask; ask = null; try { q.prompt(); } catch (e) { /* korisnik je odustao */ } refresh(); } };
+  const refresh = () => { if (typeof GAME !== 'undefined' && GAME.G.state === 'title') GAME.title(); };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; refresh(); });
+  addEventListener('appinstalled', () => { ask = null; refresh(); });
+  if (web) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => { /* igra radi i bez toga */ }));
+  return P;
+})();
+
+/* =====================================================================
+   1. PODEŠAVANJA: ovdje se mijenja osjećaj igre
+   Brzine su u px/s, ubrzanja u px/s², vremena u sekundama.
+   ===================================================================== */
+const CFG = {
+  W: 256, H: 240, TILE: 16, STEP: 1 / 60,
+  walk: 90, run: 150, accel: 420, decel: 600, airDecel: 260,
+  jump: 264, gHold: 500, gRelease: 1500, gFall: 900, maxFall: 300,
+  coyote: 0.10, buffer: 0.13,
+  shellSpeed: 175, sparkSpeed: 215, maxSparks: 2,
+  duckSpeed: 45, slideDecel: 130,
+  coinsPerLife: 100, timeRate: 2, autoRunAfter: 0.35,
+  iceAccel: 0.42, iceDecel: 0.16, wind: 46, // led: koliko nogu drži; vjetar u px/s
+  medalCoins: 0.8, // koliki dio ćilibara na najboljem putu treba za medalju
+  // težina: životi, vrijeme, bodovi po sekundi viška, brzina protivnika, zaštita
+  levels: [
+    { name: 'LAKO', lives: 5, time: 400, bonus: 30, foe: 0.8, invuln: 3, power: 1 },
+    { name: 'NORMALNO', lives: 3, time: 300, bonus: 50, foe: 1, invuln: 2, power: 0 },
+    { name: 'TEŠKO', lives: 2, time: 240, bonus: 80, foe: 1.3, invuln: 1.4, power: 0 }
+  ]
+};
+
+/* =====================================================================
+   2. GRAFIKA: svi spriteovi, pločice i font crtaju se kodom
+   ===================================================================== */
+const ART = (() => {
+  const INK = '#2a1a2e';
+  const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const tools = g => ({
+    r(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); },
+    e(cx, cy, rx, ry, c, f) { g.fillStyle = c;
+      for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+        const a = (x + .5 - cx) / rx, b = (y + .5 - cy) / ry; if (a * a + b * b <= 1 && (!f || f(x, y))) g.fillRect(x, y, 1, 1); } }
+  });
+  function mk(w, h, fn, outline = INK) {
+    const c = cv(w, h), g = c.getContext('2d'); fn(tools(g));
+    if (outline) { const d = g.getImageData(0, 0, w, h).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 0;
+      g.fillStyle = outline;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) g.fillRect(x, y, 1, 1); }
+    return c;
+  }
+  // ---------- font 5x7 sa našim slovima
+  const F = {}; `A0E11111F111111 B1E11111E11111E C0E11101010110E D1E11111111111E E1F10101E10101F F1F10101E101010 G0E11101711110E H1111111F111111 I0E04040404040E J0702020202120C K11121418141211 L1010101010101F M111B1515111111 N11191513111111 O0E11111111110E P1E11111E101010 Q0E11111115120D R1E11111E141211 S0F10100E01011E T1F040404040404 U1111111111110E V11111111110A04 W11111115151B11 X11110A040A1111 Y11110A04040404 Z1F01020408101F 00E11131519110E 1040C040404040E 20E11010608101F 31E01010E01011E 402060A121F0202 51F101E0101110E 60608101E11110E 71F010204080808 80E11110E11110E 90E11110F01020C -0000001F000000 .0000000000000C :000C0C000C0C00 !04040404040004 /01010204081010 ×0000110A040A11 +0004041F040400 ,00000000000408 >1008040204081 Đ0E09091D09090E`
+    .split(' ').forEach(t => { const h = t.slice(1).padEnd(14, '0'); F[t[0]] = h.match(/../g).map(x => parseInt(x, 16)); });
+  F['>'] = [16, 8, 4, 2, 4, 8, 16]; F['<'] = [1, 2, 4, 8, 4, 2, 1];
+  const DIA = { Č: ['C', 10, 4], Š: ['S', 10, 4], Ž: ['Z', 10, 4], Ć: ['C', 2, 4] };
+  function text(g, s, x, y, c = '#fff4dc', k = 1, sh) {
+    if (sh) text(g, s, x + k, y + k, sh, k);
+    g.fillStyle = c;
+    for (const ch of s) { const d = DIA[ch], b = F[d ? d[0] : ch];
+      const row = (v, ry) => { for (let i = 0; i < 5; i++) if (v >> (4 - i) & 1) g.fillRect(x + i * k, y + ry * k, k, k); };
+      if (b) b.forEach(row); if (d) { row(d[1], -3); row(d[2], -2); } x += 6 * k; }
+  }
+  const tw = (s, k = 1) => (s.length * 6 - 1) * k;
+  const ctext = (g, s, cx, y, c, k, sh) => text(g, s, Math.round(cx - tw(s, k || 1) / 2), y, c, k, sh);
+
+  // ---------- junak: žir sa maramom
+  const HP = { g: { cap: '#c9762a', capL: '#ffe08a', b: '#ffc93a', bL: '#fff6c8', bD: '#e08a1e', sc: '#8a2f6a', leaf: '#ffe08a', leafD: '#d9962a' },  n: { cap: '#8a5230', capL: '#b87842', b: '#e8b466', bL: '#ffdc98', bD: '#c08a44', sc: '#1fa5a0', leaf: '#6fae3e', leafD: '#3f7d34' },
+    f: { cap: '#c43a2a', capL: '#ff7a3a', b: '#ffd98a', bL: '#fff3c4', bD: '#e39a4a', sc: '#5b2a86', leaf: '#ffb52e', leafD: '#f0702a' } };
+  function legs(p, y, pose) { const c = '#5a3040';
+    if (pose === 'run') { p.r(3, y, 3, 1, c); p.r(2, y - 1, 2, 1, c); p.r(10, y - 1, 3, 2, c); }
+    else if (pose === 'jump') { p.r(3, y - 1, 3, 2, c); p.r(11, y - 2, 3, 2, c); }
+    else { p.r(4, y, 3, 1, c); p.r(9, y, 4, 1, c); p.r(4, y - 1, 2, 1, c); p.r(10, y - 1, 2, 1, c); } }
+  const small = (pose = 'idle', P = HP.n) => mk(18, 18, p => {
+    legs(p, 16, pose);
+    p.e(8.5, 10, 5, 5.6, P.b); p.e(7.5, 9, 3, 4, P.bL, (x, y) => y > 6 && x < 7); p.r(11, 13, 2, 1, P.bD); p.r(7, 15, 4, 1, P.bD);
+    p.e(8.5, 6.5, 6.4, 4.6, P.cap, (x, y) => y < 7); for (let y = 3; y < 7; y++) for (let x = 3; x < 13; x++) if ((x + y * 2) % 4 === 0) p.r(x, y, 1, 1, P.capL);
+    p.r(8, 1, 2, 2, P.cap);
+    p.r(8, 8, 2, 3, '#fff'); p.r(11, 8, 2, 3, '#fff'); p.r(9, 9, 1, 2, INK); p.r(12, 9, 1, 2, INK);
+    p.r(4, 12, 9, 1, P.sc); if (pose === 'idle') p.r(3, 13, 2, 2, P.sc); else { p.r(1, 11, 4, 1, P.sc); p.r(1, 12, 2, 1, P.sc); }
+  });
+  const big = (pose = 'idle', P = HP.n) => mk(18, 32, p => {
+    legs(p, 30, pose); p.r(5, 26, 2, 3, '#5a3040'); p.r(10, 26, 2, 3, '#5a3040');
+    p.e(8.5, 20, 5.6, 8, P.b); p.e(7, 19, 3, 6, P.bL, x => x < 7); p.r(6, 26, 6, 1, P.bD); p.r(12, 21, 1, 4, P.bD);
+    p.e(8.5, 13.5, 7, 6, P.cap, (x, y) => y < 14); for (let y = 9; y < 14; y++) for (let x = 2; x < 15; x++) if ((x + y * 2) % 4 === 0) p.r(x, y, 1, 1, P.capL);
+    p.r(8, 4, 1, 5, P.leafD); p.e(5, 4.5, 3.4, 2.2, P.leaf); p.e(12, 3.5, 3.6, 2.4, P.leaf); p.r(3, 4, 5, 1, P.leafD); p.r(9, 4, 5, 1, P.leafD);
+    p.r(8, 15, 2, 4, '#fff'); p.r(11, 15, 2, 4, '#fff'); p.r(9, 16, 1, 3, INK); p.r(12, 16, 1, 3, INK);
+    p.r(3, 20, 11, 2, P.sc); if (pose === 'idle') p.r(3, 22, 2, 4, P.sc); else { p.r(1, 19, 3, 2, P.sc); p.r(1, 21, 1, 1, P.sc); }
+    p.r(pose === 'idle' ? 13 : 14, pose === 'jump' ? 17 : 23, 2, 2, P.b);
+  });
+  const duck = (P = HP.n) => mk(18, 20, p => { // čučanj
+    p.r(2, 18, 5, 1, '#5a3040'); p.r(10, 18, 5, 1, '#5a3040'); p.e(8.5, 14, 6.6, 4.4, P.b); p.r(3, 13, 3, 3, P.bL); p.r(5, 17, 7, 1, P.bD);
+    p.e(8.5, 10.5, 7.4, 4.6, P.cap, (x, y) => y < 11); for (let y = 7; y < 11; y++) for (let x = 2; x < 15; x++) if ((x + y * 2) % 4 === 0) p.r(x, y, 1, 1, P.capL);
+    p.r(8, 4, 1, 3, P.leafD); p.e(4.5, 4, 3.6, 1.8, P.leaf); p.e(12.5, 3.6, 3.6, 1.8, P.leaf); p.r(8, 12, 2, 3, '#fff'); p.r(11, 12, 2, 3, '#fff'); p.r(9, 13, 1, 2, INK); p.r(12, 13, 1, 2, INK); p.r(3, 16, 11, 1, P.sc); p.r(1, 15, 2, 2, P.sc); });
+  // ---------- protivnici
+  const weevil = (f = 0) => mk(18, 18, p => { // žižak
+    p.e(10.5, 10, 5.6, 5.4, '#8c3a5e'); p.e(9, 8, 3, 2.4, '#c25f86'); p.r(11, 5, 1, 9, '#5e2344'); p.r(13, 8, 1, 2, '#e88aa8'); p.r(9, 11, 1, 2, '#e88aa8');
+    p.e(5, 11, 2.8, 2.8, '#5e2344'); p.r(1, 13, 3, 1, '#5e2344'); p.r(1, 14, 1, 2, '#5e2344');
+    p.r(4, 9, 2, 2, '#fff'); p.r(4, 10, 1, 1, INK); p.r(4, 7, 1, 2, '#5e2344'); p.r(3, 6, 1, 1, '#ffb52e');
+    [[6, 0], [10, 1], [14, 0]].forEach(([x, k]) => p.r(x - (k ^ f), 15, 2, 2, '#5a3040')); });
+  const spiral = (p, x, y) => { p.e(x, y, 5.6, 5.2, '#e07a3a'); p.e(x - .6, y - .6, 4.2, 3.8, '#ffb35a'); p.e(x, y, 3, 2.8, '#b34f28'); p.e(x + .3, y + .2, 1.6, 1.5, '#ffdc98'); };
+  const snail = (f = 0) => mk(20, 18, p => { p.r(3, 14, 14 + f, 2, '#9fc9b0'); p.r(2, 9, 4, 6, '#9fc9b0'); p.r(2, 5 + f, 1, 4, '#9fc9b0'); p.r(5, 5, 1, 4, '#9fc9b0'); p.r(1, 4 + f, 2, 2, '#fff'); p.r(5, 4, 2, 2, '#fff'); p.r(1, 5 + f, 1, 1, INK); p.r(5, 5, 1, 1, INK); p.r(2, 13, 3, 1, '#6d9c85'); spiral(p, 12, 9.5); });
+  const shell = () => mk(16, 14, p => { spiral(p, 8, 6.5); p.r(4, 11, 8, 1, '#7a3420'); });
+  const moth = (f = 0) => mk(20, 16, p => { const y = f ? 9 : 5; p.e(5, y, 4, 3.6, '#7f8fd6'); p.e(15, y, 4, 3.6, '#7f8fd6'); p.e(5, y, 1.8, 1.6, '#ffdc98'); p.e(15, y, 1.8, 1.6, '#ffdc98'); p.e(10, 8, 2.6, 5, '#d9d0ea'); p.r(8, 5, 2, 2, '#fff'); p.r(11, 5, 2, 2, '#fff'); p.r(8, 6, 1, 1, INK); p.r(11, 6, 1, 1, INK); p.r(8, 1, 1, 2, '#d9d0ea'); p.r(12, 1, 1, 2, '#d9d0ea'); });
+  const hedgehog = (f = 0) => mk(20, 17, p => { // jež: bodlje gore, ne gazi se
+    p.e(11.5, 10, 6.6, 5.6, '#6b5a4a'); for (let k = 0; k < 7; k++) { const x = 5 + k * 2, y = 5 - Math.round(Math.sin((k + .6) / 7 * Math.PI) * 3); p.r(x, y, 1, 5, '#f4e6c8'); p.r(x + 1, y + 2, 1, 4, '#3b2f33'); }
+    for (let k = 0; k < 6; k++) p.r(8 + k * 1.6 | 0, 9 + k % 2 * 2, 1, 2, '#d9c39a'); p.e(5, 11.5, 3.6, 3, '#e8c79a'); p.r(1, 11, 2, 2, INK); p.r(4, 10, 1, 2, INK); p.r(6, 9, 2, 2, '#c08a6a'); [[5, 0], [9, 1], [13, 0], [16, 1]].forEach(([x, k]) => p.r(x - (k ^ f), 15, 2, 1, '#5a3040')); });
+  const queen = (f = 0, look = 'ok') => mk(52, 44, p => { // kraljica žižaka
+    [[14, 0], [22, 1], [31, 0], [40, 1]].forEach(([x, k]) => { p.r(x, 35, 4, 5 - (k ^ f) * 2, '#3d1833'); p.r(x - 2, 39 - (k ^ f) * 2, 5, 3, '#3d1833'); });
+    p.e(31, 24, 18, 14, '#6d2450'); p.e(28, 19, 11, 7, '#a8446f'); p.e(25, 16, 5, 3, '#e08aa8'); p.r(32, 10, 2, 27, '#3d1833'); [[24, 28], [38, 17], [41, 27], [29, 33]].forEach(([x, y]) => { p.e(x, y, 2.6, 2.4, '#ffb52e'); p.r(x - 1, y - 1, 1, 1, '#fff0b0'); });
+    p.e(14, 25, 8, 8, '#4d1c3d'); p.r(3, 28, 7, 4, '#4d1c3d'); p.r(2, 30, 4, 6, '#4d1c3d'); p.r(1, 35, 5, 2, '#d9622b'); p.r(9, 31, 6, 2, '#7a3560');
+    if (look === 'stun') { p.r(9, 21, 1, 1, '#fff'); [[9, 21], [11, 23], [11, 21], [9, 23], [10, 22], [15, 21], [17, 23], [17, 21], [15, 23], [16, 22]].forEach(([x, y]) => p.r(x, y, 1, 1, '#fff4dc')); }
+    else { p.r(9, 21, 4, 4, '#fff'); p.r(15, 21, 4, 4, '#fff'); p.r(9, 23, 2, 2, INK); p.r(15, 23, 2, 2, INK); p.r(8, 19, 5, 2, '#3d1833'); p.r(15, 20, 5, 1, '#3d1833'); }
+    p.r(8, 14, 13, 4, '#ffb52e'); p.r(8, 10, 2, 4, '#ffb52e'); p.r(13, 8, 3, 6, '#ffb52e'); p.r(19, 10, 2, 4, '#ffb52e'); p.r(8, 17, 13, 1, '#b85a14'); p.r(13, 14, 3, 2, '#1fa5a0'); });
+  // ---------- predmeti
+  const gold = () => mk(16, 18, p => { p.e(8, 10, 4.6, 5.6, '#ffc93a'); p.e(6.6, 9.4, 2, 3.6, '#fff6c8'); p.r(10, 12, 2, 2, '#ef8a1e'); p.r(7, 15, 3, 1, '#ef8a1e'); p.e(8, 6.5, 6, 4, '#d9622b', (x, y) => y < 7); for (let x = 3; x < 13; x += 3) p.r(x, 5, 1, 1, '#ffb52e'); p.r(7, 1, 2, 2, '#d9622b'); });
+  // medalje: vrsta 0 štit (bez udarca), 1 ćilibar, 2 sat; metal 0 prazna, 1 bronza, 2 srebro, 3 zlato
+  const METAL = [['#54384f', '#6a5560', '#3b2439'], ['#c9743a', '#f5b27a', '#7a3a1e'], ['#aebccb', '#f4f8ff', '#5d6b80'], ['#ffc93a', '#fff6c8', '#a8621a']];
+  const sign = (p, k, x, y, c) => { if (k === 0) { p.r(x, y, 5, 3, c); p.r(x + 1, y + 3, 3, 1, c); p.r(x + 2, y + 4, 1, 1, c); } else if (k === 1) { p.r(x + 2, y, 1, 5, c); p.r(x + 1, y + 1, 3, 3, c); p.r(x, y + 2, 5, 1, c); } else { p.r(x + 2, y, 1, 3, c); p.r(x + 2, y + 2, 3, 1, c); } };
+  const medal = (k, m) => mk(20, 24, p => { const [a, l, d] = METAL[m]; if (m) { p.r(5, 1, 4, 7, '#1fa5a0'); p.r(11, 1, 4, 7, '#d9622b'); p.r(8, 5, 4, 3, '#a03c2c'); } p.e(10, 14, 8, 8, a); p.e(9, 12.5, 6, 5.6, l); p.e(10, 14, 6, 6, a);
+    if (k === 0) { p.r(6, 10, 8, 5, d); p.r(7, 15, 6, 2, d); p.r(9, 17, 2, 1, d); p.r(7, 11, 3, 3, l); } else if (k === 1) { for (let i = 0; i < 4; i++) { p.r(9 - i, 10 + i, 2 + i * 2, 1, d); p.r(9 - i, 17 - i, 2 + i * 2, 1, d); } p.r(8, 12, 2, 2, l); } else { p.e(10, 14, 4.4, 4.4, d); p.e(10, 14, 3.4, 3.4, l); p.r(10, 11, 1, 4, d); p.r(10, 14, 3, 1, d); } });
+  const medalS = (k, m) => mk(11, 11, p => { const [a, l, d] = METAL[m]; p.e(5.5, 5.5, 4.5, 4.5, a); if (m) p.r(3, 1, 3, 1, l); sign(p, k, 3, 3, m ? d : '#3b2439'); });
+  const mini = (on = true) => mk(10, 11, p => { const c = on ? '#d9622b' : '#6a5560', b = on ? '#ffc93a' : '#54384f'; p.r(4, 1, 2, 1, c); p.r(2, 2, 6, 1, c); p.r(1, 3, 8, 1, c); p.r(2, 4, 6, 3, b); p.r(3, 7, 4, 1, b); p.r(4, 8, 2, 1, b); if (on) p.r(3, 4, 1, 3, '#fff6c8'); });
+  const amber = () => mk(12, 14, p => { for (let y = 1; y < 13; y++) { const w = y < 4 ? y + 1 : y > 9 ? 14 - y : 5; p.r(6 - w, y, w * 2, 1, y < 7 ? '#ffb52e' : '#ef8a1e'); } p.r(3, 4, 2, 4, '#fff0b0'); p.r(7, 8, 2, 2, '#b85a14'); });
+  const drop = () => mk(16, 18, p => { p.r(7, 1, 2, 2, '#8fe3ea'); p.r(6, 3, 4, 2, '#5cc9da'); p.e(8, 10, 5.6, 5.8, '#3aa9cc'); p.e(7, 9, 3, 3.6, '#8fe3ea'); p.r(5, 7, 2, 3, '#fff'); p.r(7, 11, 1, 2, INK); p.r(10, 11, 1, 2, INK); });
+  const ember = () => mk(16, 18, p => { p.e(8, 11, 5.4, 5, '#d8402a'); p.r(6, 3, 3, 5, '#d8402a'); p.r(7, 1, 1, 3, '#d8402a'); p.r(11, 5, 2, 4, '#d8402a'); p.e(8, 12, 3.6, 3.6, '#ff9a2e'); p.r(7, 6, 2, 4, '#ff9a2e'); p.e(8, 13, 2, 2, '#fff3a8'); });
+  const clover = () => mk(16, 18, p => { [[5, 5], [11, 5], [5, 10], [11, 10]].forEach(([x, y]) => { p.e(x, y, 3, 2.8, '#4fae5a'); p.r(x - 1, y - 1, 1, 1, '#b8eea0'); }); p.r(8, 11, 1, 5, '#2f7a44'); });
+  const spark = () => mk(10, 10, p => { p.e(5, 5, 3.4, 3.4, '#ff7a2a'); p.e(5, 5, 1.8, 1.8, '#fff3a8'); }, '#a02a1e');
+  // ---------- pločice 16x16
+  const T = {
+    livada: { top: '#79ad45', topL: '#b4d566', a: '#8b5542', b: '#6b3d38', c: '#ab7253' },
+    krosnje: { top: '#d9622b', topL: '#ffab45', a: '#a03c2c', b: '#7a2a2c', c: '#c4502c' },
+    podzemlje: { top: '#5b8f9c', topL: '#97d2cd', a: '#403a6b', b: '#2c2750', c: '#5a5390' },
+    zima: { top: '#e3eef7', topL: '#ffffff', a: '#5d6a94', b: '#454f78', c: '#7f8dba' },
+    tvrdjava: { top: '#8d6a86', topL: '#c79ab0', a: '#54384f', b: '#3b2439', c: '#6e4c67' } };
+  const ground = (th, top) => mk(16, 16, p => { const c = T[th]; p.r(0, 0, 16, 16, c.a);
+    if (th === 'tvrdjava' || th === 'podzemlje') { p.r(0, 7, 16, 1, c.b); p.r(0, 15, 16, 1, c.b); p.r(10, 0, 1, 7, c.b); p.r(4, 8, 1, 7, c.b); p.r(0, 0, 10, 1, c.c); p.r(5, 8, 11, 1, c.c); }
+    else { [[2, 7], [10, 9], [6, 12], [13, 13], [1, 14]].forEach(([x, y]) => { p.r(x, y, 3, 2, c.b); p.r(x, y, 2, 1, c.c); }); }
+    if (top) { p.r(0, 0, 16, 4, c.top); p.r(0, 0, 16, 1, c.topL); for (let x = 0; x < 16; x += 4) { p.r(x, 4, 3, 1, c.top); p.r(x + 1, 5, 1, 1, c.top); p.r(x + 2, 1, 1, 1, c.topL); } } }, null);
+  const ice = () => mk(16, 16, p => { p.r(0, 0, 16, 16, '#3f7fae'); p.r(0, 0, 16, 15, '#8fd0ea'); p.r(0, 0, 16, 2, '#f2fdff'); p.r(0, 2, 1, 13, '#c4ecf8'); p.r(15, 2, 1, 14, '#5aa5cc'); for (let k = 0; k < 5; k++) { p.r(3 + k, 9 - k, 2, 1, '#e2f8ff'); p.r(8 + k, 12 - k, 2, 1, '#c4ecf8'); } }, null);
+  const icicle = () => mk(12, 18, p => { for (let k = 0; k < 15; k++) { const w = Math.max(1, Math.round(8 - k * .5)); p.r(6 - (w >> 1), 1 + k, w, 1, '#a9def2'); p.r(6 - (w >> 1), 1 + k, Math.max(1, w >> 2), 1, '#f2fdff'); } p.r(2, 1, 8, 2, '#f2fdff'); }, '#2f5f8f');
+  const snowball = () => mk(12, 12, p => { p.e(6, 6, 4.6, 4.6, '#c9dced'); p.e(5.4, 5.2, 3.4, 3.2, '#ffffff'); p.r(7, 8, 2, 1, '#94aecb'); });
+  // ledena sova: okrenuta licem; krila gore, dolje, sklopljena ili raširena po snijegu
+  const owl = (f = 0, look = 'fly') => mk(68, 46, p => { const wing = '#cbdced', w2 = '#8ea8c9', body = '#f3f8fd';
+    const L = look === 'dive' ? [[21, 14, 5, 12]] : look === 'stun' ? [[13, 37, 12, 4]] : f ? [[13, 29, 12, 7], [7, 34, 6, 5]] : [[13, 14, 12, 7], [7, 9, 6, 5]];
+    L.forEach(([x, y, a, b]) => { p.e(x, y, a, b, wing); p.e(68 - x, y, a, b, wing); p.e(x - 1, y + b * .45, a * .8, b * .4, w2); p.e(69 - x, y + b * .45, a * .8, b * .4, w2); });
+    p.e(34, 26, 14, 16, body); p.e(34, 34, 9, 7, '#dce8f4'); for (let y = 0; y < 3; y++) for (let x = 0; x < 4 - y % 2; x++) { p.r(26 + x * 5 + y % 2 * 2, 29 + y * 4, 2, 1, w2); p.r(27 + x * 5 + y % 2 * 2, 30 + y * 4, 1, 1, w2); }
+    for (let k = 0; k < 6; k++) { p.r(22 + k, 6 + k, 3, 2, body); p.r(43 - k, 6 + k, 3, 2, body); } p.e(27.5, 18, 7, 6.6, '#c4d6ea'); p.e(40.5, 18, 7, 6.6, '#c4d6ea');
+    [[31, 3, 5], [34, 1, 7], [37, 3, 5]].forEach(([x, y, h]) => { p.r(x - 1, y + 2, 3, h, '#5cc9da'); p.r(x, y, 1, 3, '#c8fff0'); });
+    if (look === 'stun') [[24, 15], [37, 15]].forEach(([x, y]) => { for (let k = 0; k < 6; k++) { p.r(x + k, y + k, 1, 1, INK); p.r(x + 5 - k, y + k, 1, 1, INK); } });
+    else { p.e(28, 18, 4.6, 4.6, '#ffb52e'); p.e(40, 18, 4.6, 4.6, '#ffb52e'); p.r(27, look === 'dive' ? 18 : 16, 3, 4, INK); p.r(39, look === 'dive' ? 18 : 16, 3, 4, INK); p.r(22, 13, 5, 2, w2); p.r(27, 14, 4, 2, w2); p.r(41, 13, 5, 2, w2); p.r(37, 14, 4, 2, w2); }
+    p.r(33, 20, 3, 3, '#d9622b'); p.r(34, 23, 1, 2, '#d9622b'); if (look !== 'fly' || f) { p.r(27, 42, 4, 2, '#d9622b'); p.r(37, 42, 4, 2, '#d9622b'); } });
+  const gate = () => mk(16, 16, p => { p.r(0, 0, 16, 16, '#241326'); [1, 7, 13].forEach(x => { p.r(x - 1, 0, 4, 16, INK); p.r(x, 0, 2, 16, '#c79ab0'); p.r(x + 1, 0, 1, 16, '#8d6a86'); }); p.r(0, 6, 16, 4, INK); p.r(0, 7, 16, 2, '#8d6a86'); }, null);
+  const basket = used => mk(16, 16, p => { // korpa iznenađenja
+    const a = used ? '#6a5560' : '#2b8f92', b = used ? '#574450' : '#1b6670', l = used ? '#806a75' : '#63c7bd'; p.r(0, 0, 16, 16, INK); p.r(1, 1, 14, 14, a);
+    for (let y = 1; y < 15; y += 3) for (let x = 1; x < 15; x++) if (((x >> 1) + (y / 3 | 0)) % 2) { p.r(x, y, 1, 2, b); }
+    p.r(1, 1, 14, 2, l); p.r(1, 13, 14, 2, b);
+    if (!used) { for (let i = 0; i < 5; i++) { p.r(8 - i - 1, 3 + i, i * 2 + 2, 1, '#ffb52e'); p.r(8 - i - 1, 12 - i, i * 2 + 2, 1, '#ef8a1e'); } p.r(6, 6, 2, 2, '#fff0b0'); } }, null);
+  const logs = cold => mk(16, 16, p => { const a = cold ? '#6a659c' : '#b0703e', r1 = cold ? '#a7a3d6' : '#f0c07c', r2 = cold ? '#7f7ab4' : '#cf9150'; p.r(0, 0, 16, 16, INK);
+    [[4, 4], [12, 4], [4, 12], [12, 12]].forEach(([x, y]) => { p.e(x, y, 4, 4, a); p.e(x, y, 3, 3, r1); p.e(x, y, 2, 2, r2); p.r(x - 1, y - 1, 1, 1, r1); }); }, null);
+  // ---------- crtanje na platno
+  const D = {
+    stump(g, x, y, h, c = ['#7b4a3c', '#9d6448', '#54303a', '#f0c07c', '#cf9150']) { const p = tools(g); // šuplje deblo
+      p.r(x + 1, y + 8, 30, h - 8, INK); p.r(x + 2, y + 8, 28, h - 8, c[0]); for (let i = 0; i < 28; i += 5) { p.r(x + 3 + i, y + 9, 2, h - 9, c[1]); p.r(x + 5 + i, y + 12 + i % 4 * 2, 1, Math.max(2, h - 18), c[2]); }
+      p.e(x + 16, y + 6, 16, 6, INK); p.e(x + 16, y + 6, 15, 5, c[3]); p.e(x + 16, y + 6, 12, 3.6, c[4]); p.e(x + 16, y + 6.4, 10, 2.8, INK);
+      p.e(x + 29, y + 17, 4, 2.4, '#6fae3e'); },
+    cloud(g, x, y, a, b) { const p = tools(g); p.e(x + 10, y + 8, 9, 5, b); p.e(x + 24, y + 7, 12, 7, b); p.e(x + 38, y + 9, 9, 4, b); p.e(x + 10, y + 7, 8, 4, a); p.e(x + 23, y + 5.5, 11, 5.5, a); p.e(x + 38, y + 8, 8, 3, a); },
+    hill(g, cx, base, w, h, c, l) { const p = tools(g); p.e(cx, base, w, h, c, (x, y) => y < base); p.e(cx - w * .25, base, w * .6, h * .88, l, (x, y) => y < base && (x + y) % 2 === 0); },
+    bush(g, x, y) { const p = tools(g); [[8, 8, 8, 7], [20, 6, 10, 9], [32, 9, 8, 6]].forEach(([a, b, c, d]) => p.e(x + a, y + b, c, d, '#3f7d44', (q, r) => r < y + 13)); [[7, 7, 5, 4], [19, 4, 7, 5], [31, 8, 5, 3]].forEach(([a, b, c, d]) => p.e(x + a, y + b, c, d, '#6fae3e', (q, r) => r < y + 13)); [[12, 7], [24, 8], [30, 6]].forEach(([a, b]) => p.r(x + a, y + b, 2, 2, '#d8402a')); },
+    tree(g, x, base, h, c1, c2) { const p = tools(g); p.r(x - 2, base - h, 5, h, '#6b4a55'); p.e(x, base - h, 14, 13, c1); p.e(x - 3, base - h - 3, 8, 7, c2); },
+    sky(g, cs, y0 = 0, y1 = 240) { const n = cs.length, H = (y1 - y0) / n; cs.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, y0 + i * H, 256, H + 1); if (i) for (let k = 0; k < 4; k++) for (let x = (k % 2) * 2; x < 256; x += k < 2 ? 4 : 2) if (k < 3) g.fillRect(x + (k === 2 ? 1 : 0), Math.round(y0 + i * H) - (4 - k) * 2 + 1, 1, 1); }); },
+    post(g, x, top, base, lamp) { const p = tools(g); // stub sa fenjerom
+      p.r(x - 1, top, 4, base - top, INK); p.r(x, top, 2, base - top, '#b87842'); for (let y = top + 6; y < base; y += 12) p.r(x - 1, y, 4, 2, '#ffdc98');
+      p.r(x - 2, top - 2, 22, 3, INK); p.r(x - 1, top - 1, 20, 1, '#b87842'); p.r(x + 16, top + 1, 1, lamp - top, '#d9b58a');
+      p.e(x + 16.5, lamp + 7, 14, 14, 'rgba(255,214,110,.28)'); p.r(x + 11, lamp, 12, 15, INK); p.r(x + 12, lamp + 3, 10, 9, '#ffb52e'); p.r(x + 14, lamp + 4, 6, 7, '#fff3a8'); p.r(x + 14, lamp + 1, 6, 1, '#c43a2a'); },
+    home(g, x, base) { const p = tools(g); // kuća u hrastu
+      p.r(x + 12, base - 60, 48, 60, INK); p.r(x + 13, base - 60, 46, 60, '#8b5542'); for (let i = 0; i < 46; i += 7) p.r(x + 15 + i, base - 54, 2, 54, i % 14 ? '#6b3d38' : '#ab7253');
+      p.r(x + 4, base - 6, 64, 6, '#6b3d38');
+      [[14, -52, -14, 3], [54, -56, 16, 3]].forEach(([q, b, dx, th]) => { for (let k = 0; k < 16; k++) p.r(x + q + Math.round(dx * k / 16), base + b - k, th + 2, 3, '#6b3d38'); });
+      const L = [[38, -84, 32, 18], [2, -78, 13, 11], [16, -66, 14, 10], [20, -92, 16, 12], [38, -72, 15, 10], [42, -104, 17, 11], [58, -66, 13, 9], [62, -90, 16, 12], [76, -76, 11, 10]];
+      L.forEach(([q, b, c, d]) => p.e(x + q, base + b, c + 1, d + 1, INK)); L.forEach(([q, b, c, d]) => p.e(x + q, base + b, c, d, '#b0522c'));
+      L.forEach(([q, b, c, d], n) => { p.e(x + q - 1, base + b - 2, c - 3, d - 3, n % 2 ? '#c9782e' : '#d08c34'); for (let k = 0; k < c * 6; k += 3) { const z = k * 2.4; p.r(x + q + Math.round(Math.cos(z) * c * .92), base + b + Math.round(Math.sin(z) * d * .92), 2, 2, k % 2 ? '#c9782e' : '#d08c34'); } for (let k = 0; k < 14; k++) { const u = (k * 7 + n * 5) % (c * 2 - 6) - c + 3, v = (k * 5 + n * 3) % (d * 2 - 6) - d + 3; p.r(x + q + u, base + b + v, 3, 1, k % 3 ? '#8f3f28' : '#e8b04a'); p.r(x + q + u + 1, base + b + v + 1, 1, 1, k % 3 ? '#8f3f28' : '#e8b04a'); } });
+      p.e(x + 36, base - 14, 10, 15, INK, (a, b) => b < base); p.e(x + 36, base - 13, 8, 13, '#ffcf6a', (a, b) => b < base); p.r(x + 36, base - 25, 1, 25, INK);
+      [[20, -44], [44, -44]].forEach(([a, b]) => { p.e(x + a + 4, base + b + 4, 6, 6, INK); p.e(x + a + 4, base + b + 4, 4.6, 4.6, '#ffe08a'); p.r(x + a + 4, base + b, 1, 9, INK); }); }
+  };
+  return { INK, T, HP, cv, tools, mk, text, ctext, tw, small, big, duck, weevil, snail, shell, moth, hedgehog, queen, gold, mini, medal, medalS, amber, drop, ember, clover, spark, ground, ice, icicle, snowball, owl, gate, basket, logs, D };
+})();
+
+/* =====================================================================
+   3. NIVOI
+   Znakovi u mreži: # tlo, B cjepanice, C cjepanice sa više ćilibara,
+   L cjepanice sa djetelinom, ? korpa, P korpa sa pojačanjem, U prazna,
+   T šuplje deblo, - grana (jednosmjerna), ^ vrela smola, o ćilibar.
+   ===================================================================== */
+const LEVELS = (() => {
+  function builder(th, w) {
+    const g = Array.from({ length: 15 }, () => Array(w).fill(' '));
+    const a = { th, w, g, en: [], pl: [], it: [], sp: [], fx: [], bump: [], multi: {}, st: [], pf: [], cam: 0, flag: null, ck: [], gold: [], shots: [], winds: [], boss: null, start: [2, 12], roof: 0 };
+    const set = (x, y, c) => { if (x >= 0 && x < w && y >= 0 && y < 15) g[y][x] = c; };
+    const b = {
+      a,
+      ground(x0, x1, y = 13) { for (let x = x0; x <= x1; x++) for (let r = y; r < 15; r++) set(x, r, '#'); return b; },
+      box(x0, x1, y0, y1 = y0) { for (let x = x0; x <= x1; x++) for (let r = y0; r <= y1; r++) set(x, r, '#'); return b; },
+      // led se kliže; bez donje granice je samo gornji red tla
+      ice(x0, x1, y0 = 13, y1 = y0) { for (let x = x0; x <= x1; x++) for (let r = y0; r <= y1; r++) set(x, r, 'i'); return b; },
+      // vjetrulja: 20 polja udesno povremeno puše ulijevo
+      wind(x, y) { a.winds.push({ x, y, x0: x * 16, x1: (x + 20) * 16 }); return b; },
+      roof(x1) { a.roof = x1; return b.box(0, x1, 0, 2); },
+      put(x, y, s) { [...s].forEach((c, i) => c !== '.' && set(x + i, y, c)); return b; },
+      stump(x, y, warp = null) { let r = y; while (r < 15 && !'#i'.includes(g[r][x])) { set(x, r, 'T'); set(x + 1, r, 'T'); r++; } a.st.push({ x, y, h: r - y, warp }); return b; },
+      plat(x0, x1, y) { for (let x = x0; x <= x1; x++) set(x, y, '-'); a.pf.push({ x0, x1, y }); return b; },
+      resin() { for (let x = 0; x < w; x++) if (g[14][x] === ' ') { set(x, 13, '^'); set(x, 14, '^'); } return b; },
+      // w žižak, s puž, m moljac, j jež, b mjehur smole, c ledenica (visi od vrha polja)
+      foe(k, ...ps) { ps.forEach(([x, y = 12]) => { if (k === 'c') { a.en.push({ k, x: x * 16 + 4, y: y * 16, w: 8, h: 15, vx: 0, vy: 0, st: 'hang', t: 0, by: y * 16, on: false }); return; } const W = k === 'm' ? 16 : 14, H = k === 'm' ? 12 : k === 'b' ? 10 : 14;
+        a.en.push({ k, x: x * 16 + 1, y: (y + 1) * 16 - H, w: W, h: H, vx: k === 'w' ? -30 : k === 's' ? -24 : k === 'm' ? -26 : k === 'j' ? -22 : 0, vy: 0, st: 'walk', t: (x % 5) * .5, by: (y + 1) * 16 - H, on: false }); }); return b; },
+      // pokretna daska: od, do (u poljima), period u sekundama
+      mover(x, y, dx, dy, T) { a.pl.push({ x: x * 16, y: y * 16, w: 40, h: 7, bx: x * 16, by: y * 16, ax: dx * 16, ay: dy * 16, T, t: 0, dx: 0, dy: 0 }); return b; },
+      check(x, y = 13) { a.ck.push({ x, y, on: false }); return b; },
+      // zlatni žir broj n (0, 1 ili 2)
+      gold(n, x, y) { a.gold.push({ n, x: x * 16 + 1, y: y * 16, w: 14, h: 16 }); return b; },
+      // arena: rešetke na stupcima l i r, protivnik čeka desno (queen ili owl)
+      boss(l, r, k = 'queen') { b.box(r, r, 0, 12); for (let y = 0; y < 13; y++) g[y][r] = 'G'; a.boss = { k, l, r, x: (r - 5) * 16, y: k === 'owl' ? 62 : 208 - 32, w: k === 'owl' ? 34 : 40, h: k === 'owl' ? 30 : 32, vx: 0, vy: 0, dir: -1, hp: 9, st: 'sleep', t: 0, n: 0, inv: 0, safe: 0, on: false }; return b; },
+      end(x) { a.flag = { x: x * 16 + 7, top: 40, base: 208, lamp: 168, home: x * 16 + 46 }; return b; }
+    };
+    return b;
+  }
+  const room = (th, gold = true) => { const r = builder(th, 16).box(0, 15, 0, 2).box(0, 0, 3, 12).box(15, 15, 3, 12).ground(0, 15)
+    .put(4, 8, 'ooooooo').put(4, 9, 'BBB?BBB').put(4, 12, 'ooooooo').put(4, 5, 'ooooooo').stump(13, 11, 'out'); return gold ? r.gold(2, 13, 7).a : r.a; };
+
+  const defs = [
+    { name: 'LIVADA', th: 'livada', song: 'livada', par: 45, thumb: [17, 0, 150], make() {
+      const b = builder('livada', 208);
+      b.ground(0, 26).ground(29, 48).ground(52, 70).ground(74, 96).ground(99, 122).ground(127, 150).ground(154, 207);
+      b.put(8, 9, '?').put(12, 10, 'B').put(13, 9, 'P').put(15, 9, 'BB').stump(22, 11).put(26, 9, 'oooo');
+      b.put(33, 9, 'B?BB').put(34, 5, '?').put(38, 6, 'ooo').ground(41, 48, 11).ground(44, 48, 9).put(44, 7, 'ooooo').put(49, 7, 'ooo');
+      b.stump(56, 10, 'in').put(59, 9, 'B?').stump(66, 11).put(63, 11, 'oo').put(71, 9, 'ooo');
+      b.put(78, 9, 'B?BLB').ground(88, 92, 11).ground(90, 92, 9).put(90, 6, 'ooo');
+      b.check(100).box(103, 103, 11, 12).put(104, 9, '?P?').put(107, 6, 'BBCBB').stump(116, 11, 'exit').box(124, 125, 11).put(124, 9, 'oo');
+      b.put(130, 9, 'BBBB?').ground(145, 150, 12).ground(147, 150, 11).ground(149, 150, 10).put(151, 7, 'ooo');
+      b.put(158, 9, '?B?').box(162, 165, 11).put(162, 12, 'oooo').stump(174, 11).put(178, 11, 'oo').put(180, 10, 'oo').end(188);
+      b.gold(0, 39, 5).gold(1, 109, 3).foe('j', [142]);
+      b.foe('w', [18], [31], [36], [60], [62], [76], [84], [108], [110], [112], [138], [140], [166], [169]);
+      b.foe('s', [39], [94], [132], [160]).foe('m', [82, 6], [120, 7], [164, 7]);
+      return { main: b.a, room: room('podzemlje') }; } },
+    { name: 'PODZEMLJE', th: 'podzemlje', song: 'podzemlje', par: 45, thumb: [25, 0, 150], make() {
+      const b = builder('podzemlje', 190);
+      b.roof(168).ground(0, 20).ground(23, 44).ground(48, 66).ground(70, 92).ground(96, 118).ground(122, 140).ground(144, 189);
+      b.put(6, 9, '?').put(10, 9, 'BBPB').put(20, 9, 'oooo').box(26, 30, 9).put(26, 8, 'ooooo').stump(34, 10, 'in').put(40, 9, 'B?B');
+      b.ground(50, 53, 11).ground(54, 58, 9).put(54, 7, 'ooooo').put(61, 9, '?').put(67, 9, 'ooo');
+      b.check(72).box(76, 77, 3, 8).put(80, 9, 'BBCBB').put(80, 5, 'ooooo').put(88, 9, '?');
+      b.stump(98, 11, 'exit').box(102, 104, 9).box(107, 109, 6).put(107, 5, 'ooo').put(112, 9, '?LB').put(119, 9, 'ooo');
+      b.ground(126, 128, 11).ground(131, 133, 10).box(129, 130, 3, 5).put(131, 8, 'ooo').put(141, 9, 'ooo');
+      b.put(148, 9, '?P?').stump(160, 10).box(163, 167, 11).put(163, 12, 'oo.oo').gold(0, 108, 3).gold(1, 165, 12).end(173);
+      b.foe('w', [15], [38], [80], [82], [84], [115], [152], [154]).foe('j', [64], [157]).foe('s', [18], [90], [106], [136], [138], [149]);
+      b.foe('m', [29, 6], [45, 8], [68, 7], [111, 7], [130, 7], [142, 7]);
+      return { main: b.a, room: room('podzemlje') }; } },
+    { name: 'KROŠNJE', th: 'krosnje', song: 'krosnje', par: 45, thumb: [21, 0, 92], make() {
+      const b = builder('krosnje', 180);
+      b.ground(0, 9).plat(12, 16, 11).plat(19, 23, 9).put(20, 5, '?P?').plat(26, 29, 7).put(26, 5, 'oooo').plat(32, 35, 10).put(33, 8, 'oo');
+      b.mover(37, 10, 5, 0, 4.5).put(38, 7, 'ooooo').plat(46, 51, 9).plat(54, 56, 7).put(54, 5, 'ooo').plat(59, 63, 10).put(60, 7, 'BCB');
+      b.mover(65, 8, 0, 2.5, 4).plat(70, 75, 8).put(71, 6, 'oooo').plat(78, 80, 10).plat(83, 89, 11).check(85, 11).put(86, 7, '?');
+      b.plat(92, 94, 9).put(92, 7, 'ooo').plat(97, 99, 7).put(97, 5, 'ooo').plat(102, 107, 9).put(103, 5, 'B?LB').mover(109, 9, 6, 0, 5).put(111, 6, 'oooo');
+      b.plat(119, 122, 10).plat(125, 127, 8).plat(130, 135, 9).put(131, 5, '?P').mover(137, 8, 0, 2, 3.6).plat(142, 145, 7).put(142, 5, 'oooo').plat(148, 151, 10).plat(154, 158, 9).put(154, 7, 'ooooo');
+      b.ground(161, 179).gold(0, 61, 4).gold(1, 98, 3).gold(2, 117, 6).end(168);
+      b.foe('w', [15, 10], [62, 9], [134, 8]).foe('s', [49, 8], [74, 7], [132, 8], [157, 8]).foe('j', [106, 8], [88, 10]).foe('m', [30, 5], [57, 6], [81, 7], [100, 5], [123, 6], [146, 6], [152, 6]);
+      return { main: b.a, room: null }; } },
+    { name: 'ZIMSKA ŠUMA', th: 'zima', song: 'zima', par: 80, thumb: [28, 0, 150], make() {
+      const b = builder('zima', 220);
+      b.ground(0, 17).ground(21, 42).ground(63, 92).ground(81, 86, 11).ground(87, 92, 9).ground(96, 114).ground(118, 134).ground(130, 134, 11).ground(158, 219);
+      b.put(6, 9, '?B?').ice(10, 15).put(18, 9, 'ooo').ice(24, 33).box(25, 32, 5).put(26, 12, 'oooooo').put(36, 9, 'BPB');
+      b.wind(42, 12).ice(46, 48, 11).put(46, 9, 'ooo').ice(52, 54, 10).put(52, 8, 'ooo').ice(58, 60, 11).put(58, 9, 'ooo');
+      b.check(65).stump(69, 10, 'in').put(74, 9, '?B').put(88, 7, 'ooo').gold(0, 91, 5).put(93, 6, 'ooo');
+      b.ice(99, 109).box(100, 109, 6).put(101, 12, 'ooooooo').stump(112, 11, 'exit').put(120, 9, 'BCB').gold(1, 121, 5);
+      b.wind(134, 10).ice(138, 140, 10).put(138, 8, 'ooo').ice(144, 146, 9).put(144, 7, 'ooo').ice(150, 152, 10).put(150, 8, 'ooo').put(154, 9, 'oo');
+      b.check(159).put(162, 9, '?B').ice(164, 169).box(171, 174, 11).put(171, 12, 'oooo').check(178).put(179, 9, 'P').boss(182, 201, 'owl').ice(188, 195).end(206);
+      b.foe('w', [14], [38], [77], [104], [127], [167]).foe('s', [35], [85, 10], [132, 10]).foe('j', [31], [73], [124], [176]).foe('m', [50, 7], [95, 6], [116, 7], [148, 5]);
+      b.foe('c', [26, 6], [28, 6], [30, 6], [32, 6], [101, 7], [103, 7], [105, 7], [107, 7], [109, 7]);
+      return { main: b.a, room: room('podzemlje') }; } },
+    { name: 'TVRĐAVA', th: 'tvrdjava', song: 'tvrdjava', par: 80, thumb: [23, 0, 136], make() {
+      const b = builder('tvrdjava', 216);
+      b.ground(0, 14).ground(18, 30, 12).box(32, 33, 10).ground(35, 48, 11).ground(56, 74).ground(79, 92, 12).box(94, 95, 11).ground(97, 104, 10);
+      b.ground(112, 128).ground(133, 135, 11).ground(139, 141, 9).ground(146, 160, 12).ground(165, 215);
+      b.put(6, 9, '?B?').put(15, 9, 'ooo').put(21, 8, 'B?PB').put(32, 8, 'oo').box(38, 42, 7).put(38, 6, 'ooooo').put(45, 7, '?');
+      b.mover(49, 11, 4, 0, 4).put(50, 8, 'ooooo').box(59, 65, 9).put(59, 8, 'ooooooo').stump(70, 11, 'in').put(75, 9, 'oooo');
+      b.check(81, 12).put(84, 8, '?B?').put(98, 7, 'BCB').mover(105, 10, 4, 0, 4.4).put(106, 7, 'ooooo').stump(114, 11, 'exit').put(118, 9, 'BLB?B');
+      b.put(129, 9, 'oooo').put(133, 9, 'ooo').put(139, 7, 'ooo').put(142, 8, 'oooo').put(150, 8, '?P?').box(155, 158, 10).put(155, 11, 'oo.o').gold(0, 157, 11).gold(1, 99, 4).put(161, 9, 'oooo').put(168, 9, 'P').check(167).box(175, 176, 9).box(184, 185, 9).boss(171, 190).end(201).resin();
+      b.foe('w', [11], [26, 11], [28, 11], [62], [65], [87, 11], [119], [121], [153, 11], [160, 11]).foe('j', [44, 10], [124]).foe('s', [90, 11], [102, 9], [127], [152, 11]);
+      b.foe('m', [60, 6], [100, 6], [147, 7]).foe('b', [16, 13], [77, 13], [108, 13], [130, 13], [137, 13], [143, 13]);
+      return { main: b.a, room: room('tvrdjava') }; } }
+  ];
+
+  /* ----- nivoi iz editora: mreža znakova pretvara se u isti oblik kao nivoi iznad -----
+     Dodatni znakovi: N start, F cilj, K fenjer, T deblo, I ulaz i O izlaz tajne sobe,
+     w s m j b c protivnici, H V daske, x y z zlatni žirevi, u vjetrulja,
+     Q arena kraljice, M arena ledene sove. */
+  const THEMES = ['livada', 'podzemlje', 'krosnje', 'tvrdjava', 'zima'], LABEL = ['Livada', 'Podzemlje', 'Krošnje', 'Tvrđava', 'Zimska šuma'], ARENA = 20; // redoslijed ulazi u kod nivoa: novo dodaj samo na kraj
+  const find = (L, c) => { for (let y = 0; y < 15; y++) { const x = L.g[y].indexOf(c); if (x >= 0) return [x, y]; } return null; };
+  const arena = L => find(L, 'Q') || find(L, 'M');
+  const zone = (L, x) => { const f = find(L, 'F'), q = arena(L); return f && x >= f[0] - 1 && x <= f[0] + 9 ? 'F' : q && x >= q[0] && x < q[0] + ARENA ? 'Q' : null; };
+  function build(L) {
+    const th = THEMES[L.th], b = builder(th, L.w), a = b.a, objs = [], f = find(L, 'F'), q = arena(L);
+    for (let y = 0; y < 15; y++) for (let x = 0; x < L.w; x++) { const c = L.g[y][x]; if (c === ' ' || zone(L, x)) continue;
+      if ('#iBCL?Po^'.includes(c)) a.g[y][x] = c; else if (c === '-') { if (x && a.g[y][x - 1] === '-') { a.g[y][x] = '-'; a.pf[a.pf.length - 1].x1 = x; } else b.plat(x, x, y); } else objs.push([c, x, y]); }
+    if (f) { b.ground(Math.max(0, f[0] - 1), Math.min(L.w - 1, f[0] + 9)).end(f[0]); }
+    if (q) { b.ground(q[0], q[0] + ARENA - 1); if (L.g[q[1]][q[0]] === 'M') b.ice(q[0] + 6, q[0] + 13).boss(q[0], q[0] + ARENA - 1, 'owl'); else b.box(q[0] + 4, q[0] + 5, 9).box(q[0] + 13, q[0] + 14, 9).boss(q[0], q[0] + ARENA - 1); }
+    const pair = find(L, 'I') && find(L, 'O');
+    for (const [c, x, y] of objs) { if ('wsmjc'.includes(c)) b.foe(c, [x, y]); else if (c === 'u') b.wind(x, y); else if (c === 'b') { b.foe('b', [x, 13]); a.g[13][x] = '^'; } else if (c === 'H') b.mover(x, y, 5, 0, 4.6); else if (c === 'V') b.mover(x, y, 0, 3, 4.2);
+      else if (c === 'K') b.check(x, y + 1); else if ('xyz'.includes(c)) b.gold('xyz'.indexOf(c), x, y); else if (c === 'N') a.start = [x, y]; else if ('TIO'.includes(c)) b.stump(x, y, c === 'T' || !pair ? null : c === 'I' ? 'in' : 'exit'); }
+    a.ck.sort((m, n) => m.x - n.x);
+    return { main: a, room: pair ? room(th === 'tvrdjava' ? th : 'podzemlje', false) : null };
+  }
+  // ugrađeni nivo kao početak za vlastiti
+  function toGrid(i) { const a = defs[i].make().main, g = a.g.map(r => r.map(c => c === 'T' || c === 'G' ? ' ' : c)), put = (x, y, c) => { if (y >= 0 && y < 15) g[y][x] = c; }, cell = e => [Math.floor((e.x + 2) / 16), Math.floor((e.y + e.h - 2) / 16)];
+    a.st.forEach(s => put(s.x, s.y, s.warp === 'in' ? 'I' : s.warp === 'exit' ? 'O' : 'T')); a.en.forEach(e => { const [x, y] = cell(e); put(x, e.k === 'b' ? 13 : y, e.k); }); a.pl.forEach(p => put(p.bx / 16, p.by / 16, p.ax ? 'H' : 'V'));
+    a.ck.forEach(k => put(k.x, k.y - 1, 'K')); a.gold.forEach(k => put(Math.floor(k.x / 16), Math.floor(k.y / 16), 'xyz'[k.n])); if (a.boss) { for (let y = 0; y < 13; y++) for (let x = a.boss.l; x <= a.boss.r; x++) g[y][x] = ' '; put(a.boss.l, 12, a.boss.k === 'owl' ? 'M' : 'Q'); } a.winds.forEach(k => put(k.x, k.y, 'u'));
+    put(a.start[0], a.start[1], 'N'); put(Math.floor(a.flag.x / 16), 12, 'F'); return { name: defs[i].name, th: THEMES.indexOf(defs[i].th), w: a.w, g, ok: false }; }
+  // Ćilibar na najboljem putu. Tajna soba preskače dio nivoa, pa se broji ili cijeli nivo,
+  // ili soba plus ono ispred ulaza i iza izlaza: što je veće. Za medalju treba 80%.
+  defs.forEach(d => { const m = d.make(), sum = (a, ok) => { let n = 0; a.g.forEach(r => r.forEach((c, x) => { if (ok(x)) n += c === 'o' || c === '?' ? 1 : c === 'C' ? 8 : 0; })); return n; }, at = w => { const s = m.main.st.find(q => q.warp === w); return s && s.x; }, I = at('in'), O = at('exit');
+    d.coins = sum(m.main, () => true); if (m.room) d.coins = Math.max(d.coins, sum(m.room, () => true) + sum(m.main, x => x < I + 3 || x > O - 6)); d.need = Math.ceil(d.coins * CFG.medalCoins); });
+  return Object.assign(defs, { THEMES, LABEL, ARENA, build, toGrid, find, zone, arena });
+})();
+
+/* =====================================================================
+   4. SVIJET: fizika, sudari, protivnici, blokovi
+   Bez crtanja i bez zvuka. Zvukovi se samo upisuju u W.ev.
+   ===================================================================== */
+const WORLD = (() => {
+  const T = CFG.TILE, E = 0.001, SOLID = '#iBCL?PUTG';
+  const tile = (a, x, y) => x < 0 || x >= a.w ? '#' : y < 0 || y > 14 ? ' ' : a.g[y][x];
+  const solid = (a, x, y) => SOLID.includes(tile(a, x, y));
+  const ov = (p, q) => p.x < q.x + q.w && p.x + p.w > q.x && p.y < q.y + q.h && p.y + p.h > q.y;
+  function hits(a, x, y, w, h) {
+    for (let r = Math.floor((y + E) / T); r <= Math.floor((y + h - E) / T); r++) for (let c = Math.floor((x + E) / T); c <= Math.floor((x + w - E) / T); c++) if (solid(a, c, r)) return true;
+    return false;
+  }
+  // Pomjeranje po osama: prvo X, pa Y. Nikad više od jednog polja po koraku.
+  function moveX(a, o, d) {
+    o.x += d; if (!d) return false;
+    const c = Math.floor((d > 0 ? o.x + o.w - E : o.x + E) / T);
+    for (let r = Math.floor((o.y + E) / T); r <= Math.floor((o.y + o.h - E) / T); r++) if (solid(a, c, r)) { o.x = d > 0 ? c * T - o.w : (c + 1) * T; return true; }
+    return false;
+  }
+  function moveY(a, o, d, head) {
+    const was = o.y + o.h; o.y += d; if (!d) return 0;
+    const c0 = Math.floor((o.x + E) / T), c1 = Math.floor((o.x + o.w - E) / T);
+    if (d > 0) { const r = Math.floor((o.y + o.h - E) / T);
+      for (let c = c0; c <= c1; c++) if (solid(a, c, r) || (tile(a, c, r) === '-' && was <= r * T + E)) { o.y = r * T - o.h; return 1; }
+      return 0; }
+    const r = Math.floor((o.y + E) / T), hit = []; for (let c = c0; c <= c1; c++) if (solid(a, c, r)) hit.push(c);
+    if (!hit.length) return 0;
+    if (head && hit.length === 1) { const c = hit[0], L = o.x + o.w - c * T, R = (c + 1) * T - o.x; // blago klizanje oko ugla bloka
+      if (L > 0 && L <= 4 && c * T - o.w >= a.cam && !hits(a, c * T - o.w, o.y, o.w, o.h)) { o.x = c * T - o.w; return 0; }
+      if (R > 0 && R <= 4 && !hits(a, (c + 1) * T, o.y, o.w, o.h)) { o.x = (c + 1) * T; return 0; } }
+    o.y = (r + 1) * T; if (head) { const m = o.x + o.w / 2; head(hit.reduce((p, c) => Math.abs(c * T + 8 - m) < Math.abs(p * T + 8 - m) ? c : p), r); }
+    return -1;
+  }
+
+  function create(i, s, fromCheck, vw = CFG.W) {
+    const d = (typeof i === 'object' ? i : LEVELS[i]).make(), a = d.main, dif = CFG.levels[s.diff === undefined ? 1 : s.diff];
+    a.en.forEach(e => { e.vx *= dif.foe; });
+    const ck = a.ck[(+fromCheck || 0) - 1]; if (ck) { a.ck.forEach(k => { if (k.x <= ck.x) k.on = true; }); a.start = [ck.x, ck.y - 1]; a.cam = Math.max(0, ck.x * T - vw * .4); a.en = a.en.filter(e => e.x > a.cam + 200 || e.x < a.cam); }
+    const p = { x: a.start[0] * T + 3, y: (a.start[1] + 1) * T - 14, w: 10, h: 14, vx: 0, vy: 0, gr: true, coy: 0, buf: 0, face: 1, inv: 0, st: 'play', t: 0, jh: false, ride: null, combo: 0, shot: 0, anim: 0, flash: 0, duck: false, sq: 0, dust: 0 };
+    return { i: typeof i === 'object' ? -1 : i, s, main: d.main, room: d.room, a: d.main, p, dif, vw, time: dif.time, ev: [], over: null, bonus: 0, lvCoins: 0, gold: 0, had: 0, hit: false, clock: 0, push: 0, gust: 0, t: 0 };
+  }
+
+  const say = (W, n) => W.ev.push(n);
+  const txt = (W, x, y, v) => W.a.fx.push({ k: 'txt', x, y, v: String(v), t: 0, life: .8 });
+  function score(W, n, x, y) { W.s.score += n; if (x !== undefined) txt(W, x, y, n); }
+  function life(W, x, y) { W.s.lives++; say(W, 'life'); txt(W, x, y, '+1'); }
+  function coin(W) { W.s.coins++; W.lvCoins++; W.s.score += 20; say(W, 'coin'); if (W.s.coins >= CFG.coinsPerLife) { W.s.coins -= CFG.coinsPerLife; life(W, W.p.x, W.p.y - 8); } }
+  const popCoin = (W, x, y) => { W.a.fx.push({ k: 'coin', x: x * T + 2, y: y * T - 14, vy: -190, t: 0, life: .5 }); coin(W); };
+  function chips(W, x, y) { for (let k = 0; k < 6; k++) W.a.fx.push({ k: 'chip', x: x * T + 4 + (k % 2) * 7, y: y * T + 3 + (k >> 1) * 4, vx: (k % 2 ? 1 : -1) * (35 + k * 9), vy: -210 + (k >> 1) * 45, t: 0, life: 1.1 }); }
+  function puff(W, x, y) { for (let k = 0; k < 4; k++) W.a.fx.push({ k: 'puff', x, y, vx: Math.cos(k * 1.57 + .8) * 45, vy: Math.sin(k * 1.57 + .8) * 45, t: 0, life: .25 }); }
+
+  const dust = (W, x, y, dir) => W.a.fx.push({ k: 'dust', x, y, vx: dir * 22, vy: -14, t: 0, life: .32 });
+  function knock(W, e, dir) { if (e.st === 'dead') return; e.st = 'dead'; e.flip = true; e.vy = -170; e.vx = dir * 50; e.t = 0; }
+  function bump(W, x, y) {
+    const a = W.a, c = tile(a, x, y), big = W.s.power > 0; if (c === '#' || c === 'T' || c === 'U' || c === 'G' || c === 'i') { say(W, 'bump'); return; }
+    // sve što stoji na bloku leti u zrak
+    const top = { x: x * T, y: y * T - 6, w: T, h: 7 };
+    a.en.forEach(e => { if (e.k !== 'b' && e.st !== 'dead' && ov(top, e)) { knock(W, e, e.x + 7 > x * T + 8 ? 1 : -1); score(W, 100, e.x, e.y); } });
+    a.it.forEach(o => { if (!o.em && ov(top, o)) o.vy = -160; });
+    if (tile(a, x, y - 1) === 'o') { a.g[y - 1][x] = ' '; popCoin(W, x, y); }
+    if (c === 'B' && big) { a.g[y][x] = ' '; chips(W, x, y); score(W, 50); say(W, 'break'); return; }
+    a.bump.push({ x, y, t: 0 }); say(W, 'bump');
+    if (c === '?') { a.g[y][x] = 'U'; popCoin(W, x, y); }
+    else if (c === 'C') { const k = x + ',' + y; a.multi[k] = (a.multi[k] || 0) + 1; if (a.multi[k] >= 8) a.g[y][x] = 'U'; popCoin(W, x, y); }
+    else if (c === 'P' || c === 'L') { a.g[y][x] = 'U'; const k = c === 'L' ? 'clover' : big ? 'ember' : 'drop'; say(W, 'sprout'); a.it.push({ k, x: x * T + 2, y: y * T, w: 12, h: 14, vx: k === 'ember' ? 0 : 42, vy: 0, em: .5, ty: y * T - 14 }); }
+  }
+
+  function die(W, pit) { const p = W.p; if (p.st === 'dead') return; W.hit = true; p.st = 'dead'; p.t = 0; p.vx = 0; p.vy = 0; p.ride = null; p.pit = !!pit; W.s.power = 0; say(W, 'die'); }
+  function hurt(W) { const p = W.p; if (p.inv > 0 || p.st !== 'play') return; W.hit = true; if (W.s.power === 0) return die(W); W.s.power--; p.inv = W.dif.invuln; p.flash = .6; say(W, 'hurt'); }
+  function stomp(W, e) { const p = W.p, pts = [100, 200, 400, 800, 1000][Math.min(p.combo++, 4)];
+    p.vy = -(W.hold ? CFG.jump * .95 : 175); p.jh = W.hold; p.gr = false; if (e.y - p.h < p.y && !hits(W.a, p.x, e.y - p.h, p.w, p.h)) p.y = e.y - p.h;
+    score(W, pts, e.x, e.y - 6); say(W, 'stomp'); puff(W, e.x + e.w / 2, e.y + 3);
+    if (e.k === 's') { if (e.st === 'walk' || e.st === 'slide') { e.st = 'shell'; e.vx = 0; e.t = 0; e.safe = .12; } else kick(W, e); }
+    else { e.st = 'dead'; e.flat = e.k === 'w'; e.flip = e.k === 'm'; e.vx = 0; e.vy = 0; e.t = 0; } }
+  function kick(W, e) { const p = W.p; e.st = 'slide'; e.vx = (p.x + p.w / 2 < e.x + e.w / 2 ? 1 : -1) * CFG.shellSpeed; e.safe = .22; e.n = 0; say(W, 'kick'); }
+
+  function stepPlayer(W, inp, dt) {
+    const a = W.a, p = W.p, s = W.s; p.t += dt; p.inv = Math.max(0, p.inv - dt); p.flash = Math.max(0, p.flash - dt); p.shot = Math.max(0, p.shot - dt); W.hold = inp.j;
+    if (p.st === 'dead') { if (p.t > .45) { if (!p.up) { p.up = true; p.vy = p.pit ? 0 : -250; } p.vy = Math.min(CFG.maxFall, p.vy + 700 * dt); p.y += p.vy * dt; } if (p.t > 2.6) W.over = 'died'; return; }
+    if (p.st === 'enter') { p.y += 40 * dt; if (p.t > .75) { if (p.to === 'in') { W.a = W.room; Object.assign(p, { x: 2 * T + 3, y: 3 * T + 4, vy: 0, vx: 0, st: 'play', gr: false }); }
+        else { W.a = W.main; const q = W.main.st.find(k => k.warp === 'exit'); Object.assign(p, { x: q.x * T + 11, y: q.y * T, vx: 0, vy: 0, st: 'exit', t: 0, ty: q.y * T - p.h }); W.main.cam = Math.max(W.main.cam, q.x * T - W.vw * .4); } W.ev.push('warp'); } return; }
+    if (p.st === 'exit') { p.y -= 40 * dt; if (p.y <= p.ty) { p.y = p.ty; p.st = 'play'; p.gr = true; } return; }
+    if (p.st === 'slide') { const f = a.flag; p.x = f.x - p.w + 2; p.y = Math.min(f.base - p.h, p.y + 110 * dt); f.lamp = Math.max(f.top + 10, f.lamp - 150 * dt); if (p.y >= f.base - p.h && f.lamp <= f.top + 10) { p.st = 'home'; p.vx = 70; p.face = 1; p.gr = true; } return; }
+    if (p.st === 'home') { p.x += 70 * dt; p.anim += dt * 9; if (p.x + p.w / 2 >= a.flag.home + 36) { p.st = 'in'; W.over = 'clear'; } return; }
+    if (p.st === 'in') return;
+
+    // visina tijela: raste tek kad ima mjesta iznad glave
+    p.duck = !!inp.d && s.power > 0 && (p.gr || p.duck); const want = s.power && !p.duck ? 26 : 14; if (p.h !== want) { if (want < p.h) { p.y += p.h - want; p.h = want; } else if (!hits(a, p.x, p.y + p.h - want, p.w, want)) { p.y -= want - p.h; p.h = want; } }
+    if (hits(a, p.x, p.y, p.w, p.h)) { let ok = false; for (let k = 1; k <= 20 && !ok; k++) for (const [dx, dy] of [[0, -k], [-k, 0], [k, 0], [0, k]]) if (!hits(a, p.x + dx, p.y + dy, p.w, p.h)) { p.x += dx; p.y += dy; ok = true; break; } }
+
+    // vodoravno kretanje
+    // čučanj: iz trčanja se kliže, a kad uspori (ili iz mjesta) puzi u oba smjera
+    const low = (s.power > 0 && p.h === 14) || !!inp.d, down = !!inp.d && p.gr && Math.abs(p.vx) > CFG.duckSpeed + 1;
+    const dir = down ? 0 : (inp.r ? 1 : 0) - (inp.l ? 1 : 0), max = low && p.gr ? CFG.duckSpeed : inp.run ? CFG.run : CFG.walk, ice = p.gr && p.ice, to = (v, t, k) => v < t ? Math.min(t, v + k * dt) : Math.max(t, v - k * dt);
+    if (dir) { p.face = dir; const turn = p.vx * dir < 0, fast = Math.abs(p.vx) > max && !turn; p.vx = to(p.vx, dir * max, (turn ? CFG.decel + CFG.accel * .5 : fast ? CFG.airDecel : CFG.accel) * (ice ? CFG.iceAccel : 1)); p.skid = turn && p.gr; }
+    else { p.vx = to(p.vx, 0, (down ? CFG.slideDecel : p.gr ? CFG.decel : CFG.airDecel) * (ice ? CFG.iceDecel : 1)); p.skid = false; }
+    p.sq = p.sq > 0 ? Math.max(0, p.sq - dt) : Math.min(0, p.sq + dt); p.dust -= dt;
+    if (p.dust <= 0 && p.gr && ((p.skid && Math.abs(p.vx) > 30) || (down && Math.abs(p.vx) > 60))) { p.dust = .06; dust(W, p.x + p.w / 2, p.y + p.h - 2, -Math.sign(p.vx) * .5); }
+    p.anim += Math.abs(p.vx) * dt / 9;
+
+    // skok: pamti pritisak i oprašta kasni skok sa ivice
+    p.buf = inp.jp ? CFG.buffer : Math.max(0, p.buf - dt); p.coy = p.gr ? CFG.coyote : Math.max(0, p.coy - dt);
+    if (p.buf > 0 && p.coy > 0) { p.vy = -CFG.jump; p.jh = true; p.buf = p.coy = 0; p.gr = false; p.ride = null; p.sq = -.12; dust(W, p.x, p.y + p.h - 2, -1); dust(W, p.x + p.w, p.y + p.h - 2, 1); say(W, 'jump'); }
+    if (!inp.j) p.jh = false;
+    const g = p.vy < 0 ? (p.jh ? CFG.gHold : CFG.gRelease) : CFG.gFall, v0 = p.vy; p.vy = Math.min(CFG.maxFall, p.vy + g * dt);
+
+    // ulaz u šuplje deblo
+    if (inp.d && p.gr) { const c = p.x + p.w / 2, q = a.st.find(k => (k.warp === 'in' || k.warp === 'out') && Math.abs(k.x * T + 16 - c) < 9 && Math.abs(k.y * T - p.y - p.h) < 2); if (q) { Object.assign(p, { st: 'enter', to: q.warp, t: 0, vx: 0, x: q.x * T + 11 }); say(W, 'warp'); return; } }
+
+    // vožnja na dasci
+    if (p.ride) { const q = p.ride; if (moveX(a, p, q.dx)) p.vx = 0; const y = q.y - p.h; if (!hits(a, p.x, y, p.w, p.h)) p.y = y; else p.ride = null; }
+    // vjetar: nalet traje oko 2 s, zatim 3 s zatišja; na zemlji se slabije osjeti
+    const blow = (W.push - (a.winds.some(q => p.x > q.x0 && p.x < q.x1) ? CFG.wind * W.gust : 0)) * (p.gr ? .4 : 1); if (blow) moveX(a, p, blow * dt);
+    if (moveX(a, p, p.vx * dt)) p.vx = 0;
+    if (p.x < a.cam && !fight(a)) { if (!hits(a, a.cam, p.y, p.w, p.h)) p.x = a.cam; if (p.vx < 0) p.vx = 0; }
+
+    const fell = p.vy, was = p.y + p.h, m = moveY(a, p, (v0 + p.vy) / 2 * dt, (x, y) => bump(W, x, y)); p.gr = false;
+    if (m === 1) { p.gr = true; p.vy = 0; p.combo = 0; p.ride = null; p.ice = tile(a, Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h + 2) / T)) === 'i'; } else if (m === -1) p.vy = Math.max(p.vy, 20);
+    if (!p.gr && p.vy >= 0) { const on = a.pl.find(q => p.x + p.w > q.x && p.x < q.x + q.w && was <= q.y - Math.min(0, q.dy) + 3 && p.y + p.h >= q.y - .5);
+      if (on && !hits(a, p.x, on.y - p.h, p.w, p.h)) { p.y = on.y - p.h; p.vy = 0; p.gr = true; p.combo = 0; p.ride = on; p.ice = false; } else p.ride = null; }
+
+    if (p.gr && fell > 190) { p.sq = .1; dust(W, p.x, p.y + p.h - 2, -1); dust(W, p.x + p.w, p.y + p.h - 2, 1); say(W, 'land'); }
+
+    // ćilibar i smola
+    for (let r = Math.floor(p.y / T); r <= Math.floor((p.y + p.h - E) / T); r++) for (let c = Math.floor(p.x / T); c <= Math.floor((p.x + p.w - E) / T); c++) { const k = tile(a, c, r);
+      if (k === 'o') { a.g[r][c] = ' '; coin(W); puff(W, c * T + 8, r * T + 8); } else if (k === '^' && p.y + p.h > r * T + 9) return die(W, true); }
+    if (p.y > CFG.H + 12) return die(W, true);
+
+    if (inp.fp && s.power === 2 && a.sp.length < CFG.maxSparks) { a.sp.push({ x: p.x + (p.face > 0 ? 8 : -6), y: p.y + 8, w: 8, h: 8, vx: p.face * CFG.sparkSpeed, vy: 40, t: 0 }); p.shot = .18; say(W, 'shoot'); }
+    for (const k of a.ck) if (!k.on && p.x > k.x * T) { k.on = true; say(W, 'check'); }
+    for (const k of a.gold) if (!k.got && ov(p, k)) { k.got = true; W.gold |= 1 << k.n; score(W, 2000, k.x, k.y - 6); puff(W, k.x + 7, k.y + 8); say(W, 'gold'); }
+    if (a.flag && p.x + p.w >= a.flag.x) { const h = a.flag.base - p.y - p.h; W.bonus = h > 100 ? 4000 : h > 64 ? 2000 : h > 30 ? 1000 : 500; p.st = 'slide'; p.t = 0; p.vx = p.vy = 0; p.face = 1; a.en.forEach(e => { if (e.on && e.st !== 'dead') { e.st = 'dead'; e.t = 9; puff(W, e.x + 7, e.y + 7); } }); txt(W, a.flag.x - 30, p.y - 6, W.bonus); say(W, 'flag'); }
+  }
+
+  function stepFoes(W, dt) {
+    const a = W.a, p = W.p;
+    for (const e of a.en) {
+      if (!e.on) { if (e.x < a.cam + W.vw + 24) e.on = true; else continue; }
+      e.t += dt; e.safe = Math.max(0, (e.safe || 0) - dt);
+      if (e.st === 'dead') { if (e.flip) { e.vy += 700 * dt; e.x += e.vx * dt; e.y += e.vy * dt; } continue; }
+      if (e.k === 'b') { const T0 = 2.4 / W.dif.foe, q = (e.t % T0) / 1.5; e.y = q < 1 ? e.by - Math.sin(q * Math.PI) * 88 : e.by + 10; }
+      else if (e.k === 'c') { // ledenica: zadrhti kad priđeš, pa padne
+        if (e.st === 'hang') { if (p.st === 'play' && p.y > e.y && Math.abs(p.x + p.w / 2 - e.x - 4) < 30) { e.st = 'shake'; e.t = 0; say(W, 'crack'); } }
+        else if (e.st === 'shake') { if (e.t > .42 / W.dif.foe) e.st = 'fall'; }
+        else { e.vy = Math.min(CFG.maxFall, e.vy + 760 * dt); if (moveY(a, e, e.vy * dt) === 1) { e.st = 'dead'; e.t = 9; puff(W, e.x + 1, e.y + 12); puff(W, e.x + 7, e.y + 9); say(W, 'shatter'); } } }
+      else if (e.k === 'm') { e.x += e.vx * dt; e.y = e.by + Math.sin(e.t * 2.6) * 20; }
+      else {
+        if (e.st === 'shell' && e.t > 6) { e.st = 'walk'; e.vx = (p.x < e.x ? -24 : 24) * W.dif.foe; }
+        const v = e.vx; if (moveX(a, e, v * dt)) { e.vx = -v; if (e.st === 'slide' && e.x > a.cam - 8 && e.x < a.cam + W.vw + 8) say(W, 'bump'); }
+        e.vy = Math.min(CFG.maxFall, e.vy + CFG.gFall * dt); e.gr = moveY(a, e, e.vy * dt) === 1; if (e.gr) { e.vy = 0;
+          if ((e.k === 's' || e.k === 'j') && e.st === 'walk') { const c = Math.floor((e.vx > 0 ? e.x + e.w : e.x) / T), r = Math.floor((e.y + e.h + 2) / T); if (!solid(a, c, r) && tile(a, c, r) !== '-') { e.x -= e.vx * dt; e.vx = -e.vx; } } }
+        if (tile(a, Math.floor((e.x + 7) / T), Math.floor((e.y + e.h - 4) / T)) === '^') { e.st = 'dead'; e.t = 9; puff(W, e.x + 7, e.y + 6); }
+      }
+      if (e.st === 'slide') for (const f of a.en) if (f !== e && f.on && f.st !== 'dead' && f.k !== 'b' && ov(e, f)) { knock(W, f, Math.sign(e.vx)); if (f.st === 'dead') { score(W, [200, 400, 800, 1000][Math.min(e.n = (e.n || 0) + 1, 4) - 1], f.x, f.y); say(W, 'kick'); } }
+    }
+    const walkers = a.en.filter(e => e.on && e.st === 'walk' && e.k !== 'm' && e.k !== 'b' && e.k !== 'c');
+    for (let i = 0; i < walkers.length; i++) for (let j = i + 1; j < walkers.length; j++) { const e = walkers[i], f = walkers[j]; if (ov(e, f)) { const l = e.x < f.x ? e : f, r = l === e ? f : e; l.vx = -Math.abs(l.vx); r.vx = Math.abs(r.vx); } }
+    if (p.st === 'play') for (const e of a.en) { if (!e.on || e.st === 'dead' || !ov(p, e)) continue;
+      const above = p.vy > 0 && p.y + p.h - e.y < 10;
+      if (e.k === 'b') { if (ov({ x: p.x + 2, y: p.y + 2, w: p.w - 4, h: p.h - 4 }, e)) hurt(W); }
+      else if (e.k === 'c') { if (ov({ x: p.x + 1, y: p.y + 2, w: p.w - 2, h: p.h - 3 }, e)) hurt(W); }
+      else if (e.k === 'j') { if (above) { p.vy = -190; p.jh = false; } hurt(W); }
+      else if (above) stomp(W, e);
+      else if (e.st === 'shell') { if (!e.safe) { kick(W, e); score(W, 100, e.x, e.y - 6); } }
+      else if (!e.safe) hurt(W); }
+    a.en = a.en.filter(e => e.x > a.cam - 80 && e.x < a.cam + (e.st === 'slide' ? W.vw + 164 : 1e9) && e.y < 270 && !(e.st === 'dead' && e.t > (e.flip ? 2 : .45)));
+  }
+
+  /* Kraljica žižaka: 9 poena snage, tri faze. Skok na leđa skida cijelu fazu, iskra jedan poen.
+     Napadi: juriš (udari u zid i ošamuti se), skok sa udarnim talasima, pljuvanje smole. */
+  const fight = a => !!(a.boss && a.boss.on && !a.boss.gone);
+  const MOVES = [['charge'], ['leap', 'charge'], ['spit', 'leap', 'leap', 'charge']];
+  function strike(W, n) { const b = W.a.boss, p = W.p; b.hp = n === 3 ? Math.ceil(b.hp / 3) * 3 - 3 : b.hp - n; b.safe = n === 3 ? .5 : 0; b.inv = n === 3 ? 1.5 : .22; score(W, n === 3 ? 1000 : 200, b.x + 10, b.y - 8); say(W, 'bosshit');
+    if (b.hp <= 0) { b.st = 'dead'; b.t = 0; b.vx = 0; b.vy = -150; W.a.shots = []; say(W, 'bossdie'); }
+    else if (n === 3 && b.k === 'owl') { b.st = 'rise'; b.t = 0; b.n = 0; }
+    else if (n === 3) { b.st = 'tele'; b.t = 0; b.next = 'leap'; b.away = true; b.n = 0; } }
+  function stepBoss(W, dt) {
+    const a = W.a, b = a.boss, p = W.p; W.push = 0; if (!b || b.gone) return;
+    const gate = (x, c) => { for (let y = 0; y < 13; y++) a.g[y][x] = c; };
+    if (!b.on) { if (p.st === 'play' && p.x > (b.l + 1) * T + 4) { b.on = true; b.st = 'roar'; b.t = 0; gate(b.l, 'G'); a.en = a.en.filter(e => e.x > b.r * T); say(W, 'boss'); } return; }
+    b.t += dt; b.inv = Math.max(0, b.inv - dt); b.safe = Math.max(0, b.safe - dt);
+    if (b.st === 'dead') { b.vy += 500 * dt; if (moveY(a, b, b.vy * dt) === 1) b.vy = 0; if (Math.floor(b.t * 9) !== Math.floor((b.t - dt) * 9)) puff(W, b.x + (b.t * 97 % 1) * b.w, b.y + (b.t * 61 % 1) * b.h);
+      if (b.t > 1.7) { b.gone = true; gate(b.l, ' '); gate(b.r, ' '); score(W, 5000, b.x + 8, b.y); for (let k = 0; k < 3; k++) chips(W, Math.floor(b.x / T) + k, 11); say(W, 'open'); } return; }
+    const ph = 3 - Math.ceil(b.hp / 3), sp = W.dif.foe * (1 + ph * .15), to = p.x + p.w / 2 < b.x + b.w / 2 ? -1 : 1, set = st => { b.st = st; b.t = 0; };
+    if (b.k === 'owl') stepOwl(W, b, dt, ph, sp, set); else {
+    if (b.st === 'roar') { b.vx = 0; if (b.t > 1.4) set('walk'); }
+    else if (b.st === 'walk') { b.dir = to; b.vx = to * 34 * sp; if (b.t > 1.5 / sp) { const m = MOVES[ph]; b.next = m[b.n++ % m.length]; b.away = false; set('tele'); } }
+    else if (b.st === 'tele') { b.vx = 0; if (!b.away) b.dir = to; if (b.t > .5) { const nx = b.next; set(nx); if (nx === 'charge') b.vx = b.dir * 150 * sp;
+      if (nx === 'leap') { const mid = (b.l + b.r + 1) * T / 2, goal = b.away ? (p.x < mid ? (b.r - 3.5) * T : (b.l + 1.5) * T) : p.x - 15; b.vy = -330; b.vx = Math.max(-190, Math.min(190, (goal - b.x) / .73)); b.dir = Math.sign(b.vx) || b.dir; say(W, 'leap'); } if (nx === 'spit') b.k = 0; } }
+    else if (b.st === 'stun') { b.vx = 0; if (b.t > 1.15 / sp) set('walk'); }
+    else if (b.st === 'spit') { b.vx = 0; if (b.k < 3 && b.t > .12 + b.k * .34) { a.shots.push({ k: 'gob', x: b.x + (b.dir < 0 ? -4 : b.w - 4), y: b.y + 14, w: 8, h: 8, vx: b.dir * (55 + b.k * 48), vy: -210, t: 0 }); b.k++; say(W, 'shoot'); } if (b.t > 1.3) set('walk'); }
+    const v = b.vx; if (moveX(a, b, v * dt)) { if (b.st === 'charge') { set('stun'); say(W, 'slam'); } b.vx = 0; }
+    const air = b.st === 'leap'; b.vy = Math.min(CFG.maxFall, b.vy + CFG.gFall * dt); const m = moveY(a, b, b.vy * dt); if (m === -1) b.vy = 20;
+    if (m === 1) { b.vy = 0; if (air) { say(W, 'slam'); if (!b.away) [-1, 1].forEach(d => a.shots.push({ k: 'wave', x: b.x + b.w / 2 - 5 + d * 18, y: b.y + b.h - 10, w: 10, h: 10, vx: d * 105 * sp, vy: 0, t: 0 })); b.away = false; set('walk'); } } }
+    if (p.st !== 'play') return;
+    const body = { x: b.x + 4, y: b.y + 2, w: b.w - 8, h: b.h - 2 };
+    if (ov(p, body)) { if (p.vy > 0 && p.y + p.h - body.y < 13) { p.vy = -(W.hold ? CFG.jump * .95 : 190); p.jh = W.hold; p.gr = false; if (!b.inv) { strike(W, 3); puff(W, p.x + 5, b.y); } else say(W, 'bump'); b.safe = Math.max(b.safe, .3); } else if (!b.safe && !(b.k === 'owl' && b.st === 'stun')) hurt(W); }
+  }
+  /* Ledena sova: kruži van dohvata. Obrušavanje je zabije u snijeg i tada je ranjiva.
+     Uz to otresa ledenice i zamasima krila gura junaka dok se kotrljaju grudve. */
+  const OWL = [['dive'], ['drop', 'dive'], ['gust', 'dive', 'drop', 'dive']];
+  function stepOwl(W, b, dt, ph, sp, set) {
+    const a = W.a, p = W.p, lo = (b.l + 1) * T + 2, hi = b.r * T - b.w - 2, mid = (lo + hi) / 2, top = 60, clampX = x => Math.max(lo, Math.min(hi, x)), near = (y, k = 6) => { b.y += (y - b.y) * Math.min(1, dt * k); };
+    b.vx = 0;
+    if (b.st === 'roar') { near(top); if (b.t > 1.4) set('fly'); }
+    else if (b.st === 'fly') { b.vx = b.dir * 74 * sp; b.x += b.vx * dt; if (b.x <= lo || b.x >= hi) { b.x = clampX(b.x); b.dir = b.x <= lo ? 1 : -1; } near(top + Math.sin(b.t * 4) * 8); if (b.t > 1.6 / sp) { b.next = OWL[ph][b.n++ % OWL[ph].length]; set('tele'); if (b.next === 'gust') b.side = p.x + 5 < mid ? 1 : -1; } }
+    else if (b.st === 'tele') { const go = b.next === 'dive' ? p.x + 5 - b.w / 2 : b.next === 'gust' ? (b.side > 0 ? hi : lo) : b.x; b.x = clampX(b.x + Math.max(-150 * sp * dt, Math.min(150 * sp * dt, go - b.x))); near(b.next === 'dive' ? top - 12 : top);
+      if (b.t > (b.next === 'drop' ? .4 : .8 / sp) && (b.next !== 'gust' || Math.abs(go - b.x) < 3)) { set(b.next); b.vy = 40; b.k2 = 0; if (b.st === 'dive') say(W, 'swoop');
+        if (b.st === 'drop') { const n = 3 + ph; for (let k = 0; k < n; k++) a.shots.push({ k: 'ice', x: Math.max(lo, Math.min(b.r * T - 12, p.x + 1 + (k - (n - 1) / 2) * 40)), y: 34, w: 8, h: 14, vx: 0, vy: 0, t: 0, wait: .55 + k * .1 }); say(W, 'crack'); } } }
+    else if (b.st === 'dive') { b.vy = Math.min(300, b.vy + 900 * dt); if (moveY(a, b, b.vy * dt) === 1) { b.vy = 0; set('stun'); say(W, 'slam'); if (ph) [-1, 1].forEach(d => a.shots.push({ k: 'ball', x: b.x + b.w / 2 - 5 + d * 20, y: b.y + b.h - 10, w: 10, h: 10, vx: d * 100 * sp, vy: 0, t: 0 })); } }
+    else if (b.st === 'stun') { if (b.t > 1.7 / sp) set('rise'); }
+    else if (b.st === 'rise') { b.y = Math.max(top, b.y - 150 * dt); if (b.y <= top) { b.dir = p.x + 5 < mid ? 1 : -1; set('fly'); } }
+    else if (b.st === 'drop') { near(top); if (b.t > .9) set('fly'); }
+    else if (b.st === 'gust') { near(top + 30); b.dir = -b.side; if (b.t > .2 && b.t < 2) W.push = -b.side * 58; if (b.k2 < 3 && b.t > .3 + b.k2 * .62) { a.shots.push({ k: 'ball', x: b.side > 0 ? b.r * T - 14 : (b.l + 1) * T + 4, y: 198, w: 10, h: 10, vx: -b.side * (95 + 14 * b.k2) * sp, vy: 0, t: 0 }); b.k2++; say(W, 'wind'); } if (b.t > 2.2) set('fly'); }
+  }
+  function stepShots(W, dt) { const a = W.a, p = W.p;
+    for (const q of a.shots) { q.t += dt; if (q.k === 'ice') { if (q.t < q.wait) continue; q.vy = Math.min(290, q.vy + 700 * dt); if (moveY(a, q, q.vy * dt)) { q.end = true; puff(W, q.x + 4, q.y + 10); say(W, 'shatter'); } }
+      if (q.k === 'gob') q.vy += 520 * dt; if (moveX(a, q, q.vx * dt) || (q.k === 'gob' && moveY(a, q, q.vy * dt)) || q.t > 4) { q.end = true; puff(W, q.x + 4, q.y + 4); }
+      if (!q.end && p.st === 'play' && ov({ x: p.x + 2, y: p.y + 2, w: p.w - 4, h: p.h - 2 }, q)) hurt(W); }
+    a.shots = a.shots.filter(q => !q.end); }
+
+  function stepThings(W, dt) {
+    stepShots(W, dt);
+    const a = W.a, p = W.p, s = W.s;
+    for (const o of a.it) {
+      if (o.em) { o.em = Math.max(0, o.em - dt); o.y = o.ty + 14 * o.em * 2; if (o.em) continue; o.y = o.ty; }
+      if (o.k !== 'ember') { if (moveX(a, o, o.vx * dt)) o.vx = -o.vx; } o.vy = Math.min(CFG.maxFall, o.vy + CFG.gFall * dt); if (moveY(a, o, o.vy * dt) === 1) o.vy = 0;
+      if (p.st === 'play' && ov(p, o)) { o.got = true; if (o.k === 'clover') life(W, o.x, o.y - 6); else { score(W, 1000, o.x, o.y - 6); const n = o.k === 'ember' ? 2 : Math.max(1, s.power); if (n !== s.power) p.flash = .6; s.power = n; say(W, 'power'); } }
+    }
+    a.it = a.it.filter(o => !o.got && o.y < 260 && o.x > a.cam - 40);
+    for (const q of a.sp) { q.t += dt; q.vy = Math.min(260, q.vy + 800 * dt); if (moveX(a, q, q.vx * dt)) q.end = true; const m = moveY(a, q, q.vy * dt); if (m === 1) q.vy = -165; else if (m === -1) q.vy = 20;
+      for (const e of a.en) if (!q.end && e.on && e.st !== 'dead' && e.k !== 'b' && ov(q, e)) { q.end = true; knock(W, e, Math.sign(q.vx)); score(W, 200, e.x, e.y - 6); say(W, 'kick'); }
+      const b = a.boss; if (!q.end && fight(a) && b.hp > 0 && ov(q, b)) { q.end = true; if (!b.inv) strike(W, 1); else say(W, 'bump'); }
+      if (q.end) puff(W, q.x + 4, q.y + 4); }
+    a.sp = a.sp.filter(q => !q.end && q.y < 250 && q.x > a.cam - 12 && q.x < a.cam + W.vw + 4);
+    for (const f of a.fx) { f.t += dt; if (f.k === 'txt') f.y -= 26 * dt; else { if (f.k !== 'puff' && f.k !== 'dust') f.vy += 760 * dt; f.x += (f.vx || 0) * dt; f.y += f.vy * dt; } }
+    a.fx = a.fx.filter(f => f.t < f.life); a.bump.forEach(b => b.t += dt); a.bump = a.bump.filter(b => b.t < .18);
+  }
+
+  // kamera ide samo naprijed; tajna soba uža od pogleda stoji u sredini
+  function camera(W) { const a = W.a, end = a.w * T - W.vw; if (end <= 0) { a.cam = end / 2; return; }
+    if (fight(a)) { const L = a.boss.l * T, R = (a.boss.r + 1) * T, c = R - L <= W.vw ? (L + R - W.vw) / 2 : Math.max(L, Math.min(R - W.vw, W.p.x + 5 - W.vw / 2)); a.cam += Math.max(-4, Math.min(4, Math.min(c, end) - a.cam)); return; }
+    const lim = Math.min(end, a.flag ? a.flag.x - W.vw + 98 : 1e9); a.cam = Math.min(Math.max(a.cam, Math.min(W.p.x - W.vw * .4, lim)), Math.max(0, lim)); }
+  function step(W, inp, dt = CFG.STEP) {
+    const a = W.a, p = W.p; W.t += dt; if (p.st !== 'dead' && !W.over && !['slide', 'home', 'in'].includes(p.st)) W.clock += dt;
+    if (p.st === 'dead') { stepPlayer(W, inp, dt); a.fx.forEach(f => f.t += dt); return; }
+    for (const q of a.pl) { q.t += dt; const k = (1 - Math.cos(q.t / q.T * Math.PI * 2)) / 2, x = q.bx + q.ax * k, y = q.by + q.ay * k; q.dx = x - q.x; q.dy = y - q.y; q.x = x; q.y = y; }
+    const c = W.t % 5.2, old = W.gust; W.gust = c < 2.2 ? Math.sin(c / 2.2 * Math.PI) : 0; if (W.gust && !old && a.winds.some(q => p.x > q.x0 - 120 && p.x < q.x1)) say(W, 'wind');
+    stepPlayer(W, inp, dt); if (p.st === 'dead') return;
+    if (W.a !== a) return;
+    stepFoes(W, dt); stepBoss(W, dt); stepThings(W, dt);
+    if (p.st === 'play') { const was = W.time; W.time = Math.max(0, W.time - dt * CFG.timeRate); if (was > 60 && W.time <= 60) say(W, 'hurry'); if (!W.time) die(W); }
+    camera(W);
+  }
+  return { create, step, camera, fight, solid, hits, tile };
+})();
+
+/* =====================================================================
+   5. ZVUK: efekti i originalna muzika kroz Web Audio
+   Melodija: nota po koraku, "-" produžava, "." pauza.
+   ===================================================================== */
+const AUDIO = (() => {
+  let ac, out, mus, noise, song = null, pos = 0, next = 0, fast = 1, muted = false, music = true;
+  const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const hz = n => { const m = /^([A-G])([#b]?)(\d)$/.exec(n); return 440 * 2 ** ((N[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (m[3] - 4) * 12 - 9) / 12); };
+  const seq = s => { const o = []; let last = null; s.trim().split(/[\s|]+/).forEach((t, i) => { if (t === '-') { if (last) last.n++; } else if (t === '.') last = null; else { last = { f: hz(t), n: 1 }; o[i] = last; } o.length = i + 1; }); return o; };
+  const S = (step, lead, harm, bass, hat, w = 'square') => ({ step, w, lead: seq(lead), harm: seq(harm), bass: seq(bass), hat });
+  const SONGS = {
+    livada: S(.165,
+      `D5 - A4 B4 D5 - F#5 E5 | E5 - B4 D5 A4 - - . | G4 - B4 D5 E5 - D5 B4 | A4 B4 D5 F#4 A4 - - . |
+       B4 - D5 F#5 A5 - F#5 D5 | G5 - F#5 D5 E5 - - . | G4 B4 E5 - D5 - B4 A4 | F#4 - A4 - D5 - - .`,
+      `F#4 - - - A4 - - - | G4 - - - F#4 - - - | D4 - - - G4 - - - | F#4 - - - E4 - - - | F#4 - - - D5 - - - | B4 - - - G4 - - - | E4 - - - G4 - - - | D4 - - - F#4 - - -`,
+      `D3 . A3 . D3 . A3 . | E3 . B3 . D3 . A3 . | G2 . D3 . G2 . D3 . | A2 . E3 . A2 . E3 . | B2 . F#3 . B2 . F#3 . | G2 . D3 . E3 . B2 . | E3 . B2 . G2 . D3 . | A2 . E3 . D3 . A2 .`, 'x.o.x.oo'),
+    podzemlje: S(.21,
+      `A4 - - E5 - - D5 - | - . C5 - B4 - - . | F4 - - C5 - - B4 - | - . G#4 - A4 - - . | A4 - - E5 - - F5 - | - . E5 - C5 - - . | D5 - - A4 - - B4 - | - . . . . . . .`,
+      `. . C4 . . . C4 . | . . E4 . . . D4 . | . . A3 . . . A3 . | . . B3 . . . C4 . | . . C4 . . . D4 . | . . C4 . . . E4 . | . . F4 . . . D4 . | . . E4 . . . G#4 .`,
+      `A2 - - - - - - . | E2 - - - - - - . | F2 - - - - - - . | E2 - - - A2 - - . | A2 - - - D3 - - . | C3 - - - A2 - - . | D3 - - - F2 - - . | E2 - - - E3 - - .`, 'x.....o.', 'triangle'),
+    krosnje: S(.18,
+      `A4 - C5 F5 - E5 | C5 - A4 G4 - - | A4 - B4 D5 - B4 | G4 - B4 C5 - - | F5 - E5 C5 - A4 | D5 - C5 A4 - G4 | A4 C5 D5 E5 - C5 | F4 - - F5 - .`,
+      `. F4 A4 . F4 A4 | . E4 A4 . E4 G4 | . D4 G4 . D4 G4 | . E4 G4 . E4 G4 | . F4 A4 . F4 A4 | . D4 A4 . D4 A4 | . C4 G4 . C4 G4 | . A3 F4 . A3 C4`,
+      `F2 - - F3 - - | A2 - - E3 - - | G2 - - D3 - - | C3 - - G2 - - | F2 - - C3 - - | D3 - - A2 - - | C3 - - G2 - - | F2 - - C3 - -`, 'x.ox.o'),
+    tvrdjava: S(.135,
+      `E4 . E4 F4 - . G4 . | F4 - E4 . B3 - - . | E4 . G4 A4 - . Bb4 . | A4 - G4 . E4 - - . | B4 . B4 C5 - . B4 . | A4 - F4 . A4 - - . | G4 . F4 E4 - . F4 . | D#4 - F#4 . E4 - - .`,
+      `B3 . . . C4 . . . | A3 . . . G3 . . . | B3 . . . E4 . . . | D4 . . . B3 . . . | G4 . . . G4 . . . | F4 . . . C4 . . . | E4 . . . C4 . . . | B3 . . . B3 . . .`,
+      `E2 E2 . E2 F2 . E2 . | F2 F2 . F2 E2 . B2 . | E2 E2 . E2 G2 . E2 . | D3 D3 . D3 E2 . B2 . | E2 E2 . E2 G2 . E2 . | F2 F2 . F2 A2 . F2 . | C3 C3 . C3 A2 . A2 . | B2 B2 . B2 E2 . E2 .`, 'x.oxx.o.'),
+    zima: S(.2,
+      `E5 - B4 - G4 - B4 - | A4 - C5 - E5 - - . | D5 - A4 - F#4 - A4 - | G4 - B4 - D5 - - . | E5 - G5 - F#5 - E5 - | C5 - E5 - D5 - B4 - | A4 - B4 C5 B4 - A4 - | F#4 - D#5 - E5 - - .`,
+      `. G4 . E4 . G4 . E4 | . E4 . C4 . E4 . A4 | . F#4 . D4 . F#4 . D4 | . D4 . B3 . G4 . B3 | . G4 . B4 . G4 . B4 | . E4 . G4 . F#4 . D4 | . C4 . E4 . E4 . C4 | . A3 . F#4 . G4 . B3`,
+      `E3 - - - B2 - - . | A2 - - - E3 - - . | D3 - - - A2 - - . | G2 - - - D3 - - . | E3 - - - B2 - - . | C3 - - - G2 - - . | A2 - - - E2 - - . | B2 - - - E2 - - .`, 'o...o.o.', 'triangle'),
+    sova: S(.14,
+      `B4 . - F5 - . E5 . | D5 - C5 . B4 - - . | B4 . D5 . G#5 - F5 . | E5 - D5 . F5 - - . | A5 - G#5 . F5 . D5 . | E5 - C5 . B4 - - . | C5 . B4 . Bb4 . A4 . | G#4 - B4 . E5 - - .`,
+      `E4 . . . E4 . . . | F4 . . . F4 . . . | E4 . . . E4 . . . | A4 . . . G#4 . . . | D4 . . . D4 . . . | E4 . . . E4 . . . | F4 . . . F4 . . . | E4 . . . G#4 . . .`,
+      `E2 . E3 E2 . B2 . E2 | F2 . F3 F2 . C3 . F2 | E2 . E3 E2 . B2 . E2 | A2 . A3 A2 . E3 . A2 | D3 . D3 D3 . A2 . D3 | E2 . E3 E2 . B2 . E2 | F2 . F3 F2 . C3 . F2 | E2 . E3 E2 . G#2 . B2`, 'x.o.xxo.'),
+    boss: S(.125,
+      `D4 . F4 . Ab4 - G4 . | F4 . D4 . C#4 - - . | D4 . F4 . B4 - Bb4 . | A4 - Ab4 . F4 - - . | D5 - C5 . Ab4 . F4 . | G4 - F4 . D4 - - . | Bb4 . A4 . Ab4 . G4 . | F#4 - C#4 . D4 - - .`,
+      `A3 . . A3 . . A3 . | Ab3 . . Ab3 . . Ab3 . | A3 . . A3 . . A3 . | F3 . . F3 . . F3 . | F4 . . F4 . . F4 . | D4 . . D4 . . B3 . | G3 . . G3 . . G3 . | A3 . . A3 . . A3 .`,
+      `D2 D2 D3 D2 . D2 F2 . | Ab2 Ab2 . Ab2 C#3 . A2 . | D2 D2 D3 D2 . D2 G2 . | F2 F2 . F2 C#3 . A2 . | Bb2 Bb2 . Bb2 F2 . F2 . | G2 G2 . G2 D2 . D2 . | Eb2 Eb2 . Eb2 G2 . G2 . | A2 A2 . A2 D2 . D2 .`, 'x.xox.xo', 'sawtooth'),
+    meni: S(.23,
+      `F#4 - A4 - D5 - - - | C#5 - A4 - E4 - - - | G4 - B4 - E5 - D5 - | A4 - - - . . . . | B4 - D5 - F#5 - E5 - | D5 - B4 - G4 - - - | A4 - G4 - E4 - F#4 - | D4 - - - . . . .`,
+      `. D4 . F#4 . D4 . F#4 | . C#4 . E4 . C#4 . E4 | . B3 . E4 . B3 . E4 | . C#4 . E4 . G4 . E4 | . D4 . F#4 . D4 . F#4 | . B3 . D4 . B3 . D4 | . C#4 . E4 . C#4 . E4 | . A3 . D4 . F#4 . A4`,
+      `D3 - - - - - - . | A2 - - - - - - . | E3 - - - - - - . | A2 - - - - - - . | B2 - - - - - - . | G2 - - - - - - . | A2 - - - - - - . | D3 - - - - - - .`, '........', 'triangle')
+  };
+  function init() { if (ac) { if (ac.state !== 'running') ac.resume().catch(() => {}); return; }
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    try { ac = new C(); } catch (e) { return; }
+    out = ac.createGain(); out.gain.value = muted ? 0 : .5; out.connect(ac.destination); mus = ac.createGain(); mus.gain.value = music ? .5 : 0; mus.connect(out);
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); let v = 0; for (let i = 0; i < d.length; i++) { if (i % 3 === 0) v = Math.random() * 2 - 1; d[i] = v; } next = ac.currentTime + .1; }
+  function tone(type, f0, f1, t, len, vol, dest = out) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + len);
+    g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, t + len * .55); g.gain.linearRampToValueAtTime(0, t + len); o.connect(g).connect(dest); o.start(t); o.stop(t + len + .02); }
+  function hiss(t, len, vol, freq, dest = out) { const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); s.buffer = noise; f.type = freq > 3000 ? 'highpass' : 'lowpass'; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.linearRampToValueAtTime(0, t + len); s.connect(f).connect(g).connect(dest); s.start(t, Math.random() * .5, len + .02); }
+  const run = (notes, d, type = 'square', v = .16) => t => notes.split(' ').forEach((n, i) => n !== '.' && tone(type, hz(n), hz(n), t + i * d, d * 1.15, v));
+  const FX = {
+    jump: t => tone('square', 210, 520, t, .16, .13), stomp: t => { tone('triangle', 420, 90, t, .13, .4); hiss(t, .05, .12, 2000); }, kick: t => tone('square', 160, 640, t, .08, .16),
+    coin: t => { tone('triangle', 1174, 1174, t, .05, .3); tone('triangle', 1480, 1480, t + .045, .05, .3); tone('triangle', 1760, 1760, t + .09, .16, .3); },
+    medal: run('A5 E6', .06, 'triangle', .32), nomedal: t => tone('triangle', 160, 130, t, .08, .2),
+    gold: run('F#5 A5 C#6 E6 . F#6', .07, 'triangle', .32), boss: t => { tone('sawtooth', 70, 150, t, .5, .22); tone('sawtooth', 150, 48, t + .5, .7, .24); hiss(t + .1, 1, .2, 700); }, bosshit: t => { tone('sawtooth', 300, 70, t, .28, .2); hiss(t, .12, .25, 1800); },
+    crack: t => { hiss(t, .04, .22, 5000); hiss(t + .08, .04, .2, 5000); tone('square', 1500, 900, t, .04, .06); }, shatter: t => { hiss(t, .16, .24, 4500); tone('triangle', 2100, 1100, t, .1, .14); }, wind: t => { hiss(t, .9, .14, 800); hiss(t + .25, .7, .1, 1600); }, swoop: t => { tone('sawtooth', 900, 180, t, .35, .13); hiss(t, .3, .14, 2500); }, hoot: t => { tone('triangle', 420, 330, t, .3, .45); tone('triangle', 420, 330, t + .42, .18, .4); tone('triangle', 430, 300, t + .66, .6, .45); },
+    slam: t => { tone('triangle', 100, 34, t, .28, .5); hiss(t, .2, .3, 500); }, leap: t => tone('sawtooth', 90, 260, t, .25, .15), bossdie: t => { for (let k = 0; k < 6; k++) { tone('sawtooth', 320 - k * 40, 60, t + k * .22, .2, .16); hiss(t + k * .22, .2, .25, 900); } }, open: run('D4 F#4 A4 D5 F#5 A5 . D6', .08),
+    land: t => tone('triangle', 95, 60, t, .05, .22),
+    bump: t => tone('triangle', 130, 70, t, .09, .4), break: t => { hiss(t, .22, .35, 1400); tone('square', 180, 60, t, .12, .1); }, sprout: t => tone('triangle', 260, 880, t, .4, .25),
+    power: run('D4 F#4 A4 B4 D5 F#5 A5', .055), hurt: t => { tone('sawtooth', 520, 130, t, .3, .13); }, shoot: t => { tone('square', 900, 300, t, .09, .1); hiss(t, .05, .08, 5000); },
+    life: run('A4 D5 E5 A5 . D6', .075, 'triangle', .3), warp: t => [0, .11, .22].forEach((d, i) => tone('triangle', 340 - i * 70, 150 - i * 30, t + d, .1, .35)), check: run('A4 E5 A5', .08, 'triangle', .3),
+    flag: run('D5 A4 D5 F#5 A5 D6', .1), clear: run('D4 F#4 A4 D5 . B4 D5 F#5 A5 . G5 A5 B5 D6', .105), die: run('F#4 F4 E4 . C#4 . B3 A3 F#3 D3', .12), over: run('A4 . F4 . D4 . E4 . C4 . A3 .', .17, 'triangle', .3),
+    hurry: run('B5 . B5 . B5', .08), tick: t => tone('square', 1320, 1320, t, .025, .08), move: t => tone('square', 440, 440, t, .04, .09), ok: run('D5 A5', .06), pause: run('A4 E4 A4', .06), win: run('D4 A4 D5 E5 F#5 . D5 F#5 A5 . B5 . A5 D6', .13)
+  };
+  return {
+    init, sleep(v) { if (!ac) return; (v ? ac.suspend() : ac.resume()).catch(() => {}); }, sfx(n) { if (ac && ac.state === 'running' && FX[n]) FX[n](ac.currentTime + .005); },
+    play(n) { if (song !== n) { song = n; pos = 0; fast = 1; if (ac) next = ac.currentTime + .08; } }, stop() { song = null; }, speed(v) { fast = v; },
+    tick() { if (!ac || !song || ac.state !== 'running') return; const s = SONGS[song]; if (next < ac.currentTime - .3) next = ac.currentTime + .05;
+      while (next < ac.currentTime + .16) { const L = s.lead.length, i = pos % L, d = s.step / fast, a = s.lead[i], b = s.harm[i], c = s.bass[i], h = s.hat[i % s.hat.length];
+        if (a) tone(s.w, a.f, a.f, next, a.n * d * .92, s.w === 'square' ? .13 : s.w === 'sawtooth' ? .11 : .32, mus); if (b) tone('square', b.f, b.f, next, b.n * d * .8, .05, mus); if (c) tone('triangle', c.f, c.f, next, c.n * d * .9, .36, mus);
+        if (h === 'x') hiss(next, .06, .16, 900, mus); else if (h === 'o') hiss(next, .03, .07, 7000, mus); pos++; next += d; } },
+    setMute(v) { muted = v; if (out) out.gain.value = v ? 0 : .5; }, setMusic(v) { music = v; if (mus) mus.gain.value = v ? .5 : 0; }, get muted() { return muted; }, get music() { return music; },
+    SONGS
+  };
+})();
+
+/* =====================================================================
+   6. CRTANJE: pozadine, svijet, HUD i ekrani
+   ===================================================================== */
+const RENDER = (() => {
+  const A = ART, D = A.D, W = CFG.W, H = CFG.H, T = CFG.TILE, INK = A.INK, R = Math.round;
+  const make = (w, h, fn) => { const c = A.cv(w, h), g = c.getContext('2d'); fn(g, A.tools(g)); return c; };
+  const flipC = c => make(c.width, c.height, g => { g.scale(-1, 1); g.drawImage(c, -c.width, 0); });
+  const pair = c => ({ r: c, l: flipC(c) });
+  // ---------- spriteovi u oba smjera
+  const hero = {}; [['n', A.HP.n], ['f', A.HP.f], ['g', A.HP.g]].forEach(([k, P]) => ['idle', 'run', 'jump'].forEach(p => { hero['s' + k + p] = pair(A.small(p, P)); hero['b' + k + p] = pair(A.big(p, P)); hero['d' + k] = pair(A.duck(P)); }));
+  const left = c => ({ l: c, r: flipC(c) }), SPR = { w: [left(A.weevil(0)), left(A.weevil(1))], s: [left(A.snail(0)), left(A.snail(1))], shell: pair(A.shell()), m: [left(A.moth(0)), left(A.moth(1))], j: [left(A.hedgehog(0)), left(A.hedgehog(1))] };
+  const QUEEN = { a: left(A.queen(0)), b: left(A.queen(1)), stun: left(A.queen(0, 'stun')) }, goldC = A.gold(), MINI = [A.mini(false), A.mini(true)], MED = [0, 1, 2].map(k => [0, 1, 2, 3].map(m => A.medal(k, m))), MEDS = [0, 1, 2].map(k => [0, 1, 2, 3].map(m => A.medalS(k, m))), gateC = A.gate(), iceC = A.ice(), icicleC = A.icicle(), ballC = A.snowball(), OWLS = { up: A.owl(0), down: A.owl(1), dive: A.owl(0, 'dive'), stun: A.owl(1, 'stun') };
+  const spark = A.spark(), amber = A.amber(), ITEM = { drop: A.drop(), ember: A.ember(), clover: A.clover() };
+  const coinF = [amber, make(12, 14, g => g.drawImage(amber, 2, 0, 8, 14)), make(12, 14, g => g.drawImage(amber, 4, 0, 4, 14))];
+  const TILES = {}; ['livada', 'podzemlje', 'krosnje', 'tvrdjava', 'zima'].forEach(t => { const cold = t === 'podzemlje'; TILES[t] = { top: A.ground(t, true), in: A.ground(t, false), log: A.logs(cold), q: A.basket(), u: A.basket(true) }; });
+  const COLD = ['#5a5390', '#7f7ab4', '#2c2750', '#a7a3d6', '#7f7ab4'], cache = {};
+  const memo = (k, f) => cache[k] || (cache[k] = f());
+  const stump = (h, cold) => memo('st' + h + cold, () => make(34, h * T + 2, g => D.stump(g, 0, 0, h * T, cold ? COLD : undefined)));
+  const home = make(110, 122, g => D.home(g, 16, 122));
+  const branch = n => memo('br' + n, () => { const w = n * T, x0 = n * 3; return make(w, 170, (g, p) => { const cx = w / 2 | 0, cs = ['#b0522c', '#d08c34', '#c9782e', '#a8a03a', '#7f9a3e'];
+    p.r(cx - 7, 12, 14, 160, INK); p.r(cx - 6, 12, 12, 160, '#8b5542'); p.r(cx - 4, 12, 2, 160, '#ab7253'); p.r(cx + 2, 12, 2, 160, '#6b3d38');
+    for (let k = 0; k < 14; k++) { p.r(cx - 7 - k, 26 - k, 5, 3, '#6b3d38'); p.r(cx + 2 + k, 26 - k, 5, 3, '#6b3d38'); }
+    p.r(0, 0, w, 13, INK); p.r(1, 6, w - 2, 6, '#8b5542'); p.r(1, 8, w - 2, 1, '#ab7253');
+    for (let x = 0; x < w; x += 4) { const n2 = (x * 7 + x0) % 5, h = 5 + n2 * 2; p.r(x, 0, 4, h, cs[n2]); p.r(x + 1, h, 2, 2, cs[n2]); p.r(x + 1, 2, 1, h - 2, 'rgba(42,26,46,.35)'); } p.r(0, 0, w, 1, '#f3d17a'); }); });
+  const plank = make(40, 9, (g, p) => { p.r(0, 0, 40, 8, INK); p.r(1, 1, 38, 6, '#b87842'); p.r(1, 1, 38, 2, '#ffdc98'); [8, 20, 31].forEach(x => p.r(x, 3, 1, 4, '#6b3d38')); });
+  const bush = make(42, 16, g => D.bush(g, 0, 0));
+  const cloud = (a, b) => make(50, 16, g => D.cloud(g, 0, 0, a, b));
+  // ---------- pozadine: slojevi koji se ponavljaju na 512 px
+  const wrap = (xs, f) => xs.forEach(o => [-512, 0, 512].forEach(k => f(o[0] + k, ...o.slice(1))));
+  const pine = (g, x, base, h, c, l) => { const p = A.tools(g); p.r(x - 2, base - 12, 4, 60, '#4a4468'); for (let k = 0; k < 3; k++) { const y0 = base - h + k * h * .24, hh = h * .42; for (let y = 0; y < hh; y++) { const w = Math.round((y + 1) * (.34 + k * .09)); p.r(x - w, Math.round(y0 + y), w * 2, 1, c); if (y < hh * .5) p.r(x - w, Math.round(y0 + y), Math.max(1, Math.round(w * .9)), 1, l); } } };
+  const BG = {
+    zima: { sky: make(W, H, (g, p) => { D.sky(g, ['#4a5a94', '#6f7db4', '#a196c4', '#d7b3c8', '#f3d3cf']); [[22, 40], [70, 58], [118, 36], [164, 62], [214, 44], [240, 74], [44, 78]].forEach(([x, y]) => p.r(x, y, 1, 1, '#fff')); }), sun: make(46, 46, (g, p) => { p.e(23, 23, 15, 15, '#fdf3ea'); p.e(19, 19, 3, 3, '#ead6da'); p.e(28, 27, 4, 3.4, '#ead6da'); }), layers: [
+      [.15, make(512, H, g => wrap([[60, 100, 70], [200, 90, 88], [340, 110, 64], [470, 80, 82]], (x, w, h) => D.hill(g, x, 240, w, h + 32, '#a9b3da', '#bcc6e6')))],
+      [.3, make(512, H, g => wrap([[20, 60], [58, 44], [130, 70], [176, 50], [250, 62], [296, 42], [356, 74], [404, 52], [470, 64]], (x, h) => pine(g, x, 214, h, '#5b7aa6', '#cfdff0')))],
+      [.5, make(512, H, g => { wrap([[90, 80, 22], [230, 70, 30], [390, 100, 24]], (x, w, h) => D.hill(g, x, 240, w, h + 32, '#c3d3ea', '#d8e4f3')); wrap([[84, 46], [214, 56], [324, 40], [440, 52]], (x, h) => pine(g, x, 212, h, '#3d6286', '#eaf3fa')); })]] },
+    livada: { sky: make(W, H, (g, p) => { D.sky(g, ['#8fc7bf', '#b7d8bd', '#e2e0b4', '#f8d9a4', '#f7bd8c']); }), sun: make(46, 46, (g, p) => { p.e(23, 23, 22, 22, '#fff0c0'); p.e(23, 23, 17, 17, '#fff9e0'); }), layers: [
+      [.08, make(512, H, g => { const c = cloud('#fff6e2', '#f3cfae'); [[18, 48], [150, 62], [270, 40], [392, 70], [450, 44]].forEach(([x, y]) => g.drawImage(c, x, y)); })],
+      [.2, make(512, H, g => wrap([[40, 90, 74], [190, 100, 58], [350, 110, 82], [470, 80, 60]], (x, w, h) => D.hill(g, x, 240, w, h + 32, '#8fb8a8', '#7aa89c')))],
+      [.4, make(512, H, g => wrap([[116, 74, 42], [250, 60, 46], [400, 90, 50]], (x, w, h) => D.hill(g, x, 240, w, h + 32, '#5f9a86', '#528a7a')))]] },
+    podzemlje: { sky: make(W, H, (g, p) => p.r(0, 0, W, H, '#17132e')), layers: [
+      [.25, make(512, H, (g, p) => { const o = []; for (let i = 0; i < 16; i++) o.push([i * 32 + 10, 60 + i * 37 % 50]); wrap(o, (x, h) => p.e(x, 240, 26, h + 32, '#211b40')); })],
+      [.55, make(512, H, (g, p) => wrap([[40, 20], [52, 12], [180, 16], [260, 24], [272, 14], [410, 18], [470, 12]], (x, h) => { if (x < 0 || x > 500) return; p.e(x + 3, 208 - h / 2, 14, 14, 'rgba(110,230,220,.08)'); for (let k = 0; k < h; k++) { const w = Math.min(6, 1 + k); p.r(x + 3 - (w >> 1), 208 - h + k, w, 1, '#2f7f86'); p.r(x + 3 - (w >> 1), 208 - h + k, Math.max(1, w >> 2), 1, '#7cc4c0'); } p.r(x - 1, 208, 8, 32, '#211b40'); }))]] },
+    krosnje: { sky: make(W, H, g => D.sky(g, ['#1f5a78', '#2f7f92', '#58a7a4', '#a5cfae', '#f0dca0'])), layers: [
+      [.1, make(512, H, g => { const a = cloud('#d8ecdc', '#86bdb8'), b = cloud('#fff6da', '#e6d8a4'); [[170, 60, a], [330, 84, a], [20, 150, b], [250, 176, b], [430, 160, b], [110, 196, b]].forEach(([x, y, c]) => g.drawImage(c, x, y)); })],
+      [.3, make(512, H, g => wrap([[22, 70], [92, 54], [168, 80], [236, 58], [310, 72], [380, 50], [452, 84]], (x, h) => D.tree(g, x, 240, h, '#4d8f8c', '#66a79c')))]] },
+    tvrdjava: { sky: make(W, H, (g, p) => p.r(0, 0, W, H, '#241326')), layers: [
+      [.4, make(480, H, (g, p) => { for (let y = 24, r = 0; y < 240; y += 12, r++) for (let x = -(r % 2) * 12; x < 480; x += 24) p.r(x, y, 23, 11, ((x + 480) % 480 * 7 + y * 5) % 5 ? '#2f1a31' : '#38203a');
+        [24, 136, 264, 376].forEach(x => { p.r(x, 60, 22, 46, INK); p.e(x + 11, 60, 11, 12, INK); p.r(x + 2, 60, 18, 44, '#8a3b2a'); p.e(x + 11, 60, 9, 10, '#8a3b2a'); p.r(x + 2, 86, 18, 18, '#b85628'); p.r(x + 10, 50, 2, 56, INK); p.r(x, 78, 22, 2, INK); });
+        [84, 200, 324, 436].forEach(x => { p.r(x, 66, 14, 40, '#1a6f70'); p.r(x, 66, 14, 3, '#b98032'); p.r(x, 106, 5, 5, '#1a6f70'); p.r(x + 9, 106, 5, 5, '#1a6f70'); p.e(x + 7, 84, 4, 5, '#b98032'); }); })]] }
+  };
+  function backdrop(g, th, cam, vw = W) { const b = BG[th]; for (let x = 0; x < vw; x += W) g.drawImage(b.sky, x, 0); if (b.sun) g.drawImage(b.sun, R(vw * .765) - 23, 95);
+    for (const [k, c] of b.layers) for (let x = -(((R(cam * k) % c.width) + c.width) % c.width); x < vw; x += c.width) g.drawImage(c, x, 0); }
+
+  function heroSprite(W0) { const p = W0.p, s = W0.s, big = p.h > 14, dead = p.st === 'dead'; let pose = 'idle';
+    if (p.st === 'play' && s.power && p.h === 14 && p.gr) return hero[s.power === 2 ? 'df' : s.skin ? 'dg' : 'dn'][p.face < 0 ? 'l' : 'r'];
+    if (dead || (!p.gr && ['play', 'dead'].includes(p.st))) pose = 'jump'; else if (p.st === 'slide') pose = 'jump'; else if ((Math.abs(p.vx) > 6 || p.st === 'home') && Math.floor(p.anim) % 2 === 0) pose = 'run';
+    const fire = s.power === 2 || (p.flash > 0 && Math.floor(p.flash * 16) % 2); return hero[(big ? 'b' : 's') + (fire ? 'f' : s.skin ? 'g' : 'n') + pose][p.face < 0 ? 'l' : 'r']; }
+  function drawHero(g, W0, cam) { const p = W0.p; if (p.st === 'in' || (p.inv > 0 && p.st === 'play' && Math.floor(p.inv * 14) % 2)) return; const c = heroSprite(W0), x = R(p.x + p.w / 2 - 9) - cam, y = R(p.y + p.h) - c.height + 1;
+    if (p.st === 'dead') { g.save(); g.translate(x + 9, y + 9); g.scale(1, -1); g.drawImage(c, -9, -9); g.restore(); }
+    else if (p.sq > 0) g.drawImage(c, x - 1, y + 3, c.width + 2, c.height - 3); else if (p.sq < 0) g.drawImage(c, x + 1, y - 2, c.width - 2, c.height + 2); else g.drawImage(c, x, y); }
+
+  function world(g, W0) {
+    const a = W0.a, cam = R(a.cam), vw = W0.vw, n = Math.ceil(vw / T), th = a.th, t = W0.t, p = W0.p, tl = TILES[th], c0 = Math.floor(cam / T), at = (x, y) => WORLD.tile(a, x, y), P = A.tools(g);
+    backdrop(g, th, cam, vw);
+    for (const f of a.pf) { const x = f.x0 * T - cam, w = (f.x1 - f.x0 + 1) * T; if (x < vw && x + w > 0) g.drawImage(branch(f.x1 - f.x0 + 1), x, f.y * T); }
+    if (th === 'livada' || th === 'krosnje') for (let x = Math.max(0, c0 - 3); x < c0 + n + 2; x++) if (x % 9 === 4 && [0, 1, 2].every(k => at(x + k, 13) === '#' && at(x + k, 12) !== '#')) g.drawImage(bush, x * T - cam, 195);
+    if (a.flag && a.flag.x - cam < vw + 60) { const x = a.flag.x - cam; g.drawImage(home, a.flag.home - 16 - cam, 208 - 122); D.post(g, x, a.flag.top, a.flag.base, R(a.flag.lamp)); }
+    for (const ck of a.ck) { const x = ck.x * T - cam, y = ck.y * T; if (x > -20 && x < vw + 20) { if (ck.on) P.e(x + 8, y - 21, 11, 11, 'rgba(255,214,110,.28)'); P.r(x + 6, y - 16, 4, 16, INK); P.r(x + 7, y - 16, 2, 16, '#b87842'); P.r(x + 3, y - 27, 11, 12, INK); P.r(x + 4, y - 25, 9, 8, ck.on ? '#ffb52e' : '#6a5560'); if (ck.on) P.r(x + 6, y - 24, 5, 6, '#fff3a8'); } }
+    for (const k of a.gold) if (!k.got) { const x = R(k.x) - 1 - cam, y = R(k.y + Math.sin(t * 3 + k.n) * 2); if (x < -20 || x > vw) continue; const old = W0.had >> k.n & 1; g.globalAlpha = old ? .5 : 1; if (!old) P.e(x + 8, y + 9, 12, 12, 'rgba(255,224,138,' + (.16 + .08 * Math.sin(t * 5)).toFixed(3) + ')'); g.drawImage(goldC, x, y); g.globalAlpha = 1; }
+    for (const o of a.it) g.drawImage(ITEM[o.k], R(o.x) - 2 - cam, R(o.y) - 3);
+    if (p.st === 'enter' || p.st === 'exit') drawHero(g, W0, cam);
+    for (const e of a.en) if (e.k === 'b' && e.on) { const x = R(e.x) - cam, y = R(e.y); P.e(x + 7, y + 5, 7, 7, '#a02a1e'); P.e(x + 7, y + 5, 6, 6, '#ff7a2a'); P.e(x + 6, y + 4, 3, 3, '#fff3a8'); }
+    // rupe u snijegu su tamne, da se ne pomiješaju sa bijelim brdima iza njih
+    if (th === 'zima') for (let x = c0; x <= c0 + n; x++) if (x >= 0 && x < a.w && at(x, 14) === ' ') ['#7f8dba', '#5d6a94', '#454f78', '#2f3759'].forEach((c, k) => P.r(x * T - cam, 208 + k * 8, T, 8, c));
+    // pločice
+    for (let x = c0; x <= c0 + n; x++) for (let y = 0; y < 15; y++) { const k = at(x, y); if (k === ' ' || k === '-' || k === 'T' || (x >= a.w && a.w * T >= vw)) continue; const X = x * T - cam; let Y = y * T;
+      const b = a.bump.length && a.bump.find(q => q.x === x && q.y === y); if (b) Y -= R(Math.sin(b.t / .18 * Math.PI) * 7);
+      if (k === '#') { const up = at(x, y - 1); g.drawImage(y > 0 && up !== '#' && up !== 'i' ? tl.top : tl.in, X, Y); if (th === 'podzemlje' && y === 2 && at(x, 3) !== '#' && x % 5 !== 2) { const h = 5 + x * 7 % 11; for (let q = 0; q < h; q++) P.r(X + 4 + (q >> 1), 48 + q, Math.max(1, 8 - q), 1, '#403a6b'); } }
+      else if (k === 'B' || k === 'L' || k === 'C') g.drawImage(tl.log, X, Y); else if (k === '?' || k === 'P') { g.drawImage(tl.q, X, Y); if ((t * 1.2 + x * .13) % 1 < .12) P.r(X + 5, Y + 5, 6, 6, '#fff3a8'); } else if (k === 'U') g.drawImage(tl.u, X, Y); else if (k === 'G') g.drawImage(gateC, X, Y); else if (k === 'i') { g.drawImage(iceC, X, Y); if ((t * .5 + x * .21) % 1 < .06) P.r(X + 10, Y + 4, 2, 2, '#fff'); }
+      else if (k === 'o') g.drawImage(coinF[[0, 0, 0, 1, 2, 1][Math.floor(t * 7) % 6]], X + 2, Y + 1);
+      else if (k === '^') { const w = Math.floor(t * 3 + x) % 2; if (at(x, y - 1) === '^') P.r(X, Y, T, T, '#ef7a1e'); else { P.r(X, Y + 6, T, 10, '#ffb52e'); P.r(X, Y + 6, T, 3, '#fff0b0'); P.r(X + 2 + w * 4, Y + 4, 8, 2, '#ffe08a'); } } }
+    if (th === 'tvrdjava') for (let x = c0; x <= c0 + n; x++) if (at(x, 14) === '^') P.r(x * T - cam + 5 + Math.floor(t * 2 + x) % 3, 229, 6, 2, '#ffb52e');
+    for (const s of a.st) { const x = s.x * T - cam; if (x < vw && x > -36) g.drawImage(stump(s.h, th === 'podzemlje'), x, s.y * T); if (s.warp && s.warp !== 'exit' && x < vw && x > -36 && Math.floor(t * 2) % 2) { const y = s.y * T - 14 ; P.r(x + 15, y, 2, 6, '#ffb52e'); P.r(x + 13, y + 5, 6, 2, '#ffb52e'); P.r(x + 15, y + 7, 2, 2, '#ffb52e'); } }
+    for (const q of a.pl) g.drawImage(plank, R(q.x) - cam, R(q.y));
+    for (const e of a.en) { if (!e.on || e.k === 'b') continue; if (e.k === 'c') { if (e.st !== 'dead' || e.t < 8) g.drawImage(icicleC, R(e.x) - 2 - cam + (e.st === 'shake' ? Math.floor(e.t * 30) % 2 * 2 - 1 : 0), R(e.y) - 1); continue; } const f = Math.floor(e.t * 6) % 2, d = e.vx > 0 ? 'r' : 'l'; let c; if (e.st === 'dead' && e.t > 8) continue;
+      if (e.k === 's' && (e.st === 'shell' || e.st === 'slide' || e.flip)) c = SPR.shell[e.st === 'slide' && Math.floor(e.t * 12) % 2 ? 'l' : 'r']; else c = SPR[e.k][f][d];
+      const sh = e.st === 'shell' && e.t > 4.8 ? Math.floor(e.t * 20) % 2 : 0, x = R(e.x + e.w / 2 - c.width / 2) - cam + sh, y = R(e.y + e.h) - c.height + (e.k === 'm' ? 2 : 1);
+      if (e.flat) g.drawImage(c, x, y + 11, c.width, 7); else if (e.flip) { g.save(); g.translate(x, y + c.height); g.scale(1, -1); g.drawImage(c, 0, 0); g.restore(); } else g.drawImage(c, x, y); }
+    for (const w of a.winds) { const x = w.x * T - cam, y = (w.y + 1) * T; if (x > -20 && x < vw + 20) { P.r(x + 7, y - 26, 3, 26, INK); P.r(x + 8, y - 26, 1, 26, '#b87842'); const n2 = 3 + R(W0.gust * 9), s = W0.gust > .1 ? Math.floor(t * 12) % 2 : 0; for (let k = 0; k < 4; k++) { const q = R((1 - W0.gust) * k * 4); P.r(x + 3 - k * (n2 > 5 ? 4 : 2), y - 26 + q + (k % 2 ? s : 0), 5, 7 - k, INK); P.r(x + 4 - k * (n2 > 5 ? 4 : 2), y - 25 + q + (k % 2 ? s : 0), 4, 5 - k, k % 2 ? '#fff4dc' : '#d9622b'); } } }
+    const O = a.boss; if (O && O.k === 'owl' && !O.gone && !(O.inv > .25 && Math.floor(O.inv * 16) % 2)) { const c = O.st === 'stun' || O.st === 'dead' ? OWLS.stun : O.st === 'dive' ? OWLS.dive : Math.floor(O.t * (O.st === 'gust' || O.st === 'rise' ? 14 : O.st === 'tele' ? 10 : 5)) % 2 ? OWLS.down : OWLS.up, sh = ['tele', 'roar', 'dead'].includes(O.st) ? Math.floor(O.t * 24) % 2 * 2 - 1 : 0, x = R(O.x + O.w / 2 - 34) - cam + sh, y = R(O.y + O.h) - 43;
+      if (O.st === 'tele' && O.next === 'dive') { const X = R(O.x + O.w / 2) - cam; P.e(X, 207, 6 + O.t * 12, 2.5, 'rgba(42,26,46,.35)'); } if (O.inv > 0 && O.inv <= .25) g.globalAlpha = .6; g.drawImage(c, x, y); g.globalAlpha = 1; if (O.st === 'stun') for (let k = 0; k < 3; k++) { const q = t * 5 + k * 2.1; P.r(x + 34 + R(Math.cos(q) * 14), y - 2 + R(Math.sin(q) * 3), 2, 2, '#fff3a8'); } }
+    const b = a.boss; if (b && b.k !== 'owl' && !b.gone && !(b.inv > .25 && Math.floor(b.inv * 16) % 2)) { const step = Math.abs(b.vx) > 5 && Math.floor(b.t * (b.st === 'charge' ? 14 : 6)) % 2, c = QUEEN[b.st === 'stun' || b.st === 'dead' ? 'stun' : step ? 'b' : 'a'][b.dir > 0 ? 'r' : 'l'], sh = ['tele', 'roar', 'dead'].includes(b.st) ? Math.floor(b.t * 24) % 2 * 2 - 1 : 0, dip = b.st === 'tele' ? 4 : 0, x = R(b.x + b.w / 2 - 26) - cam + sh, y = R(b.y + b.h) - 43;
+      if (b.inv > 0 && b.inv <= .25) g.globalAlpha = .6; g.drawImage(c, x, y + dip, 52, 44 - dip); g.globalAlpha = 1;
+      if (b.st === 'stun') for (let k = 0; k < 3; k++) { const q = t * 5 + k * 2.1; P.r(x + 26 + b.dir * 12 + R(Math.cos(q) * 12), y + 2 + R(Math.sin(q) * 3), 2, 2, '#fff3a8'); } }
+    for (const q of a.shots) { const x = R(q.x) - cam, y = R(q.y); if (q.k === 'gob') { P.e(x + 4, y + 4, 5, 5, '#a02a1e'); P.e(x + 4, y + 4, 4, 4, '#ff9a2e'); P.r(x + 2, y + 2, 2, 2, '#fff3a8'); } else if (q.k === 'ice') g.drawImage(icicleC, x - 2 + (q.t < q.wait ? Math.floor(q.t * 30) % 2 : 0), y - 1); else if (q.k === 'ball') g.drawImage(ballC, x - 1, y - 1 + Math.floor(q.t * 10) % 2); else { const h = 7 + Math.floor(t * 14) % 2 * 3; P.r(x, y + 10 - h, 10, h, INK); P.r(x + 1, y + 11 - h, 8, h - 1, '#c79ab0'); P.r(x + 3, y + 12 - h, 4, h - 2, '#fff4dc'); } }
+    for (const q of a.sp) g.drawImage(spark, R(q.x) - 1 - cam, R(q.y) - 1);
+    if (p.st !== 'enter' && p.st !== 'exit') drawHero(g, W0, cam);
+    for (const f of a.fx) { const x = R(f.x) - cam, y = R(f.y); if (f.k === 'txt') { A.text(g, f.v, x + 1, y + 1, INK); A.text(g, f.v, x, y); } else if (f.k === 'coin') g.drawImage(coinF[Math.floor(f.t * 16) % 3], x, y); else if (f.k === 'chip') { P.r(x, y, 6, 6, INK); P.r(x + 1, y + 1, 4, 4, th === 'podzemlje' ? '#a7a3d6' : '#f0c07c'); } else if (f.k === 'dust') { const q = f.t < .12 ? 4 : f.t < .22 ? 3 : 2; P.r(x - (q >> 1), y - (q >> 1), q, q, th === 'podzemlje' ? '#97d2cd' : th === 'tvrdjava' ? '#c79ab0' : '#fff4dc'); } else P.r(x - 1, y - 1, 3, 3, '#fff4dc'); }
+    // snijeg pada stalno, a za vrijeme naleta leti ulijevo
+    if (th === 'zima') { const G2 = Math.max(W0.gust * (a.winds.some(q => cam + vw > q.x0 && cam < q.x1) ? 1 : 0), Math.abs(W0.push) / 60); for (let k = 0; k < 54; k++) { const d = .5 + k % 3 * .3, X = (((k * 97.3 - t * 14 * d - cam * d + Math.sin(t + k) * 6) % (vw + 20)) + vw + 20) % (vw + 20) - 10, Y = 28 + (k * 53.7 + t * 26 * d) % 212; P.r(R(X), R(Y), k % 3 ? 1 : 2, k % 3 ? 1 : 2, k % 2 ? '#fff' : '#dbe8f5'); }
+      if (G2 > .15) for (let k = 0; k < 16; k++) { const s = W0.push > 0 ? 1 : -1, X = (((k * 61 + s * t * 260 * (1 + k % 3 * .2)) % (vw + 60)) + vw + 60) % (vw + 60) - 30; P.r(R(X), 40 + (k * 37) % 160, 10 + k % 4 * 5, 1, 'rgba(255,255,255,' + (G2 * .55).toFixed(2) + ')'); } }
+  }
+
+  const pad = (n, k) => String(Math.max(0, Math.floor(n))).padStart(k, '0');
+  const lifeIcon = A.small();
+  function hud(g, o) { const e = o.vw - W, m = R(e / 3), n = R(e * 2 / 3); g.fillStyle = INK; g.fillRect(0, 0, o.vw, 27); g.fillStyle = '#ffb52e'; g.fillRect(0, 27, o.vw, 1); const q = '#e3a98a';
+    A.text(g, 'BODOVI', 6, 5, q); A.text(g, pad(o.score, 6), 46, 5); A.text(g, 'NAJBOLJE', 154 + e, 5, q); A.text(g, pad(o.best, 6), 208 + e, 5);
+    g.drawImage(lifeIcon, 0, 1, 18, 9, 5, 16, 18, 9); A.text(g, '×' + o.lives, 25, 17); g.drawImage(amber, 0, 0, 12, 14, 62 + m, 14, 10, 12); A.text(g, '×' + pad(o.coins, 2), 75 + m, 17);
+    A.text(g, 'SVIJET', 112 + n, 17, q); A.text(g, String(o.world), 152 + n, 17); A.text(g, 'VRIJEME', 184 + e, 17, q); A.text(g, pad(Math.ceil(o.time), 3), 232 + e, 17, o.time < 60 && Math.floor(o.time * 2) % 2 ? '#ff7a3a' : '#ffb52e');
+    for (let k = 0; k < 3; k++) g.drawImage(MINI[o.gold >> k & 1], 89 + R(e / 2) + k * 12, 2);
+    if (o.muted) { const p = A.tools(g), x = 128 + R(e / 2); p.r(x, 6, 2, 5, q); p.r(x + 2, 5, 1, 7, q); p.r(x + 3, 4, 1, 9, q); A.text(g, '×', x + 6, 5, '#ff7a3a'); }
+    if (o.boss) { const c = R(o.vw / 2), p = A.tools(g), b = o.boss; const nm = b.k === 'owl' ? 'LEDENA SOVA' : 'KRALJICA ŽIŽAKA'; A.ctext(g, nm, c + 1, 36, INK); A.ctext(g, nm, c, 35, '#fff4dc'); p.r(c - 47, 45, 94, 8, INK); for (let k = 0; k < 9; k++) p.r(c - 45 + k * 10 + (k / 3 | 0), 47, 9, 4, k < b.hp ? (b.inv > 0 ? '#fff4dc' : b.k === 'owl' ? '#5cc9da' : '#d9622b') : '#54384f'); } }
+  const panel = (g, x, y, w, h) => { g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = '#ffb52e'; g.fillRect(x, y, w, h); g.fillStyle = INK; g.fillRect(x + 1, y + 1, w - 2, h - 2); };
+  function menu(g, items, sel, x, y, dy, t) { items.forEach((s, i) => A.text(g, s, x, y + i * dy, i === sel ? '#ffb52e' : '#fff4dc')); g.drawImage(spark, x - 15 - (Math.floor(t * 3) % 2), y + sel * dy - 2); }
+  const logoC = make(200, 80, g => { const s = 'ŽIRKO', x = 10, y = 24, k = 6; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 4; b++) A.text(g, s, x + a, y + b, INK, k); A.text(g, s, x, y + 2, '#a03c2c', k); A.text(g, s, x, y, '#ffb52e', k); g.save(); g.beginPath(); g.rect(0, 0, 200, y + 18); g.clip(); A.text(g, s, x, y, '#ffdc98', k); g.restore(); });
+  const ground = (g, th, ox = 0) => { for (let x = -Math.ceil(ox / T); x < 16 + Math.ceil(ox / T); x++) { g.drawImage(TILES[th].top, x * T, 208); g.drawImage(TILES[th].in, x * T, 224); } };
+  const S = {
+    title(g, G, ox) { g.save(); g.translate(-ox, 0); backdrop(g, 'livada', G.t * 14, W + ox * 2); g.restore(); ground(g, 'livada', ox); g.drawImage(home, 164, 86); g.drawImage(bush, 10, 195); g.drawImage(logoC, 28, 14 + R(Math.sin(G.t * 2) * 1.5)); A.ctext(g, 'PUT DO VELIKOG HRASTA', 128, 90, INK);
+      panel(g, 50, G.menu.y - 9, 128, 16 + G.menu.items().length * G.menu.dy); menu(g, G.menu.items(), G.menu.sel, G.menu.x, G.menu.y, G.menu.dy, G.t);
+      const x = (G.t * 34) % (330 + ox) - 40 - ox, f = Math.floor(G.t * 7) % 2; g.save(); g.beginPath(); g.rect(-ox, 170, 199 + ox, 40); g.rect(214, 170, 60, 40); g.clip(); g.drawImage(hero['sn' + (f ? 'run' : 'idle')].r, R(x), 191); g.drawImage(SPR.w[f].r, R(x) - 46, 191); g.restore();
+      g.fillStyle = INK; g.fillRect(-ox, 224, W + ox * 2, 16); A.text(g, 'NAJBOLJE ' + pad(G.save.best, 6), 8, 229, '#ffb52e'); A.text(g, G.touch ? 'DODIRNI ZA START' : 'ENTER ZA START', G.touch ? 152 : 164, 229); },
+    select(g, G, ox) { const p = A.tools(g); p.r(-ox, 0, W + ox * 2, H, '#2c2038'); for (let y = 0; y < 240; y += 8) for (let x = (y / 8 % 2) * 8 - Math.ceil(ox / 16) * 16; x < 256 + ox; x += 16) p.r(x, y, 2, 2, '#392a48'); A.ctext(g, 'IZABERI NIVO', 128, 12, '#ffb52e');
+      LEVELS.forEach((d, i) => { const x = 10 + i % 2 * 122, y = 28 + (i >> 1) * 65, on = i === G.menu.sel, b = G.save.lv[i]; p.r(x - 2, y - 2, 118, 61, on ? '#ffb52e' : '#6a5560'); p.r(x, y, 114, 57, INK); g.drawImage(thumb(i), 0, 22, 114, 43, x, y, 114, 43); A.text(g, (i + 1) + ' ' + d.name, x + 3, y + 47, on ? '#ffb52e' : '#fff4dc'); if (b) A.text(g, pad(b, 6), x + 77, y + 47, '#e3a98a'); else A.text(g, 'NOVO', x + 88, y + 47, '#63c7bd');
+        p.r(x + 76, y + 2, 36, 13, INK); p.r(x + 2, y + 2, 36, 13, INK); for (let k = 0; k < 3; k++) { g.drawImage(MEDS[k][G.save.med[i][k]], x + 3 + k * 12, y + 3); g.drawImage(MINI[G.save.gold[i] >> k & 1], x + 77 + k * 12, y + 3); } });
+      if (LEVELS.length % 2) { const x = 132, y = 28 + (LEVELS.length >> 1) * 65, n = LEVELS.length * 3; g.drawImage(MED[0][3], x + 10, y + 4); A.text(g, 'MEDALJE', x + 36, y + 8, '#e3a98a'); A.text(g, G.medals() + '/' + n, x + 36, y + 18); g.drawImage(goldC, x + 12, y + 33); A.text(g, 'ZLATNI ŽIREVI', x + 36, y + 35, '#e3a98a'); A.text(g, G.found() + '/' + n, x + 36, y + 45); }
+      A.ctext(g, G.touch ? '< NAZAD' : 'ENTER: START   ESC: NAZAD', 128, 228, '#e3a98a'); },
+    card(g, G, ox) { const p = A.tools(g); p.r(-ox, 0, W + ox * 2, H, INK); A.ctext(g, G.custom ? 'TVOJ NIVO' : 'SVIJET ' + (G.level + 1), 128, 84, '#e3a98a'); A.ctext(g, (G.custom || LEVELS[G.level]).name, 128, 100, '#ffb52e', A.tw((G.custom || LEVELS[G.level]).name, 2) > 240 ? 1 : 2); g.drawImage(hero['sn' + (Math.floor(G.t * 7) % 2 ? 'run' : 'idle')].r, 104, 130); A.text(g, '× ' + G.s.lives, 128, 138);
+      if (!G.custom && G.fresh) { const d = LEVELS[G.level]; ['BEZ UDARCA', 'ĆILIBAR: ' + d.need, 'BRŽE OD ' + d.par + ' S'].forEach((s, k) => { g.drawImage(MED[k][G.save.med[G.level][k]], 76, 160 + k * 25); A.text(g, s, 104, 170 + k * 25, '#fff4dc'); }); } },
+    pause(g, G, ox) { const goals = () => { if (G.custom) return; panel(g, 54, 189, 148, 45); G.goals().forEach((q, k) => { const y = 193 + k * 13; g.drawImage(MEDS[k][q.ok ? G.s.diff + 1 : 0], 60, y - 1); A.text(g, q.name, 76, y + 1, q.ok ? '#fff4dc' : '#a98a9c'); A.text(g, q.val, 196 - A.tw(q.val), y + 1, q.ok ? '#ffb52e' : '#a98a9c'); }); }; g.fillStyle = 'rgba(42,26,46,.62)'; g.fillRect(-ox, 28, W + ox * 2, 212); panel(g, 54, 60, 148, 46 + G.menu.items().length * G.menu.dy); A.ctext(g, 'PAUZA', 128, 71, '#ffb52e', 2); menu(g, G.menu.items(), G.menu.sel, G.menu.x, G.menu.y, G.menu.dy, G.t); goals(); },
+    tally(g, G, ox) { const q = 8 + ox, y = 40, t = G.tally; panel(g, q, y, 142, 90); A.text(g, 'NIVO ZAVRŠEN!', q + 8, y + 10, '#ffb52e'); [['VRIJEME', t.time + ' × ' + t.per], ['FENJER', '+' + t.lamp], ['ĆILIBAR', t.coins + ' × 100'], ['ZLATNI ŽIREVI', t.gold + '/3']].forEach(([a, b], i) => { A.text(g, a, q + 8, y + 26 + i * 12, '#e3a98a'); A.text(g, b, q + 134 - A.tw(b), y + 26 + i * 12); }); g.fillStyle = '#6a5560'; g.fillRect(q + 8, y + 71, 126, 1); A.text(g, 'UKUPNO', q + 8, y + 77); const s = '+' + t.sum; A.text(g, s, q + 134 - A.tw(s), y + 77, '#ffb52e');
+      if (t.med) { panel(g, q, y + 95, 142, 46); t.med.forEach((m, k) => { const cx = q + 24 + k * 47, up = k < t.shown; g.drawImage(MED[k][up ? m.tier : 0], cx - 10, y + 98 - (up && m.tier && G.tt - m.at < .12 ? 3 : 0)); A.ctext(g, up ? m.val : '...', cx, y + 128, up && m.tier ? '#ffb52e' : '#a98a9c'); if (up && m.fresh && Math.floor(G.t * 4) % 2) A.ctext(g, 'NOVA!', cx, y + 145, '#63c7bd', 1, INK); }); } },
+    over(g, G, ox) { const p = A.tools(g), sk = memo('nsky', () => make(W, 208, q => D.sky(q, ['#1a1430', '#2c1f48', '#4a2c5a', '#7a3f5e'], 0, 208))); for (let x = ox ? -W : 0; x < W + ox; x += W) g.drawImage(sk, x, 0); if (ox) { D.hill(g, -60, 208, 90, 36, '#2f2244', '#392a50'); D.hill(g, 330, 208, 90, 48, '#2f2244', '#392a50'); } [[30, 50], [80, 34], [140, 24], [210, 58], [232, 90], [24, 100]].forEach(([x, y], i) => Math.floor(G.t * 2 + i) % 4 && p.r(x, y, 1, 1, '#fff4dc')); D.hill(g, 60, 208, 100, 50, '#2f2244', '#392a50'); D.hill(g, 210, 208, 90, 38, '#2f2244', '#392a50'); ground(g, 'livada', ox); p.r(-ox, 208, W + ox * 2, 32, 'rgba(26,20,48,.5)');
+      A.ctext(g, G.won ? 'STIGAO SI KUĆI!' : 'KRAJ IGRE', 128, 52, '#ffb52e', G.won ? 2 : 3, '#a03c2c'); if (G.won) A.ctext(g, 'VELIKI HRAST OPET SVIJETLI', 128, 78, '#fff4dc');
+      [['BODOVI', pad(G.s.score, 6), '#fff4dc'], ['NAJBOLJE', pad(G.save.best, 6), '#ffb52e'], ['ZLATNI ŽIREVI', G.found() + '/' + LEVELS.length * 3, '#ffc93a'], ['MEDALJE', G.medals() + '/' + LEVELS.length * 3, '#ffc93a']].forEach(([a, b, c], i) => { A.text(g, a, 70, 92 + i * 12, '#e3a98a'); A.text(g, b, 186 - A.tw(b), 92 + i * 12, c); }); if (G.record) A.ctext(g, 'NOVI REKORD!', 128, 141, '#63c7bd'); menu(g, G.menu.items(), G.menu.sel, G.menu.x, G.menu.y, G.menu.dy, G.t);
+      if (G.won) { g.drawImage(home, 190, 86); g.drawImage(hero[G.s.skin ? 'bgidle' : 'bnidle'].r, 166, 177); } else { g.drawImage(memo('ko', () => make(18, 18, q => { q.translate(0, 18); q.rotate(-Math.PI / 2); q.drawImage(A.small(), 0, 0); })), 120, 191); g.drawImage(SPR.w[Math.floor(G.t * 3) % 2].l, 176, 191); } }
+  };
+  const thumb = i => memo('th' + i, () => { const [px, , sy] = LEVELS[i].thumb, w = WORLD.create(i, { score: 0, coins: 0, lives: 3, power: i === 0 ? 0 : i === LEVELS.length - 1 ? 2 : 1 }); w.a.cam = (px - 5) * T; w.p.x = px * T; w.p.h = i ? 26 : 14; let y = 3; while (y < 14 && !(WORLD.solid(w.a, px, y) || WORLD.tile(w.a, px, y) === '-')) y++; if (y < 6) for (y = 6; y < 14 && !(WORLD.solid(w.a, px, y) || WORLD.tile(w.a, px, y) === '-'); y++); w.p.y = y * T - w.p.h; w.p.vx = 50; w.a.en.forEach(e => e.on = true); const c = make(W, H, g => world(g, w)); return make(114, 68, g => g.drawImage(c, 30, sy, 114, 68, 0, 0, 114, 68)); });
+  return { world, hud, S, home };
+})();
+
+/* =====================================================================
+   7. UNOS: tastatura, gamepad i dodir
+   ===================================================================== */
+const INPUT = (() => {
+  const held = {}, fresh = new Set();
+  const byCode = { ArrowLeft: ['l'], ArrowRight: ['r'], ArrowUp: ['j', 'up'], ArrowDown: ['d', 'dn'], Space: ['j', 'ok'], ShiftLeft: ['run'], ShiftRight: ['run'], Escape: ['pause', 'esc'], Enter: ['ok'], NumpadEnter: ['ok'] };
+  // slova se čitaju po natpisu na tipki, pa Z radi i na QWERTZ rasporedu
+  const byKey = { a: ['l'], d: ['r'], w: ['j', 'up'], s: ['d', 'dn'], z: ['j', 'ok'], x: ['run'], p: ['pause'], m: ['mute'] };
+  const find = e => byCode[e.code] || byKey[(e.key || '').toLowerCase()] || (/^Key[A-Z]$/.test(e.code) && !/^[a-zčćžšđ]$/i.test(e.key) ? byKey[e.code[3].toLowerCase()] : null);
+  addEventListener('keydown', e => { if (document.body.classList.contains('uredi') || e.ctrlKey || e.metaKey || e.altKey) return; const a = find(e); if (!a) return; e.preventDefault(); AUDIO.init(); if (!e.repeat) { held[e.code] = a; a.forEach(k => fresh.add(k)); } });
+  addEventListener('keyup', e => { delete held[e.code]; });
+  const clear = () => { Object.keys(held).forEach(k => delete held[k]); fresh.clear(); };
+  addEventListener('blur', clear);
+  const press = (id, acts) => { const was = held[id] || []; held[id] = acts; acts.forEach(k => { if (!was.includes(k)) fresh.add(k); }); }, release = id => { delete held[id]; };
+
+  // Standardni raspored: A skok, X/B/RB/RT trčanje i iskra, Start pauza, Select zvuk
+  const PAD = [[0, ['j', 'ok']], [1, ['run', 'esc']], [2, ['run']], [5, ['run']], [7, ['run']], [8, ['mute']], [9, ['pause', 'ok']], [12, ['up']], [13, ['d', 'dn']], [14, ['l']], [15, ['r']]];
+  function pads() { let list = []; try { list = navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch (e) { return; }
+    list.forEach((p, n) => { if (!p || !p.connected) return; const set = (id, on, acts) => on ? held[id] || press(id, acts) : release(id);
+      PAD.forEach(([i, acts]) => set('g' + n + '_' + i, p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > .4), acts));
+      const x = p.axes[0] || 0, y = p.axes[1] || 0; set('g' + n + 'l', x < -.4, ['l']); set('g' + n + 'r', x > .4, ['r']); set('g' + n + 'u', y < -.6, ['up']); set('g' + n + 'd', y > .6, ['d', 'dn']); }); }
+  addEventListener('gamepaddisconnected', clear);
+
+  // Dodir: prst može kliziti sa tipke na tipku, a palac između B i SKOK drži obje.
+  // Isto važi za ▼: prema ivici drži i smjer, pa se može puzati jednim palcem
+  function zone(el, both) { const btn = [...el.querySelectorAll('[data-k]')], live = {};
+    const upd = (id, e) => { const near = btn.map(b => { const r = b.getBoundingClientRect(), dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom); return { b, d: Math.hypot(dx, dy) }; }).sort((p, q) => p.d - q.d);
+        const hit = near.filter((n, i) => i === 0 ? n.d < 60 : both ? n.d < 13 : near[0].b.dataset.k === 'd' && n.d < 22).map(n => n.b); live[id] = hit; if (hit.length) press(id, hit.flatMap(b => b.dataset.k.split(' '))); else release(id); show(); };
+    const show = () => btn.forEach(b => b.classList.toggle('on', Object.values(live).some(h => h.includes(b))));
+    const end = e => { const id = 't' + e.pointerId; delete live[id]; release(id); show(); };
+    el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* sintetički dodir */ } upd('t' + e.pointerId, e); });
+    el.addEventListener('pointermove', e => { if (live['t' + e.pointerId]) upd('t' + e.pointerId, e); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(k => el.addEventListener(k, end)); el.addEventListener('contextmenu', e => e.preventDefault()); }
+  zone(document.getElementById('lijevo'), false); zone(document.getElementById('desno'), true);
+  return { on: k => Object.values(held).some(a => a.includes(k)), hit: k => fresh.has(k), flush: () => fresh.clear(), clear, press, release, pads };
+})();
+
+/* =====================================================================
+   8. STANJA IGRE I GLAVNA PETLJA
+   ===================================================================== */
+const GAME = (() => {
+  const cv = document.getElementById('igra'), g = cv.getContext('2d'), $ = id => document.getElementById(id);
+  const KEY = 'zirko.v1', calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const G = { state: 'title', t: 0, level: 0, s: null, w: null, menu: null, touch: matchMedia('(pointer: coarse)').matches, vw: CFG.W, freeze: 0, shake: 0, held: 0, jq: false, fq: false };
+  G.save = { best: 0, lv: LEVELS.map(() => 0), mute: false, music: true, diff: 1, auto: true, gold: LEVELS.map(() => 0), skin: false, allGold: false, med: LEVELS.map(() => [0, 0, 0]) };
+  G.custom = null; // nivo iz editora koji se trenutno igra
+  try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && typeof v === 'object') { G.save.allGold = !!v.allGold; if (Array.isArray(v.lv) && v.lv.length === 4) { [v.lv, v.gold, v.med].forEach((a, k) => { if (Array.isArray(a)) a.splice(3, 0, k === 2 ? [0, 0, 0] : 0); }); if (Array.isArray(v.gold) && v.gold.every((m, i) => i === 3 || m === 7)) G.save.allGold = true; } // do 2.1 igra je imala četiri nivoa, zima je umetnuta kao četvrti
+    G.save.best = +v.best || 0; if (Array.isArray(v.lv)) G.save.lv = G.save.lv.map((_, i) => +v.lv[i] || 0); G.save.mute = !!v.mute; G.save.music = v.music !== false; G.save.auto = v.auto !== false; if (Array.isArray(v.gold)) G.save.gold = G.save.gold.map((_, i) => v.gold[i] & 7); G.save.skin = !!v.skin; if (Array.isArray(v.med)) G.save.med = G.save.med.map((r, i) => r.map((_, k) => v.med[i] && [1, 2, 3].includes(v.med[i][k]) ? v.med[i][k] : 0)); if ([0, 1, 2].includes(v.diff)) G.save.diff = v.diff; } } catch (e) { /* bez spremanja */ }
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(G.save)); } catch (e) { /* bez spremanja */ } };
+  AUDIO.setMute(G.save.mute); AUDIO.setMusic(G.save.music);
+  G.found = () => G.save.gold.reduce((n, m) => n + (m & 1) + (m >> 1 & 1) + (m >> 2 & 1), 0);
+  G.medals = () => G.save.med.flat().filter(Boolean).length;
+  // stanje tri cilja u ovom pokušaju; smrt ne vraća sat na nulu
+  G.goals = () => { const d = LEVELS[G.level], w = G.w, time = G.run.time + w.clock, hit = G.run.hit || w.hit; return [{ name: 'BEZ UDARCA', ok: !hit, val: hit ? 'NE' : 'DA' }, { name: 'ĆILIBAR', ok: w.lvCoins >= d.need, val: w.lvCoins + '/' + d.need }, { name: 'BRZINA', ok: time < d.par, val: Math.floor(time) + '/' + d.par + ' S' }]; };
+  G.golden = () => G.save.allGold || G.found() === LEVELS.length * 3; // ko je ranije skupio svih 12, zadržava zlatni izgled
+  const yes = v => v ? 'DA' : 'NE';
+  const mute = () => { G.save.mute = !G.save.mute; AUDIO.setMute(G.save.mute); store(); };
+  const best = () => { if (!G.custom && G.s && G.s.score > G.save.best) { G.save.best = G.s.score; G.record = true; store(); } };
+  const go = st => { G.state = st; document.body.classList.toggle('igram', st === 'play' || st === 'card'); };
+  // meni je lista [natpis, akcija, je li postavka koju mijenjaju i lijevo/desno]
+  const menu = (x, y, dy, list) => { G.menu = { sel: 0, x, y, dy, items: () => list().map(r => r[0]), act: i => list()[i][1](1), turn: (i, d) => { const r = list()[i]; if (r[2]) { r[1](d); AUDIO.sfx('move'); } } }; };
+  const full = () => { const d = document, e = d.documentElement; if (d.fullscreenElement) { d.exitFullscreen().catch(() => {}); return; } const q = e.requestFullscreen && e.requestFullscreen(); if (q) q.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); };
+
+  function title() { best(); go('title'); G.w = null; G.custom = null; AUDIO.play('meni'); const list = () => { const l = [['NOVA IGRA', () => fresh(0)], ['IZBOR NIVOA', select], ...(G.touch ? [] : [['EDITOR NIVOA', () => EDITOR.open()]]), ['TEŽINA: ' + CFG.levels[G.save.diff].name, d => { G.save.diff = (G.save.diff + d + 3) % 3; store(); }, true], ['ZVUK: ' + yes(!G.save.mute), mute, true]]; if (G.golden()) l.push(['IZGLED: ' + (G.save.skin ? 'ZLATNI' : 'OBIČNI'), () => { G.save.skin = !G.save.skin; store(); }, true]); if (document.fullscreenEnabled) l.push([document.fullscreenElement ? 'IZAĐI IZ EKRANA' : 'CIJELI EKRAN', full]); if (PWA.ready) l.push(['INSTALIRAJ', PWA.install]); return l; }, n = list().length; menu(78, n > 7 ? 104 : n > 6 ? 108 : 113, n > 6 ? 12 : 13, list); }
+  function select() { go('select'); AUDIO.play('meni'); G.menu = { sel: 0, items: () => LEVELS.map(d => d.name), act: i => fresh(i) }; }
+  // igranje nivoa iz editora: životi se ne troše i rekord se ne dira
+  function custom(def) { document.body.classList.remove('uredi'); G.custom = def; G.s = { score: 0, coins: 0, lives: CFG.levels[G.save.diff].lives, power: 0, diff: G.save.diff, skin: G.save.skin && G.golden() }; G.record = G.won = false; level(0); G.ct = .6; G.fresh = false; fit(); }
+  function back(done) { G.custom = null; G.w = null; go('editor'); AUDIO.stop(); EDITOR.back(done); }
+  function fresh(i) { const d = CFG.levels[G.save.diff]; G.s = { score: 0, coins: 0, lives: d.lives, power: 0, diff: G.save.diff, skin: G.save.skin && G.golden() }; G.record = false; G.won = false; level(i); }
+  function level(i) { G.level = i; G.check = 0; G.gold = 0; G.run = { time: 0, hit: false }; G.fresh = true; G.at = { score: G.s.score, coins: G.s.coins }; card(); G.ct = 2.4; }
+  function card() { go('card'); G.ct = 1.5; AUDIO.stop(); G.s.power = Math.max(G.s.power, CFG.levels[G.s.diff].power); G.w = WORLD.create(G.custom || G.level, G.s, G.check, G.vw); G.w.had = G.custom ? 0 : G.save.gold[G.level]; G.freeze = G.shake = 0; }
+  const bossSong = () => G.w.main.boss.k === 'owl' ? 'sova' : 'boss';
+  function play() { go('play'); AUDIO.play(WORLD.fight(G.w.a) ? bossSong() : (G.custom || LEVELS[G.level]).song); if (G.w.time <= 60) AUDIO.speed(1.3); INPUT.flush(); }
+  function pause() { if (G.state !== 'play') return; go('pause'); AUDIO.stop(); AUDIO.sfx('pause'); menu(84, 96, 13, () => { const l = [['NASTAVI', play], ['IZ POČETKA', () => { best(); Object.assign(G.s, { score: G.at.score, coins: G.at.coins, power: 0 }); G.check = 0; G.gold = 0; G.run = { time: 0, hit: false }; card(); }],
+    ['MUZIKA: ' + yes(G.save.music), () => { G.save.music = !G.save.music; AUDIO.setMusic(G.save.music); store(); }, true], ['ZVUK: ' + yes(!G.save.mute), mute, true]]; if (G.touch) l.push(['TRČANJE: ' + (G.save.auto ? 'AUTO' : 'TIPKA B'), () => { G.save.auto = !G.save.auto; store(); }, true]); l.push(G.custom ? ['NAZAD U EDITOR', () => back(false)] : ['GLAVNI MENI', title]); return l; }); }
+  function clear() { const w = G.w, time = Math.ceil(w.time), per = w.dif.bonus; go('tally'); G.tt = 0; AUDIO.stop(); AUDIO.sfx('clear'); G.tally = { time, per, lamp: w.bonus, coins: w.lvCoins, gold: (G.gold & 1) + (G.gold >> 1 & 1) + (G.gold >> 2 & 1), sum: 0, all: time * per + w.bonus + w.lvCoins * 100, done: false, shown: 0 };
+    if (!G.custom) { const own = G.save.med[G.level], m = G.s.diff + 1; G.tally.med = G.goals().map((q, k) => { const fresh = q.ok && m > own[k]; if (fresh) own[k] = m; return { tier: q.ok ? m : 0, val: k === 1 ? String(G.w.lvCoins) : k === 2 ? q.val.split('/')[0] + ' S' : q.val, fresh, at: 0 }; }); store(); } }
+  function next() { if (G.custom) return back(true); G.s.score += G.tally.all; const got = G.s.score - G.at.score; if (got > G.save.lv[G.level]) G.save.lv[G.level] = got; best(); store(); if (G.level + 1 < LEVELS.length) level(G.level + 1); else over(true); }
+  function died() { best(); G.run.time += G.w.clock; G.run.hit = true; G.fresh = false; G.check = Math.max(G.check, G.w.main.ck.filter(k => k.on).length); if (G.custom) { card(); G.ct = .35; return; } G.s.lives--; if (G.s.lives > 0) card(); else over(false); }
+  function over(won) { go('over'); G.won = won; best(); AUDIO.stop(); AUDIO.sfx(won ? 'win' : 'over'); menu(86, 152, 14, () => [[won ? 'IGRAJ PONOVO' : 'POKUŠAJ PONOVO', () => fresh(won ? 0 : G.level)], ['GLAVNI MENI', title]]); }
+
+  function nav() { const m = G.menu, n = m.items().length, was = m.sel, l = INPUT.hit('l'), r = INPUT.hit('r');
+    if (G.state === 'select') { const to = k => { if (k >= 0 && k < n) m.sel = k; }; if (l || r) to(m.sel ^ 1); if (INPUT.hit('up')) to(m.sel - 2); if (INPUT.hit('dn')) to(m.sel + 2 < n ? m.sel + 2 : m.sel < n - 1 && m.sel >> 1 < n - 1 >> 1 ? n - 1 : m.sel); if (INPUT.hit('esc')) return title(); }
+    else { if (INPUT.hit('up')) m.sel = (m.sel + n - 1) % n; if (INPUT.hit('dn')) m.sel = (m.sel + 1) % n; if (l || r) m.turn(m.sel, l ? -1 : 1); }
+    if (m.sel !== was) AUDIO.sfx('move'); if (INPUT.hit('ok')) { AUDIO.sfx('ok'); m.act(m.sel); INPUT.flush(); } }
+
+  // osjećaj udarca: [zamrzavanje u s, podrhtavanje u px, vibracija u ms]
+  const FEEL = { stomp: [.05, 1.5, 12], kick: [.035, 1.5, 12], break: [.03, 2.5, 15], hurt: [.12, 4, 45], die: [.16, 5, 90], power: [.08, 0, 20], land: [0, .8, 0], gold: [.08, 0, 25], boss: [0, 5, 60], bosshit: [.09, 4, 30], slam: [0, 4, 30], bossdie: [.25, 7, 120], open: [0, 3, 0] };
+  function feel(n) { const f = FEEL[n]; if (!f) return; G.freeze = Math.max(G.freeze, f[0]); if (!calm.matches) G.shake = Math.max(G.shake, f[1]); if (!f[2]) return;
+    if (G.touch && navigator.vibrate) { try { navigator.vibrate(f[2]); } catch (e) { /* nije podržano */ } }
+    try { for (const p of navigator.getGamepads ? navigator.getGamepads() : []) if (p && p.vibrationActuator && p.vibrationActuator.playEffect) p.vibrationActuator.playEffect('dual-rumble', { duration: f[2] * 2, strongMagnitude: .5, weakMagnitude: .5 }).catch(() => {}); } catch (e) { /* nije podržano */ } }
+
+  function tick(dt) {
+    G.t += dt; if (INPUT.hit('mute')) mute(); G.shake = Math.max(0, G.shake - dt * 16);
+    if (G.state === 'pause') { if (INPUT.hit('pause')) { play(); return; } nav(); }
+    else if (G.state === 'title' || G.state === 'select' || G.state === 'over') nav();
+    else if (G.state === 'card') { G.ct -= dt; if (G.ct <= 0 || (G.t > 0 && INPUT.hit('ok'))) play(); }
+    else if (G.state === 'play') {
+      if (INPUT.hit('pause')) { INPUT.flush(); pause(); return; }
+      G.jq = G.jq || INPUT.hit('j'); G.fq = G.fq || INPUT.hit('run'); if (G.freeze > 0) { G.freeze -= dt; return; } // pritisak tokom zamrzavanja se pamti
+      const w = G.w, l = INPUT.on('l'), r = INPUT.on('r'); G.held = l !== r ? G.held + dt : 0; w.vw = G.vw;
+      WORLD.step(w, { l, r, d: INPUT.on('d'), j: INPUT.on('j'), run: INPUT.on('run') || (G.touch && G.save.auto && G.held > CFG.autoRunAfter), jp: G.jq, fp: G.fq }, dt); G.jq = G.fq = false;
+      w.ev.forEach(n => { if (n === 'die' || n === 'flag') AUDIO.stop(); if (n === 'hurry') AUDIO.speed(1.3); if (n === 'gold') { G.gold |= w.gold; if (!G.custom) { G.save.gold[G.level] |= w.gold; store(); } } if (n === 'boss') { AUDIO.play(bossSong()); if (bossSong() === 'sova') n = 'hoot'; } if (n === 'bossdie') AUDIO.stop(); if (n === 'open') AUDIO.play((G.custom || LEVELS[G.level]).song); AUDIO.sfx(n); feel(n === 'hoot' ? 'boss' : n); }); w.ev.length = 0;
+      if (w.over === 'died') died(); else if (w.over === 'clear') clear();
+    } else if (G.state === 'tally') { const t = G.tally; G.tt += dt; if (!t.done && G.tt > .7) { t.sum = Math.min(t.all, t.sum + Math.ceil(t.all / 80)); if (Math.floor(G.tt * 60) % 4 === 0) AUDIO.sfx('tick'); if (t.sum === t.all) { t.done = true; G.tt = 1; } }
+      if (t.done && t.med && t.shown < 3 && G.tt > 1.25 + t.shown * .38) { const m = t.med[t.shown++]; m.at = G.tt; AUDIO.sfx(m.tier ? 'medal' : 'nomedal'); }
+      if (INPUT.hit('ok') || INPUT.hit('j')) { if (t.done) return next(); t.sum = t.all; t.done = true; G.tt = 1; } else if (t.done && G.tt > (t.med ? 6 : 4)) next(); }
+  }
+  function draw() { if (G.state === 'editor') return EDITOR.draw(); const st = G.state, ox = (G.vw - CFG.W) / 2; if (cv.width !== G.vw) cv.width = G.vw; g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, 0);
+    const screen = () => { g.save(); g.translate(ox, 0); RENDER.S[st](g, G, ox); g.restore(); };
+    if (st === 'title' || st === 'select' || st === 'over' || st === 'card') return screen();
+    G.w.vw = G.vw; WORLD.camera(G.w); const k = G.shake, dx = k ? Math.round((Math.random() * 2 - 1) * k) : 0, dy = k ? Math.round((Math.random() * 2 - 1) * k) : 0;
+    g.save(); g.translate(dx, dy); RENDER.world(g, G.w); g.restore(); RENDER.hud(g, { vw: G.vw, score: G.s.score, best: Math.max(G.save.best, G.s.score), lives: G.s.lives, coins: G.s.coins, world: G.custom ? '+' : G.level + 1, time: G.w.time, muted: G.save.mute, gold: G.gold, boss: WORLD.fight(G.w.a) ? G.w.a.boss : null }); if (st === 'pause' || st === 'tally') screen(); }
+
+  // ---------- petlja sa fiksnim korakom
+  let last = 0, acc = 0, off = false;
+  function frame(now) { requestAnimationFrame(frame); if (off) return; let d = Math.min(.1, (now - last) / 1000 || 0); last = now; if (Math.abs(d - CFG.STEP) < .002) d = CFG.STEP; acc += d; let ran = false; INPUT.pads();
+    while (acc >= CFG.STEP - 1e-6) { tick(CFG.STEP); INPUT.flush(); acc -= CFG.STEP; ran = true; } if (ran) draw(); AUDIO.tick(); }
+
+  // ---------- veličina: na telefonu položenom vodoravno pogled se širi do 520 px
+  function fit() { const box = $('okvir'), st = getComputedStyle(box), w = box.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), h = box.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom), dpr = window.devicePixelRatio || 1; if (w < 1 || h < 1) return;
+    G.vw = G.touch && w > h ? Math.min(520, Math.max(CFG.W, Math.floor(CFG.H * w / h / 2) * 2)) : CFG.W;
+    const k = Math.min(w / G.vw, h / CFG.H) * dpr, s = (k >= 2 && dpr < 2 ? Math.floor(k) : k) / dpr; cv.style.width = G.vw * s + 'px'; cv.style.height = CFG.H * s + 'px'; }
+  if (G.touch) document.body.classList.add('dodir');
+  addEventListener('resize', fit); new ResizeObserver(fit).observe($('okvir')); fit();
+
+  // ---------- miš i dodir na menijima ("click" je potreban da telefon dozvoli zvuk i cijeli ekran)
+  cv.addEventListener('click', e => { AUDIO.init(); window.focus(); const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * G.vw - (G.vw - CFG.W) / 2, y = (e.clientY - b.top) / b.height * CFG.H, m = G.menu; let i = -1;
+    if (G.state === 'select') { const c = Math.floor((x - 8) / 122), r = Math.floor((y - 26) / 65); if (y > 221) { AUDIO.sfx('ok'); title(); return; } if (c >= 0 && c < 2 && r >= 0 && r * 2 + c < LEVELS.length) i = r * 2 + c; }
+    else if (['title', 'pause', 'over'].includes(G.state)) { i = Math.floor((y - m.y + 3) / m.dy); if (x < 44 || x > 212 || i < 0 || i >= m.items().length) i = -1; }
+    else if (G.state === 'tally' || G.state === 'card') { INPUT.press('klik', ['ok']); INPUT.release('klik'); }
+    if (i >= 0) { m.sel = i; AUDIO.sfx('ok'); m.act(i); } });
+  $('pauza').addEventListener('click', e => { e.preventDefault(); pause(); });
+  ['pointerup', 'touchend'].forEach(k => addEventListener(k, () => AUDIO.init(), { passive: true }));
+  document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
+  const away = () => { INPUT.clear(); pause(); }; addEventListener('blur', away); document.addEventListener('visibilitychange', () => { if (document.hidden) away(); AUDIO.sleep(document.hidden); });
+
+  title(); requestAnimationFrame(frame);
+  return { G, tick, draw, halt: v => { off = v; }, title, select, fresh, fit, custom, editor() { G.w = null; go('editor'); AUDIO.stop(); document.body.classList.add('uredi'); } };
+})();
+
+/* =====================================================================
+   9. AUTOMATSKI IGRAČ: traži prolaz do cilja (beam search nad pravom fizikom)
+   Generator, pa se radi u komadićima i stranica ostaje živa.
+   ===================================================================== */
+const SOLVER = (() => {
+  const ACT = [{ r: 1, run: 1 }, { r: 1, run: 1, J: 12 }, { r: 1, run: 1, J: 5 }, { r: 1 }, { r: 1, J: 12 }, { r: 1, J: 3 }, {}, { l: 1 }, { J: 12 }, { l: 1, J: 12 }], F = 12;
+  function* search(def) {
+    const w0 = WORLD.create(def, { score: 0, coins: 0, lives: 3, power: 0, diff: 1 }); let beam = [{ w: w0, h: false, t: null }], best = 0, far = null;
+    for (let k = 0; k < 900; k++) { const next = new Map();
+      for (const s of beam) { for (const a of ACT) { if (a.J && !s.w.p.gr && !s.w.p.coy) continue; const w = structuredClone(s.w), pts = [];
+          for (let f = 0; f < F && !w.over; f++) { WORLD.step(w, { r: !!a.r, l: !!a.l, run: !!a.run, d: false, j: a.J ? f < a.J : s.h && f < 8, jp: !!a.J && f === 0, fp: false }); w.ev.length = 0; if (f % 4 === 3) pts.push([w.p.x + 5, w.p.y + w.p.h / 2]); }
+          const t = { up: s.t, pts }; if (w.over === 'clear') return { ok: true, time: Math.round(k * F / 60), path: trail(t) }; if (w.over || w.p.st === 'dead') continue;
+          const p = w.p, b = w.main.boss, war = WORLD.fight(w.main), v = war ? b.l * 16 + 2000 - b.hp * 120 - Math.abs(p.x - b.x - 15) * .15 + w.s.power * 30 : p.x + (b && b.gone ? 4000 : 0) + (p.gr ? 6 : 0) + w.s.power * 20;
+          const key = Math.floor(p.x / (war ? 14 : 10)) + ',' + Math.floor(p.y / 12) + ',' + Math.sign(p.vy) + p.st + (war ? b.hp + b.st + Math.floor(b.x / 24) : ''); if (p.x > best) { best = p.x; far = t; }
+          const o = next.get(key); if (!o || o.v < v) next.set(key, { w, v, h: a.J === 12, t }); }
+        yield Math.min(1, best / (w0.main.flag ? w0.main.flag.x : 1)); }
+      const all = [...next.values()].sort((m, n) => n.v - m.v), top = all.slice(0, 24), rest = all.slice(24); beam = top.concat(rest.filter((_, i) => i % Math.max(1, Math.ceil(rest.length / 14)) === 0)); if (!beam.length) break; }
+    return { ok: false, col: Math.floor(best / 16), path: trail(far) };
+  }
+  const trail = t => { const o = []; for (; t; t = t.up) o.unshift(...t.pts); return o; };
+  return { search };
+})();
+
+/* =====================================================================
+   10. EDITOR NIVOA (samo na računaru)
+   ===================================================================== */
+const EDITOR = (() => {
+  const A = ART, T = CFG.TILE, KEY = 'zirko.nivoi', MIN = 48, MAX = 300, $ = id => document.getElementById(id);
+  const ONE = 'NFQMIOxyz', FIXED = 'NF', AREA = '#iBCL?Po^- ';           // jedinstveni, nebrisivi i oni koji se crtaju povlačenjem
+  const ALL = ' #iBCL?Po^-TIOwsmjbcuHVKNFQMxyz';
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+
+  // ---------- paleta
+  const icon = fn => { const c = A.cv(24, 24), g = c.getContext('2d'); g.imageSmoothingEnabled = false; fn(g, A.tools(g)); return c; };
+  const spr = s => icon(g => { const k = Math.min(1, 24 / Math.max(s.width, s.height)), w = Math.round(s.width * k), h = Math.round(s.height * k); g.drawImage(s, (24 - w) >> 1, (24 - h) >> 1, w, h); });
+  const GROUPS = [
+    ['Teren', [['#', 'Tlo', t => A.ground(t, true)], ['i', 'Led, kliže se', () => A.ice()], ['-', 'Grana, kroz nju se skače odozdo', () => icon((g, p) => { p.r(1, 8, 22, 8, A.INK); p.r(2, 9, 20, 3, '#d08c34'); p.r(2, 12, 20, 3, '#8b5542'); [4, 10, 17].forEach(x => p.r(x, 12, 2, 6, '#7f9a3e')); })], ['^', 'Vrela smola', () => icon((g, p) => { p.r(2, 8, 20, 12, '#ef7a1e'); p.r(2, 8, 20, 6, '#ffb52e'); p.r(2, 8, 20, 2, '#fff0b0'); })], ['T', 'Šuplje deblo', () => { const c = A.cv(34, 34); A.D.stump(c.getContext('2d'), 0, 0, 34); return c; }], ['H', 'Daska, vozi desno 5 polja', () => icon((g, p) => { p.r(2, 9, 20, 5, A.INK); p.r(3, 10, 18, 3, '#ffdc98'); p.r(6, 18, 12, 1, '#fff4dc'); p.r(16, 16, 1, 5, '#fff4dc'); })], ['V', 'Daska, vozi dole 3 polja', () => icon((g, p) => { p.r(2, 5, 20, 5, A.INK); p.r(3, 6, 18, 3, '#ffdc98'); p.r(12, 12, 1, 9, '#fff4dc'); p.r(10, 18, 5, 1, '#fff4dc'); })], ['u', 'Vjetrulja, 20 polja udesno puše vjetar', () => icon((g, p) => { p.r(17, 2, 3, 21, A.INK); p.r(18, 3, 1, 20, '#b87842'); [[12, 7, '#d9622b'], [8, 6, '#fff4dc'], [4, 5, '#d9622b'], [1, 4, '#fff4dc']].forEach(([x, h, c]) => { p.r(x, 3, 5, h, c); }); })]]],
+    ['Blokovi', [['?', 'Korpa sa ćilibarom', () => A.basket()], ['P', 'Korpa sa pojačanjem', () => icon(g => { g.drawImage(A.basket(), 4, 4); g.drawImage(A.drop(), 6, 3, 12, 14); })], ['B', 'Cjepanice', t => A.logs(t === 'podzemlje')], ['C', 'Cjepanice, 8 ćilibara', t => icon(g => { g.drawImage(A.logs(t === 'podzemlje'), 4, 4); g.drawImage(A.amber(), 6, 5); })], ['L', 'Cjepanice, dodatni život', t => icon(g => { g.drawImage(A.logs(t === 'podzemlje'), 4, 4); g.drawImage(A.clover(), 4, 3); })]]],
+    ['Skupljanje', [['o', 'Ćilibar', () => A.amber()], ['x', 'Zlatni žir 1', () => A.gold()], ['y', 'Zlatni žir 2', () => A.gold()], ['z', 'Zlatni žir 3', () => A.gold()]]],
+    ['Protivnici', [['w', 'Žižak', () => A.weevil()], ['s', 'Puž', () => A.snail()], ['j', 'Jež', () => A.hedgehog()], ['m', 'Moljac', () => A.moth()], ['b', 'Mjehur smole', () => icon((g, p) => { p.e(12, 12, 7, 7, '#a02a1e'); p.e(12, 12, 6, 6, '#ff7a2a'); p.e(11, 11, 3, 3, '#fff3a8'); })], ['c', 'Ledenica, pada kad joj priđeš', () => A.icicle()], ['Q', 'Arena kraljice, 20 polja', () => A.queen()], ['M', 'Arena ledene sove, 20 polja', () => A.owl(0)]]],
+    ['Tok nivoa', [['N', 'Start', () => A.small()], ['K', 'Kontrolni fenjer', () => icon((g, p) => { p.r(10, 12, 4, 11, A.INK); p.r(11, 12, 2, 11, '#b87842'); p.r(7, 2, 11, 12, A.INK); p.r(8, 4, 9, 8, '#ffb52e'); p.r(10, 5, 5, 6, '#fff3a8'); })], ['I', 'Ulaz u tajnu sobu', () => icon((g, p) => { const c = A.cv(34, 34); A.D.stump(c.getContext('2d'), 0, 0, 34); g.drawImage(c, 2, 7, 18, 17); p.r(10, 0, 2, 5, '#ffb52e'); p.r(8, 4, 6, 2, '#ffb52e'); })], ['O', 'Izlaz iz tajne sobe', () => icon((g, p) => { const c = A.cv(34, 34); A.D.stump(c.getContext('2d'), 0, 0, 34); g.drawImage(c, 2, 7, 18, 17); p.r(10, 1, 2, 5, '#63c7bd'); p.r(8, 1, 6, 2, '#63c7bd'); })], ['F', 'Cilj: fenjer i hrast', () => icon(g => g.drawImage(RENDER.home, 0, 0, 22, 24))]]]
+  ];
+  const NAME = {}; GROUPS.forEach(([, l]) => l.forEach(([c, n]) => { NAME[c] = n; }));
+
+  // ---------- stanje
+  let L = null, id = null, lib = [], W = null, cam = 0, vw = 512, scale = 2, brush = '#', erase = false, grid = true, arc = false, hover = null, drag = null, path = null, job = null, undo = [], redo = [], ready = false, note = '', bad = false, t0 = 0, from = null, saveT = 0, noteT = 0;
+  const cv = $('platno'), g = cv.getContext('2d'), mini = $('mapa'), mg = mini.getContext('2d');
+  const snap = () => JSON.stringify([L.name, L.th, L.w, L.g.map(r => r.join(''))]);
+  const restore = s => { const [name, th, w, rows] = JSON.parse(s); L = { name, th, w, g: rows.map(r => [...r]), ok: false }; };
+  const clean = s => String(s).toUpperCase().replace(/[^A-Z0-9ČĆŽŠĐ .:!+\-]/g, '').replace(/\s+/g, ' ').slice(0, 20);
+  const blank = () => { const l = { name: 'NOVI NIVO', th: 0, w: 96, g: Array.from({ length: 15 }, (_, y) => Array(96).fill(y > 12 ? '#' : ' ')), ok: false }; l.g[12][2] = 'N'; l.g[12][80] = 'F'; return l; };
+
+  // ---------- kod za dijeljenje
+  const sum = s => { let h = 7; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h.toString(36).padStart(7, '0').slice(-7); };
+  function encode(l) { let s = '', last = '', n = 0; const out = () => { if (n) s += last + (n > 1 ? n : ''); }; for (let x = 0; x < l.w; x++) for (let y = 0; y < 15; y++) { const c = l.g[y][x] === ' ' ? '.' : l.g[y][x]; if (c === last) n++; else { out(); last = c; n = 1; } } out();
+    const raw = JSON.stringify([l.name, l.th, l.w, s]), b = btoa(String.fromCharCode(...new TextEncoder().encode(raw))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); return 'ZIRKO-' + sum(b) + '-' + b; }
+  function decode(code) { const m = /^ZIRKO-([0-9a-z]{7})-([\w-]+)$/.exec(String(code).replace(/\s+/g, '')); if (!m) throw Error('Ovo nije kod za Žirkov nivo.'); if (sum(m[2]) !== m[1]) throw Error('Kod je oštećen ili nije cijeli. Kopiraj ga ponovo.');
+    let d; try { d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[2].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); } catch (e) { throw Error('Kod se ne može pročitati.'); }
+    return check({ name: d[0], th: d[1], w: d[2], s: d[3] }); }
+  function check(d) { const fail = () => { throw Error('Nivo u kodu nije ispravan.'); }; if (!Number.isInteger(d.th) || d.th < 0 || d.th >= LEVELS.THEMES.length || !Number.isInteger(d.w) || d.w < MIN || d.w > MAX || typeof d.s !== 'string') fail();
+    const flat = []; for (const m of d.s.matchAll(/(\D)(\d*)/g)) { const c = m[1] === '.' ? ' ' : m[1], n = +(m[2] || 1); if (!ALL.includes(c) || flat.length + n > d.w * 15) fail(); for (let i = 0; i < n; i++) flat.push(c); } if (flat.length !== d.w * 15) fail();
+    const l = { name: clean(d.name) || 'NIVO', th: d.th, w: d.w, g: Array.from({ length: 15 }, (_, y) => Array.from({ length: d.w }, (_, x) => flat[x * 15 + y])), ok: false }; for (const c of ONE) { const n = flat.filter(q => q === c).length; if (n > 1 || (FIXED.includes(c) && n !== 1)) fail(); } if (LEVELS.find(l, 'F')[0] > l.w - 11) fail(); const q = LEVELS.arena(l); if ((flat.includes('Q') && flat.includes('M')) || q && q[0] + LEVELS.ARENA > l.w) fail(); return l; }
+
+  // ---------- spremanje
+  function load() { lib = []; try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) for (const r of v.slice(0, 60)) { try { const l = decode(r.code); l.ok = !!r.ok; lib.push({ id: String(r.id), l }); } catch (e) { /* preskoči oštećen zapis */ } } } catch (e) { /* bez spremanja */ } }
+  function store() { clearTimeout(saveT); saveT = 0; const r = lib.find(q => q.id === id); if (r) r.l = L; else if (L) lib.unshift({ id, l: L }); try { localStorage.setItem(KEY, JSON.stringify(lib.map(q => ({ id: q.id, ok: q.l.ok, code: encode(q.l) })))); return true; } catch (e) { tell('Browser ne dozvoljava spremanje. Kopiraj kod nivoa da ga ne izgubiš.', true); return false; } }
+  const later = () => { clearTimeout(saveT); saveT = setTimeout(store, 500); };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  function use(l, i) { if (saveT) store(); stop(); L = l; id = i || newId(); undo = []; redo = []; cam = 0; path = null; note = ''; rebuild(); sync(); store(); fit(); }
+
+  // ---------- izmjene
+  function rebuild() { const d = LEVELS.build(L), a = d.main; W = WORLD.create({ make: () => d }, { score: 0, coins: 0, lives: 3, power: 0, diff: 1 }, 0, vw); a.en.forEach(e => { e.on = true; }); if (a.boss) { a.boss.dir = -1; } map(); warn(); }
+  function changed() { L.ok = false; path = null; stop(); rebuild(); later(); buttons(); }
+  function begin() { undo.push(snap()); if (undo.length > 150) undo.shift(); redo = []; }
+  function step(a, b) { if (!a.length) return; b.push(snap()); restore(a.pop()); cam = Math.min(cam, L.w * T); sync(); changed(); fit(); }
+  const locked = x => LEVELS.zone(L, x);
+  function put(x, y, c) {
+    if (x < 0 || x >= L.w || y < 0 || y > 14) return false;
+    if (c === 'F') { x = Math.max(6, Math.min(L.w - 11, x)); y = 12; } if (c === 'Q' || c === 'M') { x = Math.max(4, Math.min(L.w - LEVELS.ARENA, x)); y = 12; } if (c === 'b') y = 13;
+    const z = locked(x); if (c === ' ' && z === 'Q') { const q = LEVELS.arena(L); L.g[q[1]][q[0]] = ' '; return true; }
+    if (!'FQM'.includes(c) && z) { tell(z === 'F' ? 'Prostor oko cilja je rezervisan. Pomjeri cilj ako ti treba.' : 'Unutar arene se ne crta. Obriši je desnim klikom.', true); return false; }
+    if ('FQM'.includes(c)) { const f = c === 'F' ? x : LEVELS.find(L, 'F')[0], q = c !== 'F' ? [x] : LEVELS.arena(L), n = LEVELS.find(L, 'N')[0]; if (q && q[0] + LEVELS.ARENA > f - 1) { tell('Arena mora cijela stati lijevo od cilja.', true); return false; } if (n >= f - 1 || (q && n >= q[0])) { tell('Start mora biti lijevo od ' + (c !== 'F' ? 'arene.' : 'cilja.'), true); return false; } }
+    if (c === ' ' && L.g[y][x] === ' ') { for (const q of [x, x - 1]) for (let r = y; r >= 0 && q >= 0; r--) { const k = L.g[r][q]; if ('TIO'.includes(k) && k !== ' ') { L.g[r][q] = ' '; return true; } if (k === '#' || k === 'i') break; } return false; }
+    if (FIXED.includes(L.g[y][x]) && c !== L.g[y][x]) { if (c === ' ' || AREA.includes(c)) return false; tell('Tu je start. Prvo ga premjesti.', true); return false; }
+    if (L.g[y][x] === c) return false; if (ONE.includes(c)) { const o = 'QM'.includes(c) ? LEVELS.arena(L) : LEVELS.find(L, c); if (o) L.g[o[1]][o[0]] = ' '; }
+    if ('wsmjbc'.includes(c) && W.main.en.length >= 160) { tell('Dosta je protivnika za jedan nivo (160).', true); return false; }
+    L.g[y][x] = c; return true; }
+  function resize(w) { w = Math.max(MIN, Math.min(MAX, Math.round(w) || L.w)); if (w === L.w) return; begin(); const f = LEVELS.find(L, 'F'), q = LEVELS.arena(L), kind = q && L.g[q[1]][q[0]], n = LEVELS.find(L, 'N'); L.g[f[1]][f[0]] = ' '; L.g[n[1]][n[0]] = ' '; if (q) L.g[q[1]][q[0]] = ' ';
+    const old = L.w; L.g = L.g.map((r, y) => w > old ? r.concat(Array(w - old).fill(y > 12 ? '#' : ' ')) : r.slice(0, w)); L.w = w; const fx = Math.min(f[0], w - 11); L.g[12][fx] = 'F'; if (q && q[0] + LEVELS.ARENA <= fx - 1) L.g[12][q[0]] = kind; const nx = Math.min(n[0], fx - 3); L.g[n[1]][nx] = 'N'; changed(); fit(); }
+
+  // ---------- poruke i upozorenja
+  function tell(s, err) { note = s; bad = !!err; clearTimeout(noteT); noteT = setTimeout(() => { note = ''; warn(); }, err ? 4500 : 7000); $('poruka').textContent = s; $('poruka').className = err ? 'lose' : 'dobro'; }
+  function warn() { if (note) return; const w = [], f = c => LEVELS.find(L, c), n = f('N'), i = f('I'), o = f('O'), a = W.main;
+    if (WORLD.hits(a, W.p.x, W.p.y, 10, 14)) w.push('Start je u zidu.'); else { let y = n[1] + 1; while (y < 15 && !WORLD.solid(a, n[0], y) && a.g[y][n[0]] !== '-') y++; if (y > 14) w.push('Ispod starta nema tla.'); }
+    if (!!i !== !!o) w.push(i ? 'Tajna soba treba i izlaz (desno od ulaza).' : 'Izlaz iz tajne sobe nema ulaz.'); else if (i && o[0] <= i[0]) w.push('Izlaz iz tajne sobe mora biti desno od ulaza.');
+    $('poruka').textContent = w[0] || (L.ok ? 'Prešao si ovaj nivo. Spreman je za dijeljenje.' : 'Lijevi klik crta, desni briše. Shift i povlačenje puni pravougaonik. Točkić pomjera.'); $('poruka').className = w.length ? 'lose' : L.ok ? 'dobro' : ''; }
+
+  // ---------- prikaz
+  function fit() { if (!L || !document.body.classList.contains('uredi')) return; const b = $('scena'), dpr = window.devicePixelRatio || 1; if (b.clientWidth < 10) return; scale = Math.max(1, Math.floor(b.clientHeight / 240 * dpr * 2) / 2) / dpr; vw = Math.min(L.w * T, Math.floor(b.clientWidth / scale)); cv.width = vw; cv.height = 240; cv.style.width = vw * scale + 'px'; cv.style.height = 240 * scale + 'px'; W.vw = vw; move(0); }
+  function move(d) { cam = Math.max(0, Math.min(L.w * T - vw, cam + d)); }
+  const COL = { '#': '#8b5542', i: '#8fd0ea', c: '#ff5a7a', u: '#fff4dc', '-': '#d08c34', '^': '#ff7a2a', B: '#f0c07c', C: '#f0c07c', L: '#f0c07c', '?': '#2b8f92', P: '#63c7bd', o: '#ffb52e', w: '#ff5a7a', s: '#ff5a7a', m: '#ff5a7a', j: '#ff5a7a', b: '#ff5a7a', N: '#fff4dc', K: '#fff3a8', x: '#ffe08a', y: '#ffe08a', z: '#ffe08a', T: '#9d6448', I: '#9d6448', O: '#9d6448', H: '#ffdc98', V: '#ffdc98' };
+  function map() { mini.width = L.w; mini.height = 15; mg.fillStyle = '#241a2c'; mg.fillRect(0, 0, L.w, 15); const a = W.main; for (let y = 0; y < 15; y++) for (let x = 0; x < L.w; x++) { const z = locked(x), c = z ? a.g[y][x] : L.g[y][x], k = c === 'G' ? '#c79ab0' : COL[c]; if (k) { mg.fillStyle = k; mg.fillRect(x, y, 1, 1); } } const f = LEVELS.find(L, 'F'); mg.fillStyle = '#79ad45'; mg.fillRect(f[0], 3, 1, 10); mg.fillStyle = '#d9622b'; mg.fillRect(f[0] + 3, 6, 5, 7); const q = LEVELS.arena(L); if (q) { mg.fillStyle = '#c25f86'; mg.fillRect(q[0] + 12, 10, 4, 3); } }
+  const view = $('pogled');
+  // luk najvišeg skoka u trku, iz iste fizike koju koristi igra
+  const ARC = (() => { const o = []; let x = 0, y = 0, v = -CFG.jump; while (y < 160 && o.length < 200) { const u = v; v = Math.min(CFG.maxFall, v + (v < 0 ? CFG.gHold : CFG.gFall) / 60); y += (u + v) / 120; x += CFG.run / 60; o.push([x, y]); } return o; })();
+  function draw() {
+    if (!L || !W) return; t0 += 1 / 60; const keys = held.r - held.l; if (keys) move(keys * 9); if (drag && drag.edge) { move(drag.edge * 5); paint(drag.last); } W.t = t0; W.a.cam = Math.round(cam); W.vw = vw; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; RENDER.world(g, W); const c = Math.round(cam), P = A.tools(g);
+    P.r(0, 0, vw, 28, 'rgba(42,26,46,.55)'); if (vw > 200) A.text(g, 'OVDJE JE TRAKA SA BODOVIMA', 8, 10, 'rgba(255,244,220,.55)');
+    if (grid) { g.fillStyle = 'rgba(255,255,255,.10)'; for (let x = -(c % T); x < vw; x += T) g.fillRect(x, 0, 1, 240); for (let y = T; y < 240; y += T) g.fillRect(0, y, vw, 1); g.fillStyle = 'rgba(255,244,220,.5)'; for (let x = Math.ceil(c / 160) * 10; x * T < c + vw; x += 10) A.text(g, String(x), x * T - c + 2, 20, 'rgba(255,244,220,.6)'); }
+    for (const q of W.main.pl) { g.fillStyle = 'rgba(255,244,220,.55)'; const n = q.ax ? q.ax + 40 : q.ay; for (let k = 0; k < n; k += 4) g.fillRect(q.bx - c + (q.ax ? k : 20), q.by + (q.ax ? 3 : k), 2, 1); }
+    const s = LEVELS.find(L, 'N'), sx = s[0] * T - c; A.ctext(g, 'START', sx + 8, s[1] * T - 11, '#fff4dc', 1, A.INK);
+    if (path) { for (let i = 0; i < path.length; i++) { const x = path[i][0] - c; if (x > -2 && x < vw) { P.r(Math.round(x) - 2, Math.round(path[i][1]) - 2, 4, 4, A.INK); P.r(Math.round(x) - 1, Math.round(path[i][1]) - 1, 2, 2, (i - t0 * 40) % 24 < 0 && Math.floor(i - t0 * 40) % 24 > -5 ? '#fff' : '#ffb52e'); } } }
+    if (hover && !drag?.pan) { const [x, y] = hover; if (x >= 0 && x < L.w && y >= 0 && y < 15) { const del = erase || drag?.del, lock = locked(x) && !'FQM'.includes(brush); let r = [x, y, x, y]; if (drag?.rect) r = [Math.min(x, drag.at[0]), Math.min(y, drag.at[1]), Math.max(x, drag.at[0]), Math.max(y, drag.at[1])]; else if (!del) { if ('TIO'.includes(brush)) r[2]++; if ('QM'.includes(brush)) r = [x, 0, x + LEVELS.ARENA - 1, 14]; if (brush === 'F') r = [x - 1, 2, x + 9, 14]; }
+        g.strokeStyle = del ? '#ff5a4a' : lock ? '#ff5a4a' : '#fff4dc'; g.lineWidth = 1; g.strokeRect(r[0] * T - c + .5, r[1] * T + .5, (r[2] - r[0] + 1) * T - 1, (r[3] - r[1] + 1) * T - 1); if (!del && !lock) { g.fillStyle = 'rgba(255,244,220,.18)'; g.fillRect(r[0] * T - c, r[1] * T, (r[2] - r[0] + 1) * T, (r[3] - r[1] + 1) * T); }
+        if (arc) for (const [dx, dy] of ARC) for (const d of [1, -1]) { const X = x * T + 8 + dx * d - c, Y = y * T + 8 + dy; if (X > 0 && X < vw && Math.round(dx) % 8 < 3) P.r(Math.round(X) - 1, Math.round(Y) - 1, 2, 2, d > 0 ? '#d8402a' : 'rgba(216,64,42,.4)'); } } }
+    view.style.left = cam / (L.w * T) * 100 + '%'; view.style.width = vw / (L.w * T) * 100 + '%';
+    if (job) work();
+  }
+
+  // ---------- miš
+  const cell = e => { const b = cv.getBoundingClientRect(); return [Math.floor(((e.clientX - b.left) / scale + Math.round(cam)) / T), Math.floor((e.clientY - b.top) / scale / T)]; };
+  function paint(p) { const c = drag.del ? ' ' : brush; let ch = false; const [x0, y0] = drag.prev || p, n = Math.max(Math.abs(p[0] - x0), Math.abs(p[1] - y0), 1); for (let i = 0; i <= n; i++) ch = put(Math.round(x0 + (p[0] - x0) * i / n), Math.round(y0 + (p[1] - y0) * i / n), c) || ch; drag.prev = p; if (ch) changed(); }
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* sintetički događaj */ } const p = hover = cell(e);
+    if (e.button === 1) { drag = { pan: true, x: e.clientX }; return; }
+    if (e.altKey) { const c = p[0] >= 0 && p[0] < L.w && p[1] >= 0 && p[1] < 15 ? L.g[p[1]][p[0]] : ' '; if (c !== ' ') pick(c); return; }
+    const del = e.button === 2 || erase; begin(); drag = { del, at: p, last: p, was: undo[undo.length - 1] }; if (e.shiftKey && (del || AREA.includes(brush))) drag.rect = true; else paint(p); });
+  cv.addEventListener('pointermove', e => { hover = cell(e); $('mjesto').textContent = hover[0] >= 0 && hover[0] < L.w ? 'Polje ' + hover[0] + ', red ' + hover[1] : ''; if (!drag) return; if (drag.pan) { move((drag.x - e.clientX) / scale); drag.x = e.clientX; return; }
+    const b = $('scena').getBoundingClientRect(); drag.edge = e.clientX > b.right - 24 ? 1 : e.clientX < b.left + 24 ? -1 : 0; if (drag.rect) return; if (!drag.del && !AREA.includes(brush)) return; drag.last = hover; paint(hover); });
+  const up = () => { if (!drag) return; const d = drag; drag = null; if (d.pan) return; if (d.rect && hover) { let ch = false; const c = d.del ? ' ' : brush; for (let x = Math.max(0, Math.min(d.at[0], hover[0])); x <= Math.min(L.w - 1, Math.max(d.at[0], hover[0])); x++) for (let y = Math.max(0, Math.min(d.at[1], hover[1])); y <= Math.min(14, Math.max(d.at[1], hover[1])); y++) if (!locked(x)) ch = put(x, y, c) || ch; if (ch) changed(); } if (d.was === snap()) undo.pop(); buttons(); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', () => { if (!drag) hover = null; });
+  $('scena').addEventListener('wheel', e => { e.preventDefault(); move((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode ? 24 : .8) / scale * 1.6); }, { passive: false });
+  const jump = e => { const b = mini.getBoundingClientRect(); cam = (e.clientX - b.left) / b.width * L.w * T - vw / 2; move(0); }; $('karta').addEventListener('pointerdown', e => { e.preventDefault(); $('karta').setPointerCapture(e.pointerId); jump(e); }); $('karta').addEventListener('pointermove', e => { if (e.buttons) jump(e); });
+
+  // ---------- tastatura
+  const held = { l: 0, r: 0 }, open = () => $('prozor').open;
+  addEventListener('keydown', e => { if (!document.body.classList.contains('uredi') || open()) return; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName), k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && !typing) { if (k === 'z') { e.preventDefault(); e.shiftKey ? step(redo, undo) : step(undo, redo); } else if (k === 'y') { e.preventDefault(); step(redo, undo); } return; }
+    if (typing) { if (e.key === 'Enter') e.target.blur(); return; } if (e.altKey) return;
+    if (k === 'arrowleft' || k === 'a') { held.l = 1; e.preventDefault(); } else if (k === 'arrowright' || k === 'd') { held.r = 1; e.preventDefault(); } else if (k === 'home') { cam = 0; e.preventDefault(); } else if (k === 'end') { cam = 1e9; move(0); e.preventDefault(); }
+    else if (k === 'e') { erase = !erase; buttons(); } else if (k === 'g') { grid = !grid; buttons(); } else if (k === 'j') { arc = !arc; buttons(); } else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); play(e.shiftKey); } });
+  addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k === 'arrowleft' || k === 'a') held.l = 0; if (k === 'arrowright' || k === 'd') held.r = 0; }); addEventListener('blur', () => { held.l = held.r = 0; });
+
+  // ---------- igranje i provjera
+  function play(here) { stop(); if (saveT) store(); AUDIO.init(); from = null; if (here) { const a = W.main; for (let x = Math.floor(cam / T) + 3; x < Math.min(L.w, (cam + vw) / T) && !from; x++) { if (locked(x)) continue; for (let y = 3; y < 14; y++) if ((WORLD.solid(a, x, y + 1) || a.g[y + 1][x] === '-') && !WORLD.hits(a, x * T + 3, y * T - 14, 10, 30)) { from = [x, y]; break; } } if (!from) return tell('Na ovom dijelu nema mjesta za start.', true); }
+    const l = L, at = from, th = LEVELS.THEMES[l.th]; GAME.custom({ name: l.name, song: th, th, make() { const d = LEVELS.build(l); if (at) d.main.start = at; return d; } }); }
+  function back(done) { document.body.classList.add('uredi'); held.l = held.r = 0; fit(); if (done && !from) { L.ok = true; store(); note = ''; tell('Bravo, prešao si cijeli nivo. Spreman je za dijeljenje.'); } else if (done) tell('Stigao si do cilja sa sredine nivoa. Pređi ga i od starta.'); buttons(); }
+  function stop() { if (!job) return; job = null; $('provjeri').textContent = 'Provjeri prolaz'; $('traka').style.width = 0; }
+  function verify() { if (job) { stop(); return tell('Provjera je prekinuta.'); } path = null; const l = L; job = { it: SOLVER.search({ make: () => LEVELS.build(l) }), p: 0 }; $('provjeri').textContent = 'Prekini provjeru'; tell('Automatski igrač traži put do cilja...'); }
+  function work() { const end = performance.now() + 34; while (job && performance.now() < end) { let r; try { r = job.it.next(); } catch (e) { stop(); return tell('Provjera nije uspjela. Isprobaj nivo ručno.', true); } if (!r.done) { job.p = r.value; continue; } const v = r.value; stop(); path = v.path; if (v.ok) tell('Nivo je prohodan. Automatski igrač stiže do cilja za ' + v.time + ' s. Put je iscrtan.'); else { cam = v.col * T - vw / 2; move(0); tell('Nisam našao put. Automatski igrač je zapeo kod polja ' + v.col + '. Pogledaj taj dio, ili ga sam isprobaj.', true); } return; } if (job) $('traka').style.width = job.p * 100 + '%'; }
+
+  // ---------- prozori
+  const dlg = $('prozor'), row = (...k) => { const d = el('div', 'red'); d.append(...k); return d; }, btn = (txt, fn, cls) => { const b = el('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
+  function show(title, ...body) { dlg.replaceChildren(); const h = el('header'); h.append(el('h2', '', title), btn('Zatvori', () => dlg.close(), 'tiho')); dlg.append(h, ...body); if (!dlg.open) dlg.showModal(); }
+  function mine() { if (saveT) store(); const list = el('div', 'lista'); for (const r of lib) { const d = el('div', 'nivo' + (r.id === id ? ' ovaj' : '')), i = el('div'); i.append(el('strong', '', r.l.name), el('span', '', LEVELS.LABEL[r.l.th] + ', ' + r.l.w + ' polja' + (r.l.ok ? ', pređen' : '')));
+      let sure = false; const del = btn('Obriši', () => { if (!sure) { sure = true; del.textContent = 'Sigurno?'; return; } lib = lib.filter(q => q !== r); if (r.id === id) { clearTimeout(saveT); saveT = 0; if (lib.length) { L = null; use(lib[0].l, lib[0].id); } else use(blank()); } else store(); mine(); }, 'tiho');
+      d.append(i, btn('Otvori', () => { use(r.l, r.id); dlg.close(); }), btn('Kopija', () => { const c = decode(encode(r.l)); c.name = clean(c.name.slice(0, 18) + ' 2'); use(c); dlg.close(); }, 'tiho'), del); list.append(d); }
+    const base = el('div', 'red'); base.append(btn('Prazan', () => { use(blank()); dlg.close(); })); LEVELS.forEach((d, i) => base.append(btn(d.name[0] + d.name.slice(1).toLowerCase(), () => { const l = LEVELS.toGrid(i); l.name = clean('MOJA ' + l.name); if (i === 1 || i === 2) l.name = clean('MOJE ' + LEVELS[i].name); if (d.th === 'zima') l.name = 'MOJA ŠUMA'; use(l); dlg.close(); }, 'tiho')));
+    show('Moji nivoi', el('h3', '', 'Novi nivo: prazan ili kopija postojećeg'), base, el('h3', '', 'Sačuvani u ovom browseru'), list); }
+  function share() { const c = el('textarea'); c.readOnly = true; c.rows = 5; c.value = encode(L); c.setAttribute('aria-label', 'Kod nivoa'); c.addEventListener('focus', () => c.select()); const m = el('p', 'mali'), copy = btn('Kopiraj kod', async () => { c.select(); let ok = false; try { await navigator.clipboard.writeText(c.value); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (x) { /* ručno */ } } m.textContent = ok ? 'Kod je kopiran. Pošalji ga kome želiš.' : 'Kod je označen. Pritisni Ctrl+C.'; });
+    const p = el('textarea'); p.rows = 4; p.placeholder = 'Ovdje zalijepi kod koji počinje sa ZIRKO-'; p.setAttribute('aria-label', 'Kod za učitavanje'); const pm = el('p', 'mali'), get = btn('Učitaj nivo', () => { try { const l = decode(p.value); use(l); dlg.close(); tell('Nivo "' + l.name + '" je učitan.'); } catch (e) { pm.textContent = e.message; pm.classList.add('lose'); } });
+    show('Podijeli ili učitaj', el('h3', '', 'Kod nivoa ' + L.name), c, row(copy, m), el('h3', '', 'Učitaj tuđi nivo'), p, row(get, pm)); }
+  function help() { const l = el('dl'); [['Lijevi klik', 'crta izabrano, povuci za više polja'], ['Desni klik ili E', 'briše'], ['Shift i povlačenje', 'puni ili briše pravougaonik'], ['Alt i klik', 'uzima ono što je pod mišem'], ['Točkić, A i D, strelice', 'pomjeraju pogled'], ['Ctrl+Z, Ctrl+Y', 'poništi, ponovi'], ['Enter', 'igraj od starta'], ['Shift+Enter', 'igraj od dijela koji gledaš'], ['G, J', 'mreža, domet skoka u trku'], ['P ili Esc u igri', 'pauza i povratak u editor']].forEach(([a, b]) => l.append(el('dt', '', a), el('dd', '', b)));
+    show('Prečice', l, el('p', 'mali', 'Junak skače oko 4 polja uvis. Za ugodan nivo drži stepenike na najviše 3 polja, a rupe na 4 polja.')); }
+
+  // ---------- dugmad i paleta
+  function pick(c) { brush = c; erase = false; buttons(); }
+  function buttons() { document.querySelectorAll('#paleta button[data-c]').forEach(b => b.setAttribute('aria-pressed', !erase && b.dataset.c === brush)); $('gumica').setAttribute('aria-pressed', erase); $('mreza').setAttribute('aria-pressed', grid); $('domet').setAttribute('aria-pressed', arc); $('ponisti').disabled = !undo.length; $('ponovi').disabled = !redo.length; $('izabrano').textContent = erase ? 'Gumica' : NAME[brush]; }
+  function palette() { const box = $('elementi'); box.replaceChildren(); const th = LEVELS.THEMES[L.th]; for (const [n, l] of GROUPS) { const d = el('div', 'grupa'); l.forEach(([c, name, f]) => { const b = el('button'); b.type = 'button'; b.dataset.c = c; b.title = name; b.setAttribute('aria-label', name); let s = f(th); if (s.width !== 24 || s.height !== 24) s = spr(s); b.append(s); if ('xyz'.includes(c)) b.append(el('i', '', 'xyz'.indexOf(c) + 1)); b.addEventListener('click', () => pick(c)); d.append(b); }); box.append(el('h3', '', n), d); } buttons(); }
+  function sync() { $('ime').value = L.name; $('tema').value = L.th; $('duzina').value = L.w; palette(); }
+  $('ime').addEventListener('change', () => { const n = clean($('ime').value) || 'NIVO'; if (n !== L.name) { const ok = L.ok; begin(); L.name = n; later(); L.ok = ok; } $('ime').value = n; buttons(); });
+  $('tema').addEventListener('change', () => { const ok = L.ok; begin(); L.th = +$('tema').value; changed(); L.ok = ok; warn(); palette(); });
+  $('duzina').addEventListener('change', () => { resize(+$('duzina').value); $('duzina').value = L.w; });
+  [['nivoi', mine], ['dijeli', share], ['pomoc2', help], ['provjeri', verify], ['igraj', () => play(false)], ['odavde', () => play(true)], ['ponisti', () => step(undo, redo)], ['ponovi', () => step(redo, undo)], ['gumica', () => { erase = !erase; buttons(); }], ['mreza', () => { grid = !grid; buttons(); }], ['domet', () => { arc = !arc; buttons(); }], ['izadji', () => { stop(); if (saveT) store(); document.body.classList.remove('uredi'); GAME.fit(); GAME.title(); }]].forEach(([i, f]) => $(i).addEventListener('click', e => { e.currentTarget.blur(); f(); }));
+  LEVELS.LABEL.forEach((n, i) => { const o = el('option', '', n); o.value = i; $('tema').append(o); });
+  new ResizeObserver(fit).observe($('scena')); addEventListener('pagehide', () => { if (saveT) store(); });
+
+  return { open() { if (GAME.G.touch) return; if (!ready) { load(); ready = true; } GAME.editor(); if (!L) { if (lib.length) use(lib[0].l, lib[0].id); else { const l = blank(); L = l; use(l); } } fit(); buttons(); }, draw, back, encode, decode, get level() { return L; }, use, put, changed, verify, get busy() { return !!job; }, get path() { return path; }, get note() { return $('poruka').textContent; } };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Žirko: put do Velikog hrasta</title>
+<meta name="claude:search" content="Žirko je originalna 2D platformska igra u pixel art stilu. Mali žir trči, skače, gazi žiške i skuplja ćilibar kroz pet nivoa: livada, podzemlje, krošnje, zimska šuma i tvrđava. Igra se tastaturom, gamepadom ili dodirom na telefonu, a na računaru ima i editor nivoa. Retro platformer, side-scroller, arcade game.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1020">
+<!--GLAVA-->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #1a1020; color: #e3a98a; font: 14px/1.4 system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; height: 100dvh; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #okvir { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  #igra { display: block; image-rendering: pixelated; background: #2a1a2e; touch-action: none; }
+  #pomoc { padding: 6px 12px 8px; text-align: center; }
+  #pomoc b { color: #ffb52e; font-weight: 600; }
+  #tipke, #pauza, #okreni { display: none; }
+  .dodir #pomoc { display: none; }
+  .dodir #tipke { display: flex; visibility: hidden; justify-content: space-between; }
+  .dodir.igram #tipke, .dodir.igram #pauza { visibility: visible; }
+  .zona { display: flex; align-items: flex-end; gap: 8px; padding: 34px 14px calc(26px + env(safe-area-inset-bottom)); touch-action: none; }
+  .zona span { display: grid; place-items: center; width: 60px; height: 68px; border-radius: 14px; background: #2b8f92; color: #fff4dc; font: 700 22px/1 system-ui, sans-serif; box-shadow: 0 5px 0 #1b6670; pointer-events: none; }
+  .zona .dolje { width: 44px; height: 56px; background: #54384f; box-shadow: 0 5px 0 #3b2439; font-size: 16px; }
+  .zona .skok { width: 84px; height: 84px; border-radius: 50%; background: #d9622b; box-shadow: 0 5px 0 #a03c2c; font-size: 16px; }
+  .zona .on { transform: translateY(4px); box-shadow: 0 1px 0 #1b1020; filter: brightness(1.2); }
+  .dodir #pauza { display: block; visibility: hidden; position: fixed; right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); width: 48px; height: 48px; border: 0; border-radius: 12px; background: #54384f; color: #fff4dc; font: 700 16px/1 system-ui, sans-serif; }
+  @media (orientation: portrait) {
+    .dodir #okreni { display: block; position: fixed; inset: auto 24px calc(56px + env(safe-area-inset-bottom)); text-align: center; font-size: 16px; }
+    .dodir.igram #okreni { display: none; }
+  }
+  @media (orientation: landscape) {
+    .dodir #tipke { position: fixed; inset: auto env(safe-area-inset-right) 0 env(safe-area-inset-left); pointer-events: none; }
+    .dodir.igram .zona { pointer-events: auto; } .zona { padding: 60px 14px calc(12px + env(safe-area-inset-bottom)); }
+    .dodir .zona span { opacity: .62; } .dodir #pauza { top: 58px; opacity: .7; }
+  }
+  @media (max-height: 520px) { #pomoc { display: none; } }
+  /* ---------- editor nivoa, samo na računaru ---------- */
+  #uredi { display: none; }
+  .uredi #okvir, .uredi #pomoc { display: none; }
+  .uredi #uredi { display: grid; grid-template: auto minmax(0, 1fr) auto / 214px minmax(0, 1fr); height: 100%; color: #f1dfd2; touch-action: auto; }
+  #uredi button, #uredi input, #uredi select, #prozor button, #prozor textarea { font: 600 14px/1 system-ui, sans-serif; color: #fff4dc; background: #4a3558; border: 0; border-radius: 6px; padding: 0 12px; min-height: 36px; }
+  #uredi button, #prozor button { cursor: pointer; } #uredi button:hover, #prozor button:hover { background: #5f4670; } #uredi button:disabled { opacity: .4; cursor: default; }
+  #uredi :focus-visible, #prozor :focus-visible { outline: 2px solid #ffb52e; outline-offset: 1px; }
+  #uredi button[aria-pressed=true] { background: #ffb52e; color: #2a1a2e; }
+  #uredi #igraj { background: #d9622b; } #uredi #igraj:hover { background: #ee7640; }
+  #vrh { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; background: #2a1a2e; }
+  #vrh label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #e3a98a; } #vrh .razmak { flex: 1; }
+  #ime { width: 190px; } #duzina { width: 74px; }
+  #paleta { overflow-y: auto; padding: 0 12px 10px; background: #35213c; } #alati { position: sticky; top: 0; z-index: 1; margin: 0 -12px; padding: 10px 12px 0; background: #35213c; } #paleta h3 { margin: 10px 0 5px; font-size: 13px; font-weight: 600; color: #e3a98a; }
+  .grupa { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  #uredi .grupa button { position: relative; padding: 0; min-height: 0; aspect-ratio: 1; display: grid; place-items: center; background: #6f9a94; } #uredi .grupa button:hover { background: #8ab5ae; } #uredi .grupa button[aria-pressed=true] { background: #fff4dc; box-shadow: 0 0 0 3px #ffb52e; }
+  .grupa canvas { width: 32px; height: 32px; image-rendering: pixelated; } .grupa i { position: absolute; right: 2px; bottom: 1px; font: 700 12px/1 system-ui, sans-serif; color: #2a1a2e; }
+  .alati { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .alati button { padding: 0 4px !important; } #izabrano { min-height: 32px; padding: 8px 0 4px; font-size: 14px; line-height: 1.3; color: #fff4dc; }
+  #scena { position: relative; overflow: hidden; display: grid; place-content: center start; background: #1a1020; } #platno { display: block; image-rendering: pixelated; cursor: crosshair; touch-action: none; }
+  #dno { grid-column: 1 / -1; padding: 8px 12px 10px; background: #2a1a2e; } #karta { position: relative; height: 45px; cursor: pointer; touch-action: none; } #mapa { width: 100%; height: 100%; display: block; image-rendering: pixelated; border-radius: 3px; } #pogled { position: absolute; top: 0; bottom: 0; border: 2px solid #ffb52e; border-radius: 3px; pointer-events: none; }
+  #stanje { display: flex; gap: 16px; justify-content: space-between; margin-top: 8px; font-size: 14px; min-height: 20px; } #mjesto { white-space: nowrap; color: #e3a98a; } .lose { color: #ff9a7a !important; } .dobro { color: #7fdacf !important; }
+  #napredak { height: 3px; margin-top: 6px; } #traka { height: 100%; width: 0; background: #63c7bd; }
+  #prozor { margin: auto; width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 22px 22px; border: 0; border-radius: 10px; background: #35213c; color: #f1dfd2; user-select: text; -webkit-user-select: text; } #prozor::backdrop { background: rgba(20, 10, 26, .7); }
+  #prozor header { display: flex; justify-content: space-between; align-items: center; } #prozor h2 { font-size: 24px; color: #fff4dc; } #prozor h3 { margin: 18px 0 8px; font-size: 15px; color: #ffb52e; } #prozor textarea { width: 100%; padding: 10px; font: 13px/1.4 ui-monospace, monospace; background: #241a2c; resize: vertical; word-break: break-all; }
+  #prozor .tiho { background: #4a3558; } #prozor button { background: #2b8f92; } #prozor button:hover { background: #38a9ab; } #prozor .tiho:hover { background: #5f4670; } .red { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; } .mali { font-size: 14px; }
+  .nivo { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid #54384f; } .nivo strong { display: block; color: #fff4dc; } .nivo span { font-size: 14px; } .ovaj strong { color: #ffb52e; }
+  #prozor dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin: 14px 0; } #prozor dt { font-weight: 600; color: #ffb52e; } #prozor dd { margin: 0; }
+</style>
+</head>
+<body>
+<div id="okvir"><canvas id="igra" width="256" height="240" role="img" aria-label="Igra Žirko"></canvas></div>
+<p id="pomoc"><b>Strelice / WASD</b> kretanje &nbsp; <b>Space / Z / ↑</b> skok &nbsp; <b>Shift / X</b> trčanje i iskra &nbsp; <b>↓ / S</b> čučanj i deblo &nbsp; <b>P</b> pauza &nbsp; <b>M</b> zvuk</p>
+<p id="okreni">Okreni telefon vodoravno za širi pogled.</p>
+<button id="pauza" aria-label="Pauza">II</button>
+<div id="tipke"><div class="zona" id="lijevo"><span data-k="l">◀</span><span class="dolje" data-k="d">▼</span><span data-k="r">▶</span></div><div class="zona" id="desno"><span data-k="run">B</span><span class="skok" data-k="j">SKOK</span></div></div>
+<section id="uredi" aria-label="Editor nivoa">
+  <div id="vrh"><button type="button" id="izadji">Glavni meni</button><button type="button" id="nivoi">Moji nivoi</button><label>Ime <input id="ime" maxlength="20" autocomplete="off" spellcheck="false"></label><label>Tema <select id="tema"></select></label><label>Dužina <input id="duzina" type="number" min="48" max="300" step="4"></label><span class="razmak"></span><button type="button" id="provjeri">Provjeri prolaz</button><button type="button" id="dijeli">Podijeli</button><button type="button" id="pomoc2">Prečice</button><button type="button" id="odavde">Igraj odavde</button><button type="button" id="igraj">Igraj</button></div>
+  <div id="paleta"><div id="alati"><div class="alati"><button type="button" id="ponisti">Poništi</button><button type="button" id="ponovi">Ponovi</button><button type="button" id="gumica">Gumica</button><button type="button" id="mreza">Mreža</button><button type="button" id="domet" style="grid-column: 1 / -1">Domet skoka</button></div><p id="izabrano"></p></div><div id="elementi"></div></div>
+  <div id="scena"><canvas id="platno" width="512" height="240" aria-label="Platno za crtanje nivoa"></canvas></div>
+  <div id="dno"><div id="karta"><canvas id="mapa"></canvas><div id="pogled"></div></div><div id="napredak"><div id="traka"></div></div><div id="stanje"><span id="poruka" role="status"></span><span id="mjesto"></span></div></div>
+</section>
+<dialog id="prozor"></dialog>
+<script>
+'use strict';
+/*KOD*/
+</script>
+</body>
+</html>

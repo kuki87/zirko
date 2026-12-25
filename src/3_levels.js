@@ -1,0 +1,134 @@
+/* =====================================================================
+   3. NIVOI
+   Znakovi u mreži: # tlo, B cjepanice, C cjepanice sa više ćilibara,
+   L cjepanice sa djetelinom, ? korpa, P korpa sa pojačanjem, U prazna,
+   T šuplje deblo, - grana (jednosmjerna), ^ vrela smola, o ćilibar.
+   ===================================================================== */
+const LEVELS = (() => {
+  function builder(th, w) {
+    const g = Array.from({ length: 15 }, () => Array(w).fill(' '));
+    const a = { th, w, g, en: [], pl: [], it: [], sp: [], fx: [], bump: [], multi: {}, st: [], pf: [], cam: 0, flag: null, ck: [], gold: [], shots: [], winds: [], boss: null, start: [2, 12], roof: 0 };
+    const set = (x, y, c) => { if (x >= 0 && x < w && y >= 0 && y < 15) g[y][x] = c; };
+    const b = {
+      a,
+      ground(x0, x1, y = 13) { for (let x = x0; x <= x1; x++) for (let r = y; r < 15; r++) set(x, r, '#'); return b; },
+      box(x0, x1, y0, y1 = y0) { for (let x = x0; x <= x1; x++) for (let r = y0; r <= y1; r++) set(x, r, '#'); return b; },
+      // led se kliže; bez donje granice je samo gornji red tla
+      ice(x0, x1, y0 = 13, y1 = y0) { for (let x = x0; x <= x1; x++) for (let r = y0; r <= y1; r++) set(x, r, 'i'); return b; },
+      // vjetrulja: 20 polja udesno povremeno puše ulijevo
+      wind(x, y) { a.winds.push({ x, y, x0: x * 16, x1: (x + 20) * 16 }); return b; },
+      roof(x1) { a.roof = x1; return b.box(0, x1, 0, 2); },
+      put(x, y, s) { [...s].forEach((c, i) => c !== '.' && set(x + i, y, c)); return b; },
+      stump(x, y, warp = null) { let r = y; while (r < 15 && !'#i'.includes(g[r][x])) { set(x, r, 'T'); set(x + 1, r, 'T'); r++; } a.st.push({ x, y, h: r - y, warp }); return b; },
+      plat(x0, x1, y) { for (let x = x0; x <= x1; x++) set(x, y, '-'); a.pf.push({ x0, x1, y }); return b; },
+      resin() { for (let x = 0; x < w; x++) if (g[14][x] === ' ') { set(x, 13, '^'); set(x, 14, '^'); } return b; },
+      // w žižak, s puž, m moljac, j jež, b mjehur smole, c ledenica (visi od vrha polja)
+      foe(k, ...ps) { ps.forEach(([x, y = 12]) => { if (k === 'c') { a.en.push({ k, x: x * 16 + 4, y: y * 16, w: 8, h: 15, vx: 0, vy: 0, st: 'hang', t: 0, by: y * 16, on: false }); return; } const W = k === 'm' ? 16 : 14, H = k === 'm' ? 12 : k === 'b' ? 10 : 14;
+        a.en.push({ k, x: x * 16 + 1, y: (y + 1) * 16 - H, w: W, h: H, vx: k === 'w' ? -30 : k === 's' ? -24 : k === 'm' ? -26 : k === 'j' ? -22 : 0, vy: 0, st: 'walk', t: (x % 5) * .5, by: (y + 1) * 16 - H, on: false }); }); return b; },
+      // pokretna daska: od, do (u poljima), period u sekundama
+      mover(x, y, dx, dy, T) { a.pl.push({ x: x * 16, y: y * 16, w: 40, h: 7, bx: x * 16, by: y * 16, ax: dx * 16, ay: dy * 16, T, t: 0, dx: 0, dy: 0 }); return b; },
+      check(x, y = 13) { a.ck.push({ x, y, on: false }); return b; },
+      // zlatni žir broj n (0, 1 ili 2)
+      gold(n, x, y) { a.gold.push({ n, x: x * 16 + 1, y: y * 16, w: 14, h: 16 }); return b; },
+      // arena: rešetke na stupcima l i r, protivnik čeka desno (queen ili owl)
+      boss(l, r, k = 'queen') { b.box(r, r, 0, 12); for (let y = 0; y < 13; y++) g[y][r] = 'G'; a.boss = { k, l, r, x: (r - 5) * 16, y: k === 'owl' ? 62 : 208 - 32, w: k === 'owl' ? 34 : 40, h: k === 'owl' ? 30 : 32, vx: 0, vy: 0, dir: -1, hp: 9, st: 'sleep', t: 0, n: 0, inv: 0, safe: 0, on: false }; return b; },
+      end(x) { a.flag = { x: x * 16 + 7, top: 40, base: 208, lamp: 168, home: x * 16 + 46 }; return b; }
+    };
+    return b;
+  }
+  const room = (th, gold = true) => { const r = builder(th, 16).box(0, 15, 0, 2).box(0, 0, 3, 12).box(15, 15, 3, 12).ground(0, 15)
+    .put(4, 8, 'ooooooo').put(4, 9, 'BBB?BBB').put(4, 12, 'ooooooo').put(4, 5, 'ooooooo').stump(13, 11, 'out'); return gold ? r.gold(2, 13, 7).a : r.a; };
+
+  const defs = [
+    { name: 'LIVADA', th: 'livada', song: 'livada', par: 45, thumb: [17, 0, 150], make() {
+      const b = builder('livada', 208);
+      b.ground(0, 26).ground(29, 48).ground(52, 70).ground(74, 96).ground(99, 122).ground(127, 150).ground(154, 207);
+      b.put(8, 9, '?').put(12, 10, 'B').put(13, 9, 'P').put(15, 9, 'BB').stump(22, 11).put(26, 9, 'oooo');
+      b.put(33, 9, 'B?BB').put(34, 5, '?').put(38, 6, 'ooo').ground(41, 48, 11).ground(44, 48, 9).put(44, 7, 'ooooo').put(49, 7, 'ooo');
+      b.stump(56, 10, 'in').put(59, 9, 'B?').stump(66, 11).put(63, 11, 'oo').put(71, 9, 'ooo');
+      b.put(78, 9, 'B?BLB').ground(88, 92, 11).ground(90, 92, 9).put(90, 6, 'ooo');
+      b.check(100).box(103, 103, 11, 12).put(104, 9, '?P?').put(107, 6, 'BBCBB').stump(116, 11, 'exit').box(124, 125, 11).put(124, 9, 'oo');
+      b.put(130, 9, 'BBBB?').ground(145, 150, 12).ground(147, 150, 11).ground(149, 150, 10).put(151, 7, 'ooo');
+      b.put(158, 9, '?B?').box(162, 165, 11).put(162, 12, 'oooo').stump(174, 11).put(178, 11, 'oo').put(180, 10, 'oo').end(188);
+      b.gold(0, 39, 5).gold(1, 109, 3).foe('j', [142]);
+      b.foe('w', [18], [31], [36], [60], [62], [76], [84], [108], [110], [112], [138], [140], [166], [169]);
+      b.foe('s', [39], [94], [132], [160]).foe('m', [82, 6], [120, 7], [164, 7]);
+      return { main: b.a, room: room('podzemlje') }; } },
+    { name: 'PODZEMLJE', th: 'podzemlje', song: 'podzemlje', par: 45, thumb: [25, 0, 150], make() {
+      const b = builder('podzemlje', 190);
+      b.roof(168).ground(0, 20).ground(23, 44).ground(48, 66).ground(70, 92).ground(96, 118).ground(122, 140).ground(144, 189);
+      b.put(6, 9, '?').put(10, 9, 'BBPB').put(20, 9, 'oooo').box(26, 30, 9).put(26, 8, 'ooooo').stump(34, 10, 'in').put(40, 9, 'B?B');
+      b.ground(50, 53, 11).ground(54, 58, 9).put(54, 7, 'ooooo').put(61, 9, '?').put(67, 9, 'ooo');
+      b.check(72).box(76, 77, 3, 8).put(80, 9, 'BBCBB').put(80, 5, 'ooooo').put(88, 9, '?');
+      b.stump(98, 11, 'exit').box(102, 104, 9).box(107, 109, 6).put(107, 5, 'ooo').put(112, 9, '?LB').put(119, 9, 'ooo');
+      b.ground(126, 128, 11).ground(131, 133, 10).box(129, 130, 3, 5).put(131, 8, 'ooo').put(141, 9, 'ooo');
+      b.put(148, 9, '?P?').stump(160, 10).box(163, 167, 11).put(163, 12, 'oo.oo').gold(0, 108, 3).gold(1, 165, 12).end(173);
+      b.foe('w', [15], [38], [80], [82], [84], [115], [152], [154]).foe('j', [64], [157]).foe('s', [18], [90], [106], [136], [138], [149]);
+      b.foe('m', [29, 6], [45, 8], [68, 7], [111, 7], [130, 7], [142, 7]);
+      return { main: b.a, room: room('podzemlje') }; } },
+    { name: 'KROŠNJE', th: 'krosnje', song: 'krosnje', par: 45, thumb: [21, 0, 92], make() {
+      const b = builder('krosnje', 180);
+      b.ground(0, 9).plat(12, 16, 11).plat(19, 23, 9).put(20, 5, '?P?').plat(26, 29, 7).put(26, 5, 'oooo').plat(32, 35, 10).put(33, 8, 'oo');
+      b.mover(37, 10, 5, 0, 4.5).put(38, 7, 'ooooo').plat(46, 51, 9).plat(54, 56, 7).put(54, 5, 'ooo').plat(59, 63, 10).put(60, 7, 'BCB');
+      b.mover(65, 8, 0, 2.5, 4).plat(70, 75, 8).put(71, 6, 'oooo').plat(78, 80, 10).plat(83, 89, 11).check(85, 11).put(86, 7, '?');
+      b.plat(92, 94, 9).put(92, 7, 'ooo').plat(97, 99, 7).put(97, 5, 'ooo').plat(102, 107, 9).put(103, 5, 'B?LB').mover(109, 9, 6, 0, 5).put(111, 6, 'oooo');
+      b.plat(119, 122, 10).plat(125, 127, 8).plat(130, 135, 9).put(131, 5, '?P').mover(137, 8, 0, 2, 3.6).plat(142, 145, 7).put(142, 5, 'oooo').plat(148, 151, 10).plat(154, 158, 9).put(154, 7, 'ooooo');
+      b.ground(161, 179).gold(0, 61, 4).gold(1, 98, 3).gold(2, 117, 6).end(168);
+      b.foe('w', [15, 10], [62, 9], [134, 8]).foe('s', [49, 8], [74, 7], [132, 8], [157, 8]).foe('j', [106, 8], [88, 10]).foe('m', [30, 5], [57, 6], [81, 7], [100, 5], [123, 6], [146, 6], [152, 6]);
+      return { main: b.a, room: null }; } },
+    { name: 'ZIMSKA ŠUMA', th: 'zima', song: 'zima', par: 80, thumb: [28, 0, 150], make() {
+      const b = builder('zima', 220);
+      b.ground(0, 17).ground(21, 42).ground(63, 92).ground(81, 86, 11).ground(87, 92, 9).ground(96, 114).ground(118, 134).ground(130, 134, 11).ground(158, 219);
+      b.put(6, 9, '?B?').ice(10, 15).put(18, 9, 'ooo').ice(24, 33).box(25, 32, 5).put(26, 12, 'oooooo').put(36, 9, 'BPB');
+      b.wind(42, 12).ice(46, 48, 11).put(46, 9, 'ooo').ice(52, 54, 10).put(52, 8, 'ooo').ice(58, 60, 11).put(58, 9, 'ooo');
+      b.check(65).stump(69, 10, 'in').put(74, 9, '?B').put(88, 7, 'ooo').gold(0, 91, 5).put(93, 6, 'ooo');
+      b.ice(99, 109).box(100, 109, 6).put(101, 12, 'ooooooo').stump(112, 11, 'exit').put(120, 9, 'BCB').gold(1, 121, 5);
+      b.wind(134, 10).ice(138, 140, 10).put(138, 8, 'ooo').ice(144, 146, 9).put(144, 7, 'ooo').ice(150, 152, 10).put(150, 8, 'ooo').put(154, 9, 'oo');
+      b.check(159).put(162, 9, '?B').ice(164, 169).box(171, 174, 11).put(171, 12, 'oooo').check(178).put(179, 9, 'P').boss(182, 201, 'owl').ice(188, 195).end(206);
+      b.foe('w', [14], [38], [77], [104], [127], [167]).foe('s', [35], [85, 10], [132, 10]).foe('j', [31], [73], [124], [176]).foe('m', [50, 7], [95, 6], [116, 7], [148, 5]);
+      b.foe('c', [26, 6], [28, 6], [30, 6], [32, 6], [101, 7], [103, 7], [105, 7], [107, 7], [109, 7]);
+      return { main: b.a, room: room('podzemlje') }; } },
+    { name: 'TVRĐAVA', th: 'tvrdjava', song: 'tvrdjava', par: 80, thumb: [23, 0, 136], make() {
+      const b = builder('tvrdjava', 216);
+      b.ground(0, 14).ground(18, 30, 12).box(32, 33, 10).ground(35, 48, 11).ground(56, 74).ground(79, 92, 12).box(94, 95, 11).ground(97, 104, 10);
+      b.ground(112, 128).ground(133, 135, 11).ground(139, 141, 9).ground(146, 160, 12).ground(165, 215);
+      b.put(6, 9, '?B?').put(15, 9, 'ooo').put(21, 8, 'B?PB').put(32, 8, 'oo').box(38, 42, 7).put(38, 6, 'ooooo').put(45, 7, '?');
+      b.mover(49, 11, 4, 0, 4).put(50, 8, 'ooooo').box(59, 65, 9).put(59, 8, 'ooooooo').stump(70, 11, 'in').put(75, 9, 'oooo');
+      b.check(81, 12).put(84, 8, '?B?').put(98, 7, 'BCB').mover(105, 10, 4, 0, 4.4).put(106, 7, 'ooooo').stump(114, 11, 'exit').put(118, 9, 'BLB?B');
+      b.put(129, 9, 'oooo').put(133, 9, 'ooo').put(139, 7, 'ooo').put(142, 8, 'oooo').put(150, 8, '?P?').box(155, 158, 10).put(155, 11, 'oo.o').gold(0, 157, 11).gold(1, 99, 4).put(161, 9, 'oooo').put(168, 9, 'P').check(167).box(175, 176, 9).box(184, 185, 9).boss(171, 190).end(201).resin();
+      b.foe('w', [11], [26, 11], [28, 11], [62], [65], [87, 11], [119], [121], [153, 11], [160, 11]).foe('j', [44, 10], [124]).foe('s', [90, 11], [102, 9], [127], [152, 11]);
+      b.foe('m', [60, 6], [100, 6], [147, 7]).foe('b', [16, 13], [77, 13], [108, 13], [130, 13], [137, 13], [143, 13]);
+      return { main: b.a, room: room('tvrdjava') }; } }
+  ];
+
+  /* ----- nivoi iz editora: mreža znakova pretvara se u isti oblik kao nivoi iznad -----
+     Dodatni znakovi: N start, F cilj, K fenjer, T deblo, I ulaz i O izlaz tajne sobe,
+     w s m j b c protivnici, H V daske, x y z zlatni žirevi, u vjetrulja,
+     Q arena kraljice, M arena ledene sove. */
+  const THEMES = ['livada', 'podzemlje', 'krosnje', 'tvrdjava', 'zima'], LABEL = ['Livada', 'Podzemlje', 'Krošnje', 'Tvrđava', 'Zimska šuma'], ARENA = 20; // redoslijed ulazi u kod nivoa: novo dodaj samo na kraj
+  const find = (L, c) => { for (let y = 0; y < 15; y++) { const x = L.g[y].indexOf(c); if (x >= 0) return [x, y]; } return null; };
+  const arena = L => find(L, 'Q') || find(L, 'M');
+  const zone = (L, x) => { const f = find(L, 'F'), q = arena(L); return f && x >= f[0] - 1 && x <= f[0] + 9 ? 'F' : q && x >= q[0] && x < q[0] + ARENA ? 'Q' : null; };
+  function build(L) {
+    const th = THEMES[L.th], b = builder(th, L.w), a = b.a, objs = [], f = find(L, 'F'), q = arena(L);
+    for (let y = 0; y < 15; y++) for (let x = 0; x < L.w; x++) { const c = L.g[y][x]; if (c === ' ' || zone(L, x)) continue;
+      if ('#iBCL?Po^'.includes(c)) a.g[y][x] = c; else if (c === '-') { if (x && a.g[y][x - 1] === '-') { a.g[y][x] = '-'; a.pf[a.pf.length - 1].x1 = x; } else b.plat(x, x, y); } else objs.push([c, x, y]); }
+    if (f) { b.ground(Math.max(0, f[0] - 1), Math.min(L.w - 1, f[0] + 9)).end(f[0]); }
+    if (q) { b.ground(q[0], q[0] + ARENA - 1); if (L.g[q[1]][q[0]] === 'M') b.ice(q[0] + 6, q[0] + 13).boss(q[0], q[0] + ARENA - 1, 'owl'); else b.box(q[0] + 4, q[0] + 5, 9).box(q[0] + 13, q[0] + 14, 9).boss(q[0], q[0] + ARENA - 1); }
+    const pair = find(L, 'I') && find(L, 'O');
+    for (const [c, x, y] of objs) { if ('wsmjc'.includes(c)) b.foe(c, [x, y]); else if (c === 'u') b.wind(x, y); else if (c === 'b') { b.foe('b', [x, 13]); a.g[13][x] = '^'; } else if (c === 'H') b.mover(x, y, 5, 0, 4.6); else if (c === 'V') b.mover(x, y, 0, 3, 4.2);
+      else if (c === 'K') b.check(x, y + 1); else if ('xyz'.includes(c)) b.gold('xyz'.indexOf(c), x, y); else if (c === 'N') a.start = [x, y]; else if ('TIO'.includes(c)) b.stump(x, y, c === 'T' || !pair ? null : c === 'I' ? 'in' : 'exit'); }
+    a.ck.sort((m, n) => m.x - n.x);
+    return { main: a, room: pair ? room(th === 'tvrdjava' ? th : 'podzemlje', false) : null };
+  }
+  // ugrađeni nivo kao početak za vlastiti
+  function toGrid(i) { const a = defs[i].make().main, g = a.g.map(r => r.map(c => c === 'T' || c === 'G' ? ' ' : c)), put = (x, y, c) => { if (y >= 0 && y < 15) g[y][x] = c; }, cell = e => [Math.floor((e.x + 2) / 16), Math.floor((e.y + e.h - 2) / 16)];
+    a.st.forEach(s => put(s.x, s.y, s.warp === 'in' ? 'I' : s.warp === 'exit' ? 'O' : 'T')); a.en.forEach(e => { const [x, y] = cell(e); put(x, e.k === 'b' ? 13 : y, e.k); }); a.pl.forEach(p => put(p.bx / 16, p.by / 16, p.ax ? 'H' : 'V'));
+    a.ck.forEach(k => put(k.x, k.y - 1, 'K')); a.gold.forEach(k => put(Math.floor(k.x / 16), Math.floor(k.y / 16), 'xyz'[k.n])); if (a.boss) { for (let y = 0; y < 13; y++) for (let x = a.boss.l; x <= a.boss.r; x++) g[y][x] = ' '; put(a.boss.l, 12, a.boss.k === 'owl' ? 'M' : 'Q'); } a.winds.forEach(k => put(k.x, k.y, 'u'));
+    put(a.start[0], a.start[1], 'N'); put(Math.floor(a.flag.x / 16), 12, 'F'); return { name: defs[i].name, th: THEMES.indexOf(defs[i].th), w: a.w, g, ok: false }; }
+  // Ćilibar na najboljem putu. Tajna soba preskače dio nivoa, pa se broji ili cijeli nivo,
+  // ili soba plus ono ispred ulaza i iza izlaza: što je veće. Za medalju treba 80%.
+  defs.forEach(d => { const m = d.make(), sum = (a, ok) => { let n = 0; a.g.forEach(r => r.forEach((c, x) => { if (ok(x)) n += c === 'o' || c === '?' ? 1 : c === 'C' ? 8 : 0; })); return n; }, at = w => { const s = m.main.st.find(q => q.warp === w); return s && s.x; }, I = at('in'), O = at('exit');
+    d.coins = sum(m.main, () => true); if (m.room) d.coins = Math.max(d.coins, sum(m.room, () => true) + sum(m.main, x => x < I + 3 || x > O - 6)); d.need = Math.ceil(d.coins * CFG.medalCoins); });
+  return Object.assign(defs, { THEMES, LABEL, ARENA, build, toGrid, find, zone, arena });
+})();
