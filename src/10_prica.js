@@ -65,7 +65,7 @@ const STORY = (() => {
   function ending(k, n, secret = k >= n) {
     const out = [
       { song: 'meni', txt: ['ŽIRKO JE DONIO SVJETLO KUĆI.'], draw(c) { night(c); floor(c); oak(c, 110, c.t > 3 ? cl((c.t - 3) / 1.5) : 0); const x = -20 - c.ox + cl(c.t / 2.8) * (118 + c.ox); if (c.t < 2.8) walk(c, x); else hero(c, x, 191); if (c.t < 3) { halo(c, x + 9, 181); c.g.drawImage(K().amber, R(x) + 3, 174 + R(Math.sin(c.t * 5))); } } },
-      { song: 'meni', txt: ['VELIKI HRAST OPET SVIJETLI.', `KUĆI SE VRATILO BRAĆE: ${k}/${n}`], draw(c) { day(c); floor(c, 'livada', 0); oak(c, 73, 1); crowd(c, k, 62, 176); hero(c, 119, 191 - Math.abs(Math.sin(c.t * 5)) * 7, 'jump'); owl(c, 4, 40); } }];
+      { song: 'meni', txt: ['VELIKI HRAST OPET SVIJETLI.', tr('KUĆI SE VRATILO BRAĆE: {0}/{1}', k, n)], draw(c) { day(c); floor(c, 'livada', 0); oak(c, 73, 1); crowd(c, k, 62, 176); hero(c, 119, 191 - Math.abs(Math.sin(c.t * 5)) * 7, 'jump'); owl(c, 4, 40); } }];
     if (!secret) { out.push({ song: 'meni', txt: ['NEKO JOŠ ČEKA U ŠUMI.', 'POTRAŽI PREOSTALU BRAĆU.'], draw(c) { night(c); floor(c); [8, 96, 190].forEach(x => c.g.drawImage(K().bush, x, 195)); veil(c, 'rgba(20,14,40,.3)');
       [[34, 2.1], [122, 3.3], [214, 2.7]].slice(0, Math.min(3, n - k)).forEach(([x, s], i) => { const y = 190 - Math.max(0, Math.sin(c.t * s + i)) * 9; halo(c, x + 8, y + 9); c.g.drawImage(K().goldC, x, R(y)); }); } }); return out; }
     return out.concat([
@@ -79,15 +79,15 @@ const STORY = (() => {
       { song: 'meni', hold: true, txt: ['NAJMANJI ŽIR POSTAO JE', 'NOVI VELIKI HRAST.'], draw(c) { night(c); floor(c, 'livada', .35); oak(c, 10, .75); newOak(c, 134); for (let i = 0; i < n; i++) bro(c, i, 4 + i * 16.3); owl(c, 94, 34); } }]);
   }
 
-  const size = sc => sc.txt.join('').length, typed = s => s.full ? 1e9 : Math.floor((s.t - .35) * SPEED), ready = s => typed(s) >= size(s.list[s.i]);
+  const lines = sc => sc.txt.map(l => tr(l)), size = sc => lines(sc).join('').length, typed = s => s.full ? 1e9 : Math.floor((s.t - .35) * SPEED), ready = s => typed(s) >= size(s.list[s.i]);
   function draw(g, G, ox) { const { A, spark } = K(), s = G.story, sc = s.list[s.i], p = A.tools(g), c = { g, p, t: s.t, ox, G };
     p.r(-ox, 0, W + ox * 2, H, INK); g.save(); g.beginPath(); g.rect(-ox, 0, W + ox * 2, BOX); g.clip(); g.translate(0, -UP); sc.draw(c); g.restore();
     if (s.t < .35) p.r(-ox, 0, W + ox * 2, BOX, `rgba(42,26,46,${(1 - s.t / .35).toFixed(2)})`);
     p.r(-ox, BOX, W + ox * 2, H - BOX, INK); p.r(-ox, BOX, W + ox * 2, 1, '#ffb52e');
-    let n = Math.max(0, typed(s)); const y = sc.txt.length > 1 ? 199 : 205; sc.txt.forEach((l, i) => { A.text(g, l.slice(0, n), R(128 - A.tw(l) / 2), y + i * 13); n = Math.max(0, n - l.length); });
+    let n = Math.max(0, typed(s)); const y = sc.txt.length > 1 ? 199 : 205; lines(sc).forEach((l, i) => { A.text(g, l.slice(0, n), R(128 - A.tw(l) / 2), y + i * 13); n = Math.max(0, n - l.length); });
     if (ready(s)) g.drawImage(spark, 123, 226 + Math.floor(s.t * 3) % 2);
     s.list.forEach((_, i) => p.r(8 - ox + i * 7, 230, 4, 4, i === s.i ? '#ffb52e' : '#6a5560'));
-    const skip = G.touch ? 'PRESKOČI >' : 'ESC: PRESKOČI', x = W + ox - 6 - A.tw(skip); p.r(x - 5, 5, A.tw(skip) + 10, 15, 'rgba(42,26,46,.72)'); A.text(g, skip, x, 10, '#e3a98a'); }
+    const skip = G.touch ? tr('PRESKOČI >') : tr('ESC: PRESKOČI'), x = W + ox - 6 - A.tw(skip); p.r(x - 5, 5, A.tw(skip) + 10, 15, 'rgba(42,26,46,.72)'); A.text(g, skip, x, 10, '#e3a98a'); }
   // dodir u gornjem desnom uglu preskače priču (x od desne ivice pogleda)
   const onSkip = (right, y) => right < 96 && y < 34;
   return { intro, ending, art, draw, ready, onSkip, scarf };

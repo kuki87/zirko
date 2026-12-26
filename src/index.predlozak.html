@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Žirko: put do Velikog hrasta</title>
-<meta name="claude:search" content="Žirko je originalna 2D platformska igra u pixel art stilu. Mali žir trči, skače, gazi žiške i skuplja ćilibar kroz pet nivoa: livada, podzemlje, krošnje, zimska šuma i tvrđava. Igra se tastaturom, gamepadom ili dodirom na telefonu, a na računaru ima i editor nivoa. Retro platformer, side-scroller, arcade game.">
+<meta name="claude:search" content="Žirko je originalna 2D platformska igra u pixel art stilu. Mali žir trči, skače, gazi žiške i skuplja ćilibar kroz pet svjetova: livada, podzemlje, krošnje, zimska šuma i tvrđava. Igra se tastaturom, gamepadom ili dodirom na telefonu, a na računaru ima i editor nivoa. Bosanski i engleski (Bosnian and English). Retro platformer, side-scroller, arcade game.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -67,15 +67,15 @@
 </style>
 </head>
 <body>
-<div id="okvir"><canvas id="igra" width="256" height="240" role="img" aria-label="Igra Žirko"></canvas></div>
-<p id="pomoc"><b>Strelice / WASD</b> kretanje &nbsp; <b>Space / Z / ↑</b> skok &nbsp; <b>Shift / X</b> trčanje i iskra &nbsp; <b>↓ / S</b> čučanj i deblo &nbsp; <b>P</b> pauza &nbsp; <b>M</b> zvuk</p>
-<p id="okreni">Okreni telefon vodoravno za širi pogled.</p>
-<button id="pauza" aria-label="Pauza">II</button>
-<div id="tipke"><div class="zona" id="lijevo"><span data-k="l">◀</span><span class="dolje" data-k="d">▼</span><span data-k="r">▶</span></div><div class="zona" id="desno"><span data-k="run">B</span><span class="skok" data-k="j">SKOK</span></div></div>
-<section id="uredi" aria-label="Editor nivoa">
-  <div id="vrh"><button type="button" id="izadji">Glavni meni</button><button type="button" id="nivoi">Moji nivoi</button><label>Ime <input id="ime" maxlength="20" autocomplete="off" spellcheck="false"></label><label>Tema <select id="tema"></select></label><label>Dužina <input id="duzina" type="number" min="48" max="300" step="4"></label><span class="razmak"></span><button type="button" id="provjeri">Provjeri prolaz</button><button type="button" id="dijeli">Podijeli</button><button type="button" id="pomoc2">Prečice</button><button type="button" id="odavde">Igraj odavde</button><button type="button" id="igraj">Igraj</button></div>
-  <div id="paleta"><div id="alati"><div class="alati"><button type="button" id="ponisti">Poništi</button><button type="button" id="ponovi">Ponovi</button><button type="button" id="gumica">Gumica</button><button type="button" id="mreza">Mreža</button><button type="button" id="domet" style="grid-column: 1 / -1">Domet skoka</button></div><p id="izabrano"></p></div><div id="elementi"></div></div>
-  <div id="scena"><canvas id="platno" width="512" height="240" aria-label="Platno za crtanje nivoa"></canvas></div>
+<div id="okvir"><canvas id="igra" width="256" height="240" role="img" data-ta="Igra Žirko" aria-label="Igra Žirko"></canvas></div>
+<p id="pomoc"><b data-t>Strelice / WASD</b> <span data-t>kretanje</span> &nbsp; <b>Space / Z / ↑</b> <span data-t>skok</span> &nbsp; <b>Shift / X</b> <span data-t>trčanje i iskra</span> &nbsp; <b>↓ / S</b> <span data-t>čučanj i deblo</span> &nbsp; <b>P</b> <span data-t>pauza</span> &nbsp; <b>M</b> <span data-t>zvuk</span></p>
+<p id="okreni" data-t>Okreni telefon vodoravno za širi pogled.</p>
+<button id="pauza" data-ta="Pauza" aria-label="Pauza">II</button>
+<div id="tipke"><div class="zona" id="lijevo"><span data-k="l">◀</span><span class="dolje" data-k="d">▼</span><span data-k="r">▶</span></div><div class="zona" id="desno"><span data-k="run">B</span><span class="skok" data-k="j" data-t>SKOK</span></div></div>
+<section id="uredi" data-ta="Editor nivoa" aria-label="Editor nivoa">
+  <div id="vrh"><button type="button" id="izadji" data-t>Glavni meni</button><button type="button" id="nivoi" data-t>Moji nivoi</button><label><span data-t>Ime</span> <input id="ime" maxlength="20" autocomplete="off" spellcheck="false"></label><label><span data-t>Tema</span> <select id="tema"></select></label><label><span data-t>Dužina</span> <input id="duzina" type="number" min="48" max="300" step="4"></label><span class="razmak"></span><button type="button" id="provjeri" data-t>Provjeri prolaz</button><button type="button" id="dijeli" data-t>Podijeli</button><button type="button" id="pomoc2" data-t>Prečice</button><button type="button" id="odavde" data-t>Igraj odavde</button><button type="button" id="igraj" data-t>Igraj</button></div>
+  <div id="paleta"><div id="alati"><div class="alati"><button type="button" id="ponisti" data-t>Poništi</button><button type="button" id="ponovi" data-t>Ponovi</button><button type="button" id="gumica" data-t>Gumica</button><button type="button" id="mreza" data-t>Mreža</button><button type="button" id="domet" style="grid-column: 1 / -1" data-t>Domet skoka</button></div><p id="izabrano"></p></div><div id="elementi"></div></div>
+  <div id="scena"><canvas id="platno" width="512" height="240" data-ta="Platno za crtanje nivoa" aria-label="Platno za crtanje nivoa"></canvas></div>
   <div id="dno"><div id="karta"><canvas id="mapa"></canvas><div id="pogled"></div></div><div id="napredak"><div id="traka"></div></div><div id="stanje"><span id="poruka" role="status"></span><span id="mjesto"></span></div></div>
 </section>
 <dialog id="prozor"></dialog>

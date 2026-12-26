@@ -1,7 +1,7 @@
 // Učitava pravu fiziku igre bez browsera i nudi automatskog igrača (beam search).
 import { readFileSync } from 'node:fs';
 const src = f => readFileSync(new URL('../src/' + f + '.js', import.meta.url), 'utf8');
-export const { CFG, LEVELS, WORLD, SOLVER, STORY } = new Function(['1_cfg', '3_levels', '4_world', '8_solver', '10_prica'].map(src).join('\n') + '\nreturn { CFG, LEVELS, WORLD, SOLVER, STORY };')();
+export const { LANG, tr, CFG, LEVELS, WORLD, SOLVER, STORY } = new Function(['0_jezik', '1_cfg', '3_levels', '4_world', '8_solver', '10_prica'].map(src).join('\n') + '\nreturn { LANG, tr, CFG, LEVELS, WORLD, SOLVER, STORY };')();
 
 export const novi = (nivo, { snaga = 0, tezina = 1, fenjer = 0, pogled = 256 } = {}) => WORLD.create(nivo, { score: 0, coins: 0, lives: 3, power: snaga, diff: tezina }, fenjer, pogled);
 export const uZidu = w => w.p.st === 'play' && WORLD.hits(w.a, w.p.x, w.p.y, w.p.w, w.p.h);

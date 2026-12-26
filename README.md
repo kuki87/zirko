@@ -16,6 +16,7 @@ Veliki hrast je svijetlio cijeloj šumi, dok kraljica žižaka nije razbila njeg
 - **Razlog za povratak:** petnaestoro braće (zlatni žirevi), 30 medalja i tri težine
 - **Editor nivoa** na računaru, sa automatskim igračem koji provjerava može li se nivo preći
 - **Tastatura, gamepad i dodir**, instalacija na telefon i igra bez interneta
+- **Bosanski i engleski**, posebna jačina muzike i efekata (Podešavanja)
 
 ## Kontrole
 
@@ -26,7 +27,7 @@ Veliki hrast je svijetlio cijeloj šumi, dok kraljica žižaka nije razbila njeg
 | Trčanje i iskra | Shift ili X | X, B, RB ili RT |
 | Čučanj, klizanje, ulaz u deblo | ↓ ili S | dolje |
 | Pauza | P ili Esc | Start |
-| Zvuk | M | Select |
+| Sav zvuk upali ili ugasi | M | Select |
 
 Na telefonu se dugmad pojave sama. Vodoravno položen telefon prikazuje širi dio nivoa.
 
@@ -38,6 +39,7 @@ Na telefonu se dugmad pojave sama. Vodoravno položen telefon prikazuje širi di
 
 | Fajl u `src/` | Uloga |
 |---|---|
+| `0_jezik.js` | engleski prevodi i izbor jezika |
 | `0_pwa.js` | instalacija i rad bez interneta |
 | `1_cfg.js` | brzine, skok, gravitacija, težine |
 | `2_art.js` | spriteovi, pločice i font |
@@ -73,6 +75,7 @@ Automatski igrač (beam search nad pravom fizikom) provjerava:
 - da se novi nivoi mogu preći na TEŠKO bez ijednog udarca
 - da u 500 nasumičnih partija junak nikad ne završi u zidu
 - da editor razlikuje prohodan i zazidan nivo
+- da svaki tekst ima engleski prevod, da stane na svoje mjesto i da font ima sva slova
 - da tekst priče stane na ekran i da se tajni kraj otvara tek kad su svi na broju
 
 ## Gdje se čuva napredak
